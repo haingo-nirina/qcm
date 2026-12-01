@@ -7,7 +7,7 @@ import { lienWhatsApp } from "@/lib/whatsapp";
 export const metadata: Metadata = {
   title: "Questions fréquentes (FAQ)",
   description:
-    "Réponses aux questions fréquentes : devis, paiement des fournisseurs, pays d’origine, dédouanement, voyages d’affaires et délais de livraison.",
+    "Réponses aux questions fréquentes : tarif au CBM (m³), délai de transit maritime, remises selon le volume, frais supplémentaires et suivi de votre marchandise.",
   alternates: { canonical: "/faq" },
 };
 
