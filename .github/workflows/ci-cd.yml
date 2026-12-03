@@ -119,4 +119,4 @@ jobs:
       - name: Construire et redémarrer les conteneurs
         run: |
           ssh "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}" \
-            'cd ~/qcm && docker compose up -d --build --remove-orphans && docker image prune -f'
+            'cd ~/qcm && docker compose up -d --build --remove-orphans && docker compose restart caddy && docker image prune -f'

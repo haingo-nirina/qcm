@@ -8,3 +8,8 @@ api.quickcargomadagascar.mg {
 	encode zstd gzip
 	reverse_proxy backend:3001
 }
+
+# Domaine sans « www » : redirection permanente vers le site
+quickcargomadagascar.mg {
+	redir https://www.quickcargomadagascar.mg{uri} permanent
+}
