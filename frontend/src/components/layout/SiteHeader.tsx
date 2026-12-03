@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { images } from "@/lib/images";
 import { cn } from "@/lib/cn";
 import { useDefile } from "@/lib/useDefile";
+import { getSession } from "@/services/auth";
 
 function estActif(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -27,6 +28,20 @@ export function SiteHeader() {
   // Au défilement : en-tête plus compact, sur fond bleu nuit avec une ombre.
   const compact = useDefile(40);
   const plein = compact || ouvert;
+  // Client connecté : le bouton du menu mène à son espace ; sinon, à la connexion / inscription.
+  const [connecte, setConnecte] = useState(false);
+  useEffect(() => {
+    let actif = true;
+    getSession()
+      .then((s) => actif && setConnecte(Boolean(s)))
+      .catch(() => {});
+    return () => {
+      actif = false;
+    };
+  }, [pathname]);
+  const compte = connecte
+    ? { href: "/espace-client", label: "Mon espace client" }
+    : { href: "/espace-client/connexion", label: "S’inscrire / Se connecter" };
 
   // Ferme le menu mobile à chaque changement de page.
   const [pageVue, setPageVue] = useState(pathname);
@@ -94,6 +109,16 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          {/* Entre 1280 et 1400 px, le menu est plein : icône seule (le libellé reste lu par les lecteurs d'écran) */}
+          <Link
+            href={compte.href}
+            title={compte.label}
+            className="btn btn-sm border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white/20 max-[1399px]:h-11 max-[1399px]:w-11 max-[1399px]:p-0"
+            aria-current={estActif(pathname, "/espace-client") ? "page" : undefined}
+          >
+            <Icon name="compte" size={18} />
+            <span className="max-[1399px]:sr-only">{compte.label}</span>
+          </Link>
           <a className="btn btn-o btn-sm" href={lienWhatsApp()} target="_blank" rel="noopener noreferrer">
             Devis WhatsApp
           </a>
@@ -135,8 +160,16 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          <Link
+            href={compte.href}
+            aria-current={estActif(pathname, "/espace-client") ? "page" : undefined}
+            className="btn mt-2 border-[1.5px] border-white/60 bg-white/10 text-white"
+          >
+            <Icon name="compte" size={20} />
+            {compte.label}
+          </Link>
           <a
-            className="btn btn-o mt-2"
+            className="btn btn-o"
             href={lienWhatsApp()}
             target="_blank"
             rel="noopener noreferrer"

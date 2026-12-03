@@ -48,7 +48,7 @@ export class AuthVisiteurService {
     return { ...(await this.ouvrirSession(utilisateur.id, 'google')), utilisateur, methode: 'google' };
   }
 
-  private async ouvrirSession(utilisateur_id: number, fournisseur: FournisseurConnexion) {
+  async ouvrirSession(utilisateur_id: number, fournisseur: FournisseurConnexion) {
     const jeton = randomBytes(32).toString('base64url');
     const expire_le = new Date(Date.now() + DUREE_SESSION_VISITEUR_MS);
     await this.prisma.$transaction([

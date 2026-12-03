@@ -3,7 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 
 export const IMAGE_TAILLE_MAX = 5 * 1024 * 1024; // 5 Mo, comme le frontend
-const DOSSIER = 'qcm/publications';
+/** Dossiers Cloudinary : photos des publications et photos des colis à la réception. */
+export const DOSSIERS = { publications: 'qcm/publications', colis: 'qcm/colis' } as const;
+export type DossierImages = keyof typeof DOSSIERS;
 
 /**
  * Vérifie le vrai type du fichier d'après ses premiers octets : l'extension et le
@@ -42,7 +44,7 @@ export class ImagesService {
    * Envoie l'image sur Cloudinary (réduite à 1600 px maximum) et renvoie son URL,
    * servie automatiquement au meilleur format (WebP/AVIF) et à la bonne compression.
    */
-  async televerser(fichier: Express.Multer.File | undefined): Promise<{ url: string }> {
+  async televerser(fichier: Express.Multer.File | undefined, dossier: DossierImages = 'publications'): Promise<{ url: string }> {
     if (!fichier) throw new BadRequestException('Aucune image reçue.');
     if (fichier.size > IMAGE_TAILLE_MAX) {
       throw new BadRequestException('Image trop lourde : 5 Mo maximum.');
@@ -55,7 +57,7 @@ export class ImagesService {
       cloudinary.uploader
         .upload_stream(
           {
-            folder: DOSSIER,
+            folder: DOSSIERS[dossier],
             resource_type: 'image',
             // Supprime les métadonnées (position GPS, appareil…) et limite la taille stockée
             transformation: [{ width: 1600, height: 1600, crop: 'limit' }],
@@ -81,7 +83,7 @@ export class ImagesService {
   /** Supprime une image de notre dossier Cloudinary (sans erreur si ce n'en est pas une). */
   async supprimer(url: string | null | undefined): Promise<void> {
     if (!url?.startsWith(this.prefixeUrl)) return;
-    const m = url.match(new RegExp(`/(${DOSSIER}/[^/.?]+)`));
+    const m = url.match(/\/(qcm\/(?:publications|colis)\/[^/.?]+)/);
     if (!m) return;
     await cloudinary.uploader.destroy(m[1]).catch((e: unknown) => this.logger.warn(e));
   }

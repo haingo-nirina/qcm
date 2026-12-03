@@ -53,12 +53,12 @@ export async function getPublication(id: Id): Promise<Publication | null> {
  * Envoie une photo sur Cloudinary (via l'API) et renvoie son URL optimisée.
  * API : POST /api/admin/images (multipart/form-data)
  */
-export async function televerserImage(fichier: File): Promise<string> {
+export async function televerserImage(fichier: File, dossier: "publications" | "colis" = "publications"): Promise<string> {
   const erreur = validerImage(fichier);
   if (erreur) throw new Error(erreur);
   const formulaire = new FormData();
   formulaire.append("image", fichier);
-  const { url } = await api.post<{ url: string }>("/admin/images", formulaire);
+  const { url } = await api.post<{ url: string }>(`/admin/images?dossier=${dossier}`, formulaire);
   return url;
 }
 

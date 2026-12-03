@@ -2,13 +2,16 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { MailModule } from '@nestjs/mail';
+import { MailModule, MailTransport } from '@nestjs/mail';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AbonnesModule } from './abonnes/abonnes.module.js';
 import { transportMail } from './abonnes/transport-mail.js';
 import { AdministrateursModule } from './administrateurs/administrateurs.module.js';
+import { AuthClientModule } from './auth-visiteur/auth-client.module.js';
+import { EspaceClientModule } from './espace-client/espace-client.module.js';
+import { ColisModule } from './colis/colis.module.js';
 import { AuthVisiteurModule } from './auth-visiteur/auth-visiteur.module.js';
 import { AuthAdminModule } from './auth-admin/auth-admin.module.js';
 import { ImagesModule } from './images/images.module.js';
@@ -21,7 +24,12 @@ import { DemandesDevisModule } from './demandes-devis/demandes-devis.module.js';
 import { HealthController } from './health/health.controller.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+export const { ObserveModule, ObserveInstrument } = createObserveModule({
+  // Les transports de @nestjs/mail (SmtpTransport…) gardent un état en champs privés (#) :
+  // enveloppés par le proxy d'Observe, send() échoue avec « Cannot read private member… »
+  // et aucun e-mail ne part. Les envois restent tracés par Mailer, qui n'est pas exclu.
+  skipInstrumentation: (instance) => instance instanceof MailTransport,
+});
 
 @Module({
   imports: [
@@ -42,6 +50,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     AuthAdminModule,
     AuthVisiteurModule,
+    AuthClientModule,
+    EspaceClientModule,
+    ColisModule,
     AbonnesModule,
     AdministrateursModule,
     DemandesDevisModule,

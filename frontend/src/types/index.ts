@@ -51,6 +51,11 @@ export interface Utilisateur {
   email: string;
   telephone_whatsapp: string | null;
   photo_url: string | null;
+  /** Espace client (inscription par e-mail) */
+  prenom: string | null;
+  societe: string | null;
+  /** Marque à inscrire sur les cartons, valable pour toutes les origines (ex. KOTO-QCM) */
+  shipping_mark: string | null;
   /** Auteur bloqué par la modération : il ne peut plus commenter. */
   bloque: boolean;
   created_at: DateISO;
@@ -287,3 +292,69 @@ export interface Abonne {
 
 /** Ce qui peut être envoyé par e-mail aux abonnés depuis le back-office. */
 export type TypeAlerteAbonnes = "publication" | "depart";
+
+/* ---------- colis (suivi dans l'espace client) ---------- */
+
+export type StatutColis =
+  | "recu_entrepot"
+  | "expedie"
+  | "arrive_madagascar"
+  | "en_dedouanement"
+  | "disponible"
+  | "livre";
+export type ModeTransport = "maritime" | "aerien";
+export type LieuArrivee = "toamasina" | "ivato";
+
+export interface EtapeColis {
+  statut: StatutColis;
+  commentaire: string | null;
+  date: DateISO;
+}
+
+/** Colis tel que le client le voit dans son espace. */
+export interface Colis {
+  id: Id;
+  pays: Pick<Pays, "id" | "code" | "nom">;
+  description: string | null;
+  nombre_cartons: number;
+  poids_kg: number | null;
+  volume_m3: number | null;
+  photo_url: string | null;
+  mode_transport: ModeTransport | null;
+  lieu_arrivee: LieuArrivee | null;
+  arrivee_estimee: DateISO | null;
+  statut: StatutColis;
+  created_at: DateISO;
+  updated_at: DateISO;
+  etapes: EtapeColis[];
+}
+
+/** Client d'un colis (back-office). */
+export type ClientColis = Pick<Utilisateur, "id" | "nom" | "prenom" | "societe" | "email" | "telephone_whatsapp" | "shipping_mark">;
+
+/** Colis vu du back-office : avec son client et l'envoi des e-mails. */
+export interface ColisAdmin extends Omit<Colis, "etapes" | "pays"> {
+  pays: Pays;
+  utilisateur: ClientColis;
+  etapes: (EtapeColis & { id: Id; notifie_le: DateISO | null })[];
+}
+
+/** Détails saisis dans le back-office (création et modification). */
+export interface ColisSaisie {
+  pays_id: Id;
+  nombre_cartons: number;
+  poids_kg: number | null;
+  volume_m3: number | null;
+  description: string | null;
+  photo_url: string | null;
+  mode_transport: ModeTransport | null;
+  lieu_arrivee: LieuArrivee | null;
+  /** « AAAA-MM-JJ » */
+  arrivee_estimee: string | null;
+}
+
+export interface FiltresColis {
+  statut?: StatutColis;
+  pays_id?: Id;
+  recherche?: string;
+}

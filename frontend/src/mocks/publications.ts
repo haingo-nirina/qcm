@@ -5,12 +5,12 @@ import type { Commentaire, CompteSocial, Publication, Utilisateur } from "@/type
 const cree = "2026-10-01T09:00:00+03:00";
 
 export const utilisateursMock: Utilisateur[] = [
-  { id: 1, nom: "Client exemple A", email: "client.a@exemple.mg", telephone_whatsapp: null, photo_url: null, bloque: false, created_at: cree },
-  { id: 2, nom: "Client exemple B", email: "client.b@exemple.mg", telephone_whatsapp: null, photo_url: null, bloque: false, created_at: cree },
-  { id: 3, nom: "Client exemple C", email: "client.c@exemple.mg", telephone_whatsapp: null, photo_url: null, bloque: false, created_at: cree },
-  { id: 4, nom: "Client exemple D", email: "client.d@exemple.mg", telephone_whatsapp: null, photo_url: null, bloque: false, created_at: cree },
-  { id: 5, nom: "Client exemple E", email: "client.e@exemple.mg", telephone_whatsapp: null, photo_url: null, bloque: false, created_at: cree },
-  { id: 6, nom: "Compte inconnu", email: "inconnu@exemple.mg", telephone_whatsapp: null, photo_url: null, bloque: false, created_at: cree },
+  { id: 1, nom: "Client exemple A", email: "client.a@exemple.mg", telephone_whatsapp: null, photo_url: null, prenom: null, societe: null, shipping_mark: null, bloque: false, created_at: cree },
+  { id: 2, nom: "Client exemple B", email: "client.b@exemple.mg", telephone_whatsapp: null, photo_url: null, prenom: null, societe: null, shipping_mark: null, bloque: false, created_at: cree },
+  { id: 3, nom: "Client exemple C", email: "client.c@exemple.mg", telephone_whatsapp: null, photo_url: null, prenom: null, societe: null, shipping_mark: null, bloque: false, created_at: cree },
+  { id: 4, nom: "Client exemple D", email: "client.d@exemple.mg", telephone_whatsapp: null, photo_url: null, prenom: null, societe: null, shipping_mark: null, bloque: false, created_at: cree },
+  { id: 5, nom: "Client exemple E", email: "client.e@exemple.mg", telephone_whatsapp: null, photo_url: null, prenom: null, societe: null, shipping_mark: null, bloque: false, created_at: cree },
+  { id: 6, nom: "Compte inconnu", email: "inconnu@exemple.mg", telephone_whatsapp: null, photo_url: null, prenom: null, societe: null, shipping_mark: null, bloque: false, created_at: cree },
 ];
 
 export const comptesSociauxMock: CompteSocial[] = [

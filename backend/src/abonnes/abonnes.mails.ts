@@ -25,8 +25,8 @@ const STATUTS_DEPART: Record<StatutDepart, string> = {
   ferme: 'Fermé',
 };
 
-const NAVY = '#0A2463';
-const ORANGE = '#F58A07';
+export const NAVY = '#0A2463';
+export const ORANGE = '#F58A07';
 
 /** Destinataire d'une alerte : son adresse et le jeton de son lien « Se désabonner ». */
 export interface Destinataire {
@@ -47,7 +47,11 @@ export function mailPour(d: Destinataire, alerte: Alerte): MailContent & { to: s
   return {
     to: d.email,
     subject: alerte.sujet,
-    html: miseEnPage(alerte.corps, desabonnement),
+    html: miseEnPage(
+      alerte.corps,
+      html`Vous recevez cet e-mail car vous êtes abonné(e) aux nouveautés de Quick Cargo Madagascar.<br>
+          <a href="${desabonnement}" style="color:#5A6987">Se désabonner</a>`,
+    ),
     headers: {
       // Gmail, Outlook… affichent un bouton « Se désabonner » qui appelle directement l'API
       'List-Unsubscribe': `<${unClic}>`,
@@ -132,7 +136,8 @@ export function alerteDepart(d: {
 
 /* ---------- utilitaires ---------- */
 
-function miseEnPage(corps: SafeHtml, desabonnement: string): SafeHtml {
+/** Mise en page commune : bandeau, contenu, puis le texte de bas de page (`pied`). */
+export function miseEnPage(corps: SafeHtml, pied: SafeHtml): SafeHtml {
   return html`<!DOCTYPE html>
 <html lang="fr">
 <body style="margin:0;padding:0;background:#EEF2F9">
@@ -144,8 +149,7 @@ function miseEnPage(corps: SafeHtml, desabonnement: string): SafeHtml {
         </td></tr>
         <tr><td style="padding:28px 32px">${corps}</td></tr>
         <tr><td style="padding:16px 32px 24px;border-top:1px solid #E3E9F4;font-size:12px;color:#5A6987">
-          Vous recevez cet e-mail car vous êtes abonné(e) aux nouveautés de Quick Cargo Madagascar.<br>
-          <a href="${desabonnement}" style="color:#5A6987">Se désabonner</a>
+          ${pied}
         </td></tr>
       </table>
     </td></tr>
@@ -154,7 +158,7 @@ function miseEnPage(corps: SafeHtml, desabonnement: string): SafeHtml {
 </html>`;
 }
 
-function bouton(lien: string, libelle: string): SafeHtml {
+export function bouton(lien: string, libelle: string): SafeHtml {
   return html`<p style="margin:20px 0 0"><a href="${lien}" style="display:inline-block;background:${ORANGE};color:${NAVY};font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px">${libelle}</a></p>`;
 }
 

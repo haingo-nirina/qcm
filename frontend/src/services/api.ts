@@ -6,6 +6,9 @@
 
 const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 
+/** Adresse complète d'une route de l'API (liens directs, ex. téléchargement d'un PDF). */
+export const urlApi = (chemin: string) => `${BASE}/api${chemin}`;
+
 export class ErreurApi extends Error {
   constructor(
     message: string,

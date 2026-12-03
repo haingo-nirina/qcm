@@ -23,6 +23,7 @@ model Pays {
   nom  String
 
   points_depart PointDepart[]
+  colis         Colis[]
 
   @@map("pays")
 }
@@ -80,6 +81,11 @@ model Utilisateur {
   email              String   @unique
   telephone_whatsapp String?
   photo_url          String?
+  /// Espace client (inscription par e-mail) : prénom et société saisis à l'inscription
+  prenom             String?
+  societe            String?
+  /// Marque inscrite sur les cartons, valable pour toutes les origines (ex. KOTO-QCM, KOTO2-QCM si doublon)
+  shipping_mark      String?  @unique
   /// Auteur bloqué par la modération : il ne peut plus commenter ni partager d'expérience
   bloque             Boolean  @default(false)
   created_at         DateTime @default(now()) @db.Timestamptz(3)
@@ -88,8 +94,34 @@ model Utilisateur {
   commentaires    Commentaire[]
   experiences     ExperienceClient[]
   sessions        SessionUtilisateur[]
+  colis           Colis[]
 
   @@map("utilisateurs")
+}
+
+enum ObjetCodeOtp {
+  inscription
+  mot_de_passe
+
+  @@map("objet_code_otp")
+}
+
+/// Code à 6 chiffres envoyé par e-mail (inscription, mot de passe oublié). Seule son empreinte est stockée.
+model CodeOtp {
+  id          Int          @id @default(autoincrement())
+  email       String
+  objet       ObjetCodeOtp
+  code_hash   String       @db.Char(64)
+  /// Codes faux saisis : au-delà de 5, le code est invalidé
+  tentatives  Int          @default(0)
+  /// Inscription en attente (nom, prénom, société, hash du mot de passe) : le compte n'est créé qu'après le code
+  inscription Json?
+  expire_le   DateTime     @db.Timestamptz(3)
+  envoye_le   DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@unique([email, objet])
+  @@index([expire_le])
+  @@map("codes_otp")
 }
 
 /// Session d'un visiteur connecté (pour commenter). Seule l'empreinte SHA-256 du jeton est stockée.
@@ -366,4 +398,79 @@ model SessionAdmin {
   @@index([administrateur_id])
   @@index([expire_le])
   @@map("sessions_admin")
+}
+
+/**
+ * ---------- colis (suivi par le client dans son espace) ----------
+ */
+
+/// Étapes du suivi, dans l'ordre
+enum StatutColis {
+  recu_entrepot
+  expedie
+  arrive_madagascar
+  en_dedouanement
+  disponible
+  livre
+
+  @@map("statut_colis")
+}
+
+enum ModeTransport {
+  maritime
+  aerien
+
+  @@map("mode_transport")
+}
+
+/// Toamasina (port, maritime) ou Ivato (aéroport, aérien)
+enum LieuArrivee {
+  toamasina
+  ivato
+
+  @@map("lieu_arrivee")
+}
+
+/// Colis d'un client, enregistré par QCM à la réception à l'entrepôt d'origine (grâce au shipping mark).
+model Colis {
+  id              Int            @id @default(autoincrement())
+  utilisateur_id  Int
+  /// Origine : Chine, Dubaï, Indonésie, Inde
+  pays_id         Int
+  description     String?
+  nombre_cartons  Int
+  poids_kg        Float?
+  volume_m3       Float?
+  /// Photo prise à la réception (Cloudinary)
+  photo_url       String?
+  mode_transport  ModeTransport?
+  lieu_arrivee    LieuArrivee?
+  arrivee_estimee DateTime?      @db.Date
+  statut          StatutColis    @default(recu_entrepot)
+  created_at      DateTime       @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime       @updatedAt @db.Timestamptz(3)
+
+  utilisateur Utilisateur  @relation(fields: [utilisateur_id], references: [id], onDelete: Restrict)
+  pays        Pays         @relation(fields: [pays_id], references: [id], onDelete: Restrict)
+  etapes      EtapeColis[]
+
+  @@index([utilisateur_id, statut])
+  @@index([statut])
+  @@map("colis")
+}
+
+/// Historique : une ligne par étape franchie, avec la date et l'éventuel e-mail envoyé au client.
+model EtapeColis {
+  id          Int         @id @default(autoincrement())
+  colis_id    Int
+  statut      StatutColis
+  commentaire String?
+  date        DateTime    @default(now()) @db.Timestamptz(3)
+  /// Date d'envoi de l'e-mail au client (null : pas d'e-mail, ou envoi échoué)
+  notifie_le  DateTime?   @db.Timestamptz(3)
+
+  colis Colis @relation(fields: [colis_id], references: [id], onDelete: Cascade)
+
+  @@index([colis_id, date])
+  @@map("etapes_colis")
 }
