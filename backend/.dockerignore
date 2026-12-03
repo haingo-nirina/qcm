@@ -1,0 +1,10 @@
+node_modules
+dist
+var
+certs
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+coverage
+src/generated

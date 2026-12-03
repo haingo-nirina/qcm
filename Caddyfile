@@ -1,0 +1,10 @@
+# HTTPS automatique (Let's Encrypt) pour les deux domaines
+www.quickcargomadagascar.mg {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}
+
+api.quickcargomadagascar.mg {
+	encode zstd gzip
+	reverse_proxy backend:3001
+}
