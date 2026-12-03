@@ -61,14 +61,27 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Créer les fichiers d'environnement depuis les secrets
+        # Une variable = un secret GitHub. Les listes de clés (variables BACKEND_KEYS / FRONTEND_KEYS)
+        # sont tenues à jour par scripts/sync-secrets.sh.
         env:
-          BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
-          FRONTEND_ENV: ${{ secrets.FRONTEND_ENV }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          SECRETS: ${{ toJSON(secrets) }}
+          BACKEND_KEYS: ${{ vars.BACKEND_KEYS }}
+          FRONTEND_KEYS: ${{ vars.FRONTEND_KEYS }}
         run: |
-          printf '%s\n' "$BACKEND_ENV" > backend/.env
-          printf '%s\n' "$FRONTEND_ENV" > frontend/.env.production
-          printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD" > .env
+          ecrire() {
+            local sortie="$1"; shift
+            [ -n "$*" ] || { echo "::error::Liste de clés vide pour $sortie : lancez scripts/sync-secrets.sh"; exit 1; }
+            : > "$sortie"
+            for cle in "$@"; do
+              if ! jq -e --arg k "$cle" 'has($k)' <<<"$SECRETS" > /dev/null; then
+                echo "::error::Secret manquant : $cle"; exit 1
+              fi
+              printf '%s=%s\n' "$cle" "$(jq -r --arg k "$cle" '.[$k]' <<<"$SECRETS")" >> "$sortie"
+            done
+          }
+          ecrire backend/.env $BACKEND_KEYS
+          ecrire frontend/.env.production $FRONTEND_KEYS
+          printf 'POSTGRES_PASSWORD=%s\n' "$(jq -r '.POSTGRES_PASSWORD' <<<"$SECRETS")" > .env
 
       - name: Préparer la clé SSH
         env:
