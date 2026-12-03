@@ -61,10 +61,29 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Créer les fichiers d'environnement depuis les secrets
-        # Une variable = un secret GitHub. Les listes de clés (variables BACKEND_KEYS / FRONTEND_KEYS)
-        # sont tenues à jour par scripts/sync-secrets.sh.
+        # Une variable = un secret GitHub (valeurs mises à jour par scripts/sync-secrets.sh).
+        # Nouvelle variable : l'ajouter dans ~/qcm-prod/*.env, lancer le script, puis l'ajouter ci-dessous.
         env:
-          SECRETS: ${{ toJSON(secrets) }}
+          NODE_ENV: ${{ secrets.NODE_ENV }}
+          TRUST_PROXY: ${{ secrets.TRUST_PROXY }}
+          FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+          API_URL: ${{ secrets.API_URL }}
+          COOKIE_DOMAIN: ${{ secrets.COOKIE_DOMAIN }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          MAIL_TRANSPORT: ${{ secrets.MAIL_TRANSPORT }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_DONNEES_DEMO: ${{ secrets.NEXT_PUBLIC_DONNEES_DEMO }}
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           BACKEND_KEYS: ${{ vars.BACKEND_KEYS }}
           FRONTEND_KEYS: ${{ vars.FRONTEND_KEYS }}
         run: |
@@ -73,15 +92,13 @@ jobs:
             [ -n "$*" ] || { echo "::error::Liste de clés vide pour $sortie : lancez scripts/sync-secrets.sh"; exit 1; }
             : > "$sortie"
             for cle in "$@"; do
-              if ! jq -e --arg k "$cle" 'has($k)' <<<"$SECRETS" > /dev/null; then
-                echo "::error::Secret manquant : $cle"; exit 1
-              fi
-              printf '%s=%s\n' "$cle" "$(jq -r --arg k "$cle" '.[$k]' <<<"$SECRETS")" >> "$sortie"
+              [ -n "${!cle+x}" ] && [ -n "${!cle}" ] || { echo "::error::Secret manquant ou non déclaré dans le workflow : $cle"; exit 1; }
+              printf '%s=%s\n' "$cle" "${!cle}" >> "$sortie"
             done
           }
           ecrire backend/.env $BACKEND_KEYS
           ecrire frontend/.env.production $FRONTEND_KEYS
-          printf 'POSTGRES_PASSWORD=%s\n' "$(jq -r '.POSTGRES_PASSWORD' <<<"$SECRETS")" > .env
+          printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD" > .env
 
       - name: Préparer la clé SSH
         env:
