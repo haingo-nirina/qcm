@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { creerAdministrateur, LONGUEUR_MIN_MOT_DE_PASSE } from "@/services/administrateurs";
 import type { RoleAdmin } from "@/types";
@@ -15,7 +16,6 @@ export function AdminForm({ onFermer }: { onFermer: () => void }) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<RoleAdmin>("moderateur");
   const [mdp, setMdp] = useState("");
-  const [voirMdp, setVoirMdp] = useState(false);
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [envoi, setEnvoi] = useState(false);
   const nomRef = useRef<HTMLInputElement>(null);
@@ -96,22 +96,15 @@ export function AdminForm({ onFermer }: { onFermer: () => void }) {
           <span>
             Mot de passe provisoire <span aria-hidden="true" className="text-[#B42318]">*</span>
           </span>
-          <span className="flex gap-2">
-            <input
-              className="bo-field"
-              type={voirMdp ? "text" : "password"}
-              autoComplete="new-password"
-              minLength={LONGUEUR_MIN_MOT_DE_PASSE}
-              ref={mdpRef}
-              value={mdp}
-              {...champ("mdp")}
-              onChange={(e) => (setMdp(e.target.value), effacer("mdp"))}
-            />
-            <button type="button" className="bo-b bo-b-l shrink-0" aria-pressed={voirMdp} onClick={() => setVoirMdp((v) => !v)}>
-              {voirMdp ? "Masquer" : "Afficher"}
-              <span className="sr-only"> le mot de passe</span>
-            </button>
-          </span>
+          <ChampMotDePasse
+            className="bo-field"
+            autoComplete="new-password"
+            minLength={LONGUEUR_MIN_MOT_DE_PASSE}
+            ref={mdpRef}
+            value={mdp}
+            {...champ("mdp")}
+            onChange={(e) => (setMdp(e.target.value), effacer("mdp"))}
+          />
           {erreur("mdp")}
         </label>
       </div>

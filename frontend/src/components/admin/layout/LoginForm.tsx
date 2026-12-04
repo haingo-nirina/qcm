@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
 import { retourSur } from "@/lib/admin-rubriques";
 import { connexionAdmin, demanderReinitialisationMotDePasse, getSessionAdmin } from "@/services/admin-auth";
 
@@ -117,7 +118,7 @@ export function LoginForm() {
       </label>
       <label className={label}>
         Mot de passe
-        <input className={champ} type="password" name="mdp" autoComplete="current-password" placeholder="••••••••" required />
+        <ChampMotDePasse className={champ} name="mdp" autoComplete="current-password" placeholder="••••••••" required />
       </label>
       <div className="flex flex-wrap items-center justify-between gap-2.5 text-sm">
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[#44526E]">

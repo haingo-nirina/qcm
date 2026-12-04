@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
 import { FacebookIcon, Icon } from "@/components/ui/Icon";
 import { images } from "@/lib/images";
 import { BoutonGoogle } from "./BoutonGoogle";
@@ -133,9 +134,8 @@ export function LoginModal({ ouverte, titre = "Connectez-vous pour commenter", o
           </label>
           <label className={labelCls}>
             Mot de passe
-            <input
+            <ChampMotDePasse
               className="field font-normal"
-              type="password"
               name="mdp"
               autoComplete={mode === "inscription" ? "new-password" : "current-password"}
               placeholder="8 caractères minimum"

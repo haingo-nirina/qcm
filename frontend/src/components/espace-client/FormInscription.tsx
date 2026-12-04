@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
 import { Icon } from "@/components/ui/Icon";
 import { avecRetour, cheminRetour } from "@/lib/retour";
 import { confirmerInscription, inscrire, renvoyerCode, URL_ETIQUETTE } from "@/services/compte-client";
@@ -187,11 +188,11 @@ export function FormInscription() {
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={labelCls}>
           Mot de passe
-          <input className="field font-normal" type="password" name="mot_de_passe" autoComplete="new-password" placeholder="8 caractères minimum" required minLength={8} maxLength={128} value={champs.mot_de_passe} onChange={maj("mot_de_passe")} />
+          <ChampMotDePasse className="field font-normal" name="mot_de_passe" autoComplete="new-password" placeholder="8 caractères minimum" required minLength={8} maxLength={128} value={champs.mot_de_passe} onChange={maj("mot_de_passe")} />
         </label>
         <label className={labelCls}>
           Confirmer le mot de passe
-          <input className="field font-normal" type="password" name="confirmation" autoComplete="new-password" required minLength={8} maxLength={128} value={champs.confirmation} onChange={maj("confirmation")} />
+          <ChampMotDePasse className="field font-normal" name="confirmation" autoComplete="new-password" required minLength={8} maxLength={128} value={champs.confirmation} onChange={maj("confirmation")} />
         </label>
       </div>
       <Erreur>{erreur}</Erreur>

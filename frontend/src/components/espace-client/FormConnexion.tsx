@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
 import { avecRetour, cheminRetour } from "@/lib/retour";
 import { connexionClient } from "@/services/compte-client";
 import { Erreur, labelCls } from "./ui";
@@ -37,7 +38,7 @@ export function FormConnexion() {
       </label>
       <label className={labelCls}>
         Mot de passe
-        <input className="field font-normal" type="password" name="mot_de_passe" autoComplete="current-password" required maxLength={128} value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
+        <ChampMotDePasse className="field font-normal" name="mot_de_passe" autoComplete="current-password" required maxLength={128} value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
       </label>
       <p className="-mt-1 m-0 text-right text-sm">
         <Link href="/espace-client/mot-de-passe-oublie" className="text-navy underline">

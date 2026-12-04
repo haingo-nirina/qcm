@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
 import { motDePasseOublie, reinitialiserMotDePasse, renvoyerCode } from "@/services/compte-client";
 import { BoutonRenvoyer, ChampCode, Erreur, labelCls, lienCls } from "./ui";
 
@@ -81,11 +82,11 @@ export function FormMotDePasseOublie() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelCls}>
             Nouveau mot de passe
-            <input className="field font-normal" type="password" autoComplete="new-password" placeholder="8 caractères minimum" required minLength={8} maxLength={128} value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
+            <ChampMotDePasse className="field font-normal" autoComplete="new-password" placeholder="8 caractères minimum" required minLength={8} maxLength={128} value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
           </label>
           <label className={labelCls}>
             Confirmer
-            <input className="field font-normal" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
+            <ChampMotDePasse className="field font-normal" autoComplete="new-password" required minLength={8} maxLength={128} value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
           </label>
         </div>
         <Erreur>{erreur}</Erreur>
