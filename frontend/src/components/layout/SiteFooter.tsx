@@ -62,7 +62,10 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap justify-between gap-2.5 border-t border-white/12 pt-[22px] text-sm">
           <span>© 2026 Quick Cargo Madagascar. Tous droits réservés.</span>
-          <a href="#haut">Retour en haut ↑</a>
+          <span className="flex flex-wrap gap-5">
+            <Link href="/confidentialite">Politique de confidentialité</Link>
+            <a href="#haut">Retour en haut ↑</a>
+          </span>
         </div>
       </div>
     </footer>

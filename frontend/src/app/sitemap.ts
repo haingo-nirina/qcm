@@ -27,5 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: item.href === "/" || item.href === "/publications" ? "weekly" : "monthly",
     priority: item.href === "/" ? 1 : 0.7,
   }));
-  return [...pages, ...(await pagesPublications())];
+  const confidentialite: MetadataRoute.Sitemap = [
+    { url: `${siteConfig.url}/confidentialite`, changeFrequency: "yearly", priority: 0.3 },
+  ];
+  return [...pages, ...confidentialite, ...(await pagesPublications())];
 }
