@@ -28,7 +28,7 @@ export function PageEspaceClient({ crumb, title, intro, large, children }: Props
         <div className="container-qcm relative z-[3]">
           <div
             className={`up d3 mx-auto rounded-[28px] bg-white px-5 py-8 shadow-[0_30px_80px_rgba(10,36,99,.18)] sm:px-9 sm:py-10 ${
-              large ? "max-w-[880px]" : "max-w-[560px]"
+              large ? "max-w-[1000px]" : "max-w-[560px]"
             }`}
           >
             {children}

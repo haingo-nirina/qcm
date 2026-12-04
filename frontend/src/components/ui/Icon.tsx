@@ -77,6 +77,12 @@ const traits = {
       <circle cx="12" cy="10" r="2.5" />
     </>
   ),
+  carton: (
+    <>
+      <path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z" />
+      <path d="M3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6" />
+    </>
+  ),
   horloge: (
     <>
       <circle cx="12" cy="12" r="9" />

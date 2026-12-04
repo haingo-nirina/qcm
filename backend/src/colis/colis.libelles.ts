@@ -1,4 +1,4 @@
-import type { LieuArrivee, ModeTransport, StatutColis } from '../generated/prisma/client.js';
+import type { StatutColis } from '../generated/prisma/client.js';
 
 /** Étapes du suivi, dans l'ordre. */
 export const ORDRE_STATUTS: StatutColis[] = [
@@ -18,6 +18,3 @@ export const LIBELLES_STATUT: Record<StatutColis, string> = {
   disponible: 'Disponible à l’agence',
   livre: 'Livré / Retiré',
 };
-
-export const LIBELLES_TRANSPORT: Record<ModeTransport, string> = { maritime: 'bateau', aerien: 'avion' };
-export const LIBELLES_LIEU: Record<LieuArrivee, string> = { toamasina: 'Toamasina', ivato: 'Ivato' };

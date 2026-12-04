@@ -48,3 +48,25 @@ export function formatIlYA(iso: string, maintenant: number): string {
   if (jours < 30) return `il y a ${jours} j`;
   return `le ${formatDateCourte(iso)}`;
 }
+
+/**
+ * Format de date unique de l'espace client : « 2026-12-03 » → « 3 déc. 2026 ».
+ * `annee: false` → « 3 déc. » (résumé « Prochaine arrivée »).
+ */
+export function formatDate(iso: string, { annee = true }: { annee?: boolean } = {}): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "short",
+    ...(annee ? { year: "numeric" } : {}),
+    timeZone: TZ,
+  }).format(new Date(iso));
+}
+
+/** Nombre de jours calendaires (heure de Madagascar) entre aujourd'hui et `iso` : 0 = aujourd'hui, < 0 = passé. */
+export function joursRestants(iso: string, maintenant: number = Date.now()): number {
+  const jour = (d: Date) => {
+    const [a, m, j] = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d).split("-").map(Number);
+    return Date.UTC(a, m - 1, j);
+  };
+  return Math.round((jour(new Date(iso)) - jour(new Date(maintenant))) / 86_400_000);
+}

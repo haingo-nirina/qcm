@@ -416,21 +416,6 @@ enum StatutColis {
   @@map("statut_colis")
 }
 
-enum ModeTransport {
-  maritime
-  aerien
-
-  @@map("mode_transport")
-}
-
-/// Toamasina (port, maritime) ou Ivato (aéroport, aérien)
-enum LieuArrivee {
-  toamasina
-  ivato
-
-  @@map("lieu_arrivee")
-}
-
 /// Colis d'un client, enregistré par QCM à la réception à l'entrepôt d'origine (grâce au shipping mark).
 model Colis {
   id              Int            @id @default(autoincrement())
@@ -443,8 +428,6 @@ model Colis {
   volume_m3       Float?
   /// Photo prise à la réception (Cloudinary)
   photo_url       String?
-  mode_transport  ModeTransport?
-  lieu_arrivee    LieuArrivee?
   arrivee_estimee DateTime?      @db.Date
   statut          StatutColis    @default(recu_entrepot)
   created_at      DateTime       @default(now()) @db.Timestamptz(3)

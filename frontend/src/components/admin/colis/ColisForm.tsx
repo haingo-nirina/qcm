@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { validerImage } from "@/lib/image";
-import { libellesLieuArrivee, libellesTransport } from "@/lib/libelles";
 import { creerColis, getClientParShippingMark, modifierColis } from "@/services/colis";
 import { televerserImage } from "@/services/publications";
-import type { ClientColis, ColisAdmin, LieuArrivee, ModeTransport, Pays } from "@/types";
+import type { ClientColis, ColisAdmin, Pays } from "@/types";
 
 type Erreurs = Partial<Record<"mark" | "cartons" | "mesures" | "photo", string>>;
 
@@ -24,8 +23,6 @@ export function ColisForm({ colis, pays, onFermer }: { colis: ColisAdmin | null;
   const [poids, setPoids] = useState(c?.poids_kg != null ? String(c.poids_kg) : "");
   const [volume, setVolume] = useState(c?.volume_m3 != null ? String(c.volume_m3) : "");
   const [description, setDescription] = useState(c?.description ?? "");
-  const [transport, setTransport] = useState<ModeTransport | "">(c?.mode_transport ?? "");
-  const [lieu, setLieu] = useState<LieuArrivee | "">(c?.lieu_arrivee ?? "");
   const [arrivee, setArrivee] = useState(c?.arrivee_estimee?.slice(0, 10) ?? "");
   const [photoUrl, setPhotoUrl] = useState<string | null>(c?.photo_url ?? null);
   const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null);
@@ -97,8 +94,6 @@ export function ColisForm({ colis, pays, onFermer }: { colis: ColisAdmin | null;
         volume_m3: nombreOuNull(volume),
         description: description.trim() || null,
         photo_url,
-        mode_transport: transport || null,
-        lieu_arrivee: lieu || null,
         arrivee_estimee: arrivee || null,
       };
       if (c) {
@@ -214,28 +209,6 @@ export function ColisForm({ colis, pays, onFermer }: { colis: ColisAdmin | null;
         <label className="bo-label">
           Volume (m³)
           <input className="bo-field" type="text" inputMode="decimal" placeholder="Ex. 2,4" value={volume} onChange={(e) => setVolume(e.target.value)} />
-        </label>
-        <label className="bo-label">
-          Transport
-          <select className="bo-field" value={transport} onChange={(e) => setTransport(e.target.value as ModeTransport | "")}>
-            <option value="">Pas encore connu</option>
-            {Object.entries(libellesTransport).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="bo-label">
-          Arrivée à
-          <select className="bo-field" value={lieu} onChange={(e) => setLieu(e.target.value as LieuArrivee | "")}>
-            <option value="">Pas encore connu</option>
-            {Object.entries(libellesLieuArrivee).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
         </label>
         <label className="bo-label">
           Arrivée estimée

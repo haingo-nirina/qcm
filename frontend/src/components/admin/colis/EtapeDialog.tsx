@@ -33,9 +33,6 @@ export function EtapeDialog({ colis, onFermer }: { colis: ColisAdmin; onFermer: 
     }
   }
 
-  const manque =
-    (statut === "expedie" && !colis.mode_transport) || (statut === "arrive_madagascar" && !colis.lieu_arrivee);
-
   return (
     <dialog
       ref={ref}
@@ -60,12 +57,6 @@ export function EtapeDialog({ colis, onFermer }: { colis: ColisAdmin; onFermer: 
             ))}
           </select>
         </label>
-        {manque && (
-          <p className="m-0 rounded-xl bg-[#FFF4E5] px-3.5 py-2.5 text-[13px] text-[#7A4A00]">
-            {statut === "expedie" ? "Le mode de transport (bateau / avion)" : "Le lieu d’arrivée (Toamasina / Ivato)"} n’est pas renseigné :
-            ajoutez-le avec « Modifier » pour qu’il apparaisse dans l’e-mail.
-          </p>
-        )}
         <label className="bo-label">
           Précision pour le client (facultatif)
           <input className="bo-field" maxLength={300} placeholder="Ex. Conteneur MSCU1234567" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />

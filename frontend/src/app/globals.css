@@ -28,6 +28,10 @@
   --color-whatsapp: #25d366;
   /* Cœur « j'aime » (rouge Instagram) */
   --color-coeur: #ed4956;
+  /* Succès (étapes franchies, « Disponible au retrait ») */
+  --color-ok: #1f9d55;
+  --color-ok-text: #157f3b;
+  --color-ok-bg: #e6f7ec;
 
   --font-display: var(--font-poppins), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -1024,6 +1028,105 @@
 }
 
 /* ==========================================================================
+   Espace client : animations d'accueil (le client « s'installe »)
+   ========================================================================== */
+/* Le shipping mark se pose comme un tampon sur le carton */
+@keyframes ec-tampon {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-6deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ec-tampon {
+  animation: ec-tampon 0.7s var(--ease-out-soft) 0.35s both;
+}
+/* Petit signe de la main à côté de « Bonjour » */
+@keyframes ec-coucou {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(16deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-8deg);
+  }
+}
+.ec-coucou {
+  display: inline-block;
+  transform-origin: 70% 80%;
+  animation: ec-coucou 2.2s ease-in-out 0.6s 1 both;
+}
+/* Frise : les traits se remplissent, l'étape en cours « respire » */
+@keyframes ec-trait-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ec-trait-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+.ec-trait-x {
+  transform-origin: left center;
+  animation: ec-trait-x 0.5s var(--ease-out-soft) both;
+}
+.ec-trait-y {
+  transform-origin: center top;
+  animation: ec-trait-y 0.5s var(--ease-out-soft) both;
+}
+@keyframes ec-rond {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.ec-rond {
+  animation: ec-rond 0.45s var(--ease-out-soft) both;
+}
+.ec-pulse {
+  animation: ring 2.4s ease-out infinite;
+}
+/* Barre de progression (frise repliée sur mobile) */
+.ec-barre {
+  transform-origin: left center;
+  animation: ec-trait-x 0.9s var(--ease-out-soft) 0.2s both;
+}
+/* État vide : un carton fait le trajet entre les 3 étapes */
+@keyframes ec-trajet {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 28px);
+    opacity: 0;
+  }
+}
+.ec-trajet {
+  animation: ec-trajet 5s ease-in-out 1.2s infinite;
+}
+
+/* ==========================================================================
    Accessibilité : réduction des animations
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
@@ -1051,7 +1154,10 @@
   .route,
   .pulse-dot,
   .pbg,
-  .wa-float::before {
+  .wa-float::before,
+  .ec-pulse,
+  .ec-trajet,
+  .ec-coucou {
     animation: none !important;
   }
   .marquee {

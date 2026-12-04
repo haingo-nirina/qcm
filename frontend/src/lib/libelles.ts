@@ -1,4 +1,4 @@
-import type { CategoriePublication, LieuArrivee, ModeTransport, StatutColis, StatutDepart } from "@/types";
+import type { CategoriePublication, StatutColis, StatutDepart } from "@/types";
 
 /** Libellés affichés (site public et back-office). */
 export const libellesCategorie: Record<CategoriePublication, string> = {
@@ -33,17 +33,9 @@ export const libellesStatutColis: Record<StatutColis, string> = {
   livre: "Livré / Retiré",
 };
 
-export const libellesTransport: Record<ModeTransport, string> = { maritime: "Bateau", aerien: "Avion" };
-export const libellesLieuArrivee: Record<LieuArrivee, string> = { toamasina: "Toamasina (port)", ivato: "Ivato (aéroport)" };
-
-/** Détail affiché sous une étape : mode de transport ou lieu d'arrivée. */
-export function precisionEtape(
-  statut: StatutColis,
-  c: { mode_transport: ModeTransport | null; lieu_arrivee: LieuArrivee | null },
-): string | null {
-  if (statut === "expedie" && c.mode_transport) return c.mode_transport === "maritime" ? "Par bateau" : "Par avion";
-  if (statut === "arrive_madagascar" && c.lieu_arrivee) return libellesLieuArrivee[c.lieu_arrivee];
-  return null;
+/** Détail affiché sous une étape (transport uniquement maritime). */
+export function precisionEtape(statut: StatutColis): string | null {
+  return statut === "expedie" ? "Par bateau" : null;
 }
 
 /** « 340,5 kg · 2,4 m³ » (vide si ni poids ni volume). */

@@ -66,29 +66,60 @@ export function BoutonRenvoyer({ envoyeLe, onRenvoyer }: { envoyeLe: number; onR
   );
 }
 
-/** Shipping mark en grand, avec un bouton pour le copier. */
-export function ShippingMark({ valeur }: { valeur: string }) {
+/** Copie `valeur` dans le presse-papiers ; `copie` reste vrai 2 s (retour « Copié ✓ »). */
+export function useCopie() {
   const [copie, setCopie] = useState(false);
+  useEffect(() => {
+    if (!copie) return;
+    const t = setTimeout(() => setCopie(false), 2000);
+    return () => clearTimeout(t);
+  }, [copie]);
 
-  async function copier() {
+  async function copier(valeur: string) {
     try {
       await navigator.clipboard.writeText(valeur);
       setCopie(true);
-      setTimeout(() => setCopie(false), 2000);
     } catch {
       /* presse-papiers refusé : le client peut le recopier */
     }
   }
+  return { copie, copier };
+}
 
+/** Bouton « Copier » → « Copié ✓ ». `discret` : icône seule (référence d'un colis). */
+export function BoutonCopier({ valeur, libelle = "Copier", discret, className = "" }: { valeur: string; libelle?: string; discret?: boolean; className?: string }) {
+  const { copie, copier } = useCopie();
+  if (discret) {
+    return (
+      <button
+        type="button"
+        onClick={() => copier(valeur)}
+        title={copie ? "Copié" : `${libelle} ${valeur}`}
+        aria-label={copie ? "Copié" : `${libelle} ${valeur}`}
+        className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 transition-colors hover:bg-soft ${
+          copie ? "text-ok-text" : "text-subtle hover:text-navy"
+        } ${className}`}
+      >
+        <Icon name={copie ? "check" : "copier"} size={15} strokeWidth={copie ? 3 : undefined} />
+      </button>
+    );
+  }
+  return (
+    <button type="button" onClick={() => copier(valeur)} className={`btn btn-sm btn-l ${className}`} aria-live="polite">
+      <Icon name={copie ? "check" : "copier"} size={18} />
+      {copie ? "Copié ✓" : libelle}
+    </button>
+  );
+}
+
+/** Shipping mark en grand (posé comme un tampon), avec un bouton pour le copier. */
+export function ShippingMark({ valeur }: { valeur: string }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <span className="rounded-2xl border-2 border-dashed border-orange px-5 py-3 font-mono text-[24px] font-bold tracking-[.06em] text-navy sm:text-[28px]">
+      <span className="ec-tampon rounded-2xl border-2 border-dashed border-orange px-5 py-3 font-mono text-[24px] font-bold tracking-[.06em] text-navy sm:text-[28px]">
         {valeur}
       </span>
-      <button type="button" onClick={copier} className="btn btn-sm btn-l" aria-live="polite">
-        <Icon name={copie ? "check" : "copier"} size={18} />
-        {copie ? "Copié" : "Copier"}
-      </button>
+      <BoutonCopier valeur={valeur} />
     </div>
   );
 }

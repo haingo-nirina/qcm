@@ -302,8 +302,6 @@ export type StatutColis =
   | "en_dedouanement"
   | "disponible"
   | "livre";
-export type ModeTransport = "maritime" | "aerien";
-export type LieuArrivee = "toamasina" | "ivato";
 
 export interface EtapeColis {
   statut: StatutColis;
@@ -320,8 +318,6 @@ export interface Colis {
   poids_kg: number | null;
   volume_m3: number | null;
   photo_url: string | null;
-  mode_transport: ModeTransport | null;
-  lieu_arrivee: LieuArrivee | null;
   arrivee_estimee: DateISO | null;
   statut: StatutColis;
   created_at: DateISO;
@@ -347,8 +343,6 @@ export interface ColisSaisie {
   volume_m3: number | null;
   description: string | null;
   photo_url: string | null;
-  mode_transport: ModeTransport | null;
-  lieu_arrivee: LieuArrivee | null;
   /** « AAAA-MM-JJ » */
   arrivee_estimee: string | null;
 }

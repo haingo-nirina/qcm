@@ -15,7 +15,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { Nettoyer, NettoyerOuNull } from '../commun/transformations.js';
-import { LieuArrivee, ModeTransport, StatutColis } from '../generated/prisma/client.js';
+import { StatutColis } from '../generated/prisma/client.js';
 
 const DATE_JOUR = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -57,16 +57,6 @@ export class ColisDetailsDto {
   @IsString()
   @MaxLength(500)
   photo_url: string | null = null;
-
-  @IsOptional()
-  @ValidateIf((_, v) => v !== null)
-  @IsIn(Object.values(ModeTransport), { message: 'Mode de transport inconnu.' })
-  mode_transport: ModeTransport | null = null;
-
-  @IsOptional()
-  @ValidateIf((_, v) => v !== null)
-  @IsIn(Object.values(LieuArrivee), { message: 'Lieu d’arrivée inconnu.' })
-  lieu_arrivee: LieuArrivee | null = null;
 
   @NettoyerOuNull()
   @IsOptional()

@@ -16,8 +16,6 @@ const VUE_CLIENT = {
   poids_kg: true,
   volume_m3: true,
   photo_url: true,
-  mode_transport: true,
-  lieu_arrivee: true,
   arrivee_estimee: true,
   statut: true,
   created_at: true,
@@ -154,8 +152,6 @@ export class ColisService {
       volume_m3: d.volume_m3,
       description: d.description,
       photo_url: d.photo_url,
-      mode_transport: d.mode_transport,
-      lieu_arrivee: d.lieu_arrivee,
       arrivee_estimee: d.arrivee_estimee ? new Date(`${d.arrivee_estimee}T00:00:00Z`) : null,
     };
   }

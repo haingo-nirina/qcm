@@ -1,7 +1,7 @@
 import { html, type MailContent } from '@nestjs/mail';
-import type { LieuArrivee, ModeTransport, StatutColis } from '../generated/prisma/client.js';
+import type { StatutColis } from '../generated/prisma/client.js';
 import { bouton, miseEnPage, NAVY, ORANGE, urlSite } from '../abonnes/abonnes.mails.js';
-import { LIBELLES_LIEU, LIBELLES_STATUT, LIBELLES_TRANSPORT } from './colis.libelles.js';
+import { LIBELLES_STATUT } from './colis.libelles.js';
 
 export interface ColisPourMail {
   id: number;
@@ -10,22 +10,20 @@ export interface ColisPourMail {
   poids_kg: number | null;
   volume_m3: number | null;
   description: string | null;
-  mode_transport: ModeTransport | null;
-  lieu_arrivee: LieuArrivee | null;
   arrivee_estimee: Date | null;
   pays: { nom: string };
   utilisateur: { email: string; prenom: string | null; nom: string; shipping_mark: string | null };
 }
 
 /** Phrase d'annonce de l'étape (sujet et titre de l'e-mail). */
-export function annonce(c: Pick<ColisPourMail, 'statut' | 'mode_transport' | 'lieu_arrivee' | 'pays'>): string {
+export function annonce(c: Pick<ColisPourMail, 'statut' | 'pays'>): string {
   switch (c.statut) {
     case 'recu_entrepot':
       return `Votre colis est bien arrivé à notre entrepôt (${c.pays.nom})`;
     case 'expedie':
-      return `Votre colis est en route vers Madagascar${c.mode_transport ? ` (${LIBELLES_TRANSPORT[c.mode_transport]})` : ''}`;
+      return 'Votre colis est en route vers Madagascar par bateau';
     case 'arrive_madagascar':
-      return `Votre colis est arrivé à Madagascar${c.lieu_arrivee ? ` (${LIBELLES_LIEU[c.lieu_arrivee]})` : ''}`;
+      return 'Votre colis est arrivé à Madagascar';
     case 'en_dedouanement':
       return 'Votre colis est en cours de dédouanement';
     case 'disponible':
