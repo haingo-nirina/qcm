@@ -298,6 +298,7 @@ export type TypeAlerteAbonnes = "publication" | "depart";
 export type StatutColis =
   | "recu_entrepot"
   | "expedie"
+  | "en_transit"
   | "arrive_madagascar"
   | "en_dedouanement"
   | "disponible"

@@ -20,6 +20,7 @@ import { EtapeDialog } from "./EtapeDialog";
 const tonStatut: Record<StatutColis, TonPill> = {
   recu_entrepot: "bleu",
   expedie: "bleu",
+  en_transit: "bleu",
   arrive_madagascar: "orange",
   en_dedouanement: "orange",
   disponible: "vert",

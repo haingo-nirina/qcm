@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { images } from "@/lib/images";
 import { cn } from "@/lib/cn";
 import { useDefile } from "@/lib/useDefile";
+import { initiales } from "@/lib/initiales";
 import { getSession } from "@/services/auth";
 
 function estActif(pathname: string, href: string) {
@@ -29,11 +30,13 @@ export function SiteHeader() {
   const compact = useDefile(40);
   const plein = compact || ouvert;
   // Client connecté : le bouton du menu mène à son espace ; sinon, à la connexion / inscription.
-  const [connecte, setConnecte] = useState(false);
+  // Initiale du client connecté (null : pas connecté), affichée dans un rond orange à la place de l'icône.
+  const [initiale, setInitiale] = useState<string | null>(null);
+  const connecte = initiale !== null;
   useEffect(() => {
     let actif = true;
     getSession()
-      .then((s) => actif && setConnecte(Boolean(s)))
+      .then((s) => actif && setInitiale(s ? initiales(s.utilisateur.prenom ?? s.utilisateur.nom).slice(0, 1) : null))
       .catch(() => {});
     return () => {
       actif = false;
@@ -116,7 +119,7 @@ export function SiteHeader() {
             className="btn btn-sm border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white/20 max-[1399px]:h-11 max-[1399px]:w-11 max-[1399px]:p-0"
             aria-current={estActif(pathname, "/espace-client") ? "page" : undefined}
           >
-            <Icon name="compte" size={18} />
+            {connecte ? <Pastille initiale={initiale} /> : <Icon name="compte" size={18} />}
             <span className="max-[1399px]:sr-only">{compte.label}</span>
           </Link>
           <a className="btn btn-o btn-sm" href={lienWhatsApp()} target="_blank" rel="noopener noreferrer">
@@ -165,7 +168,7 @@ export function SiteHeader() {
             aria-current={estActif(pathname, "/espace-client") ? "page" : undefined}
             className="btn mt-2 border-[1.5px] border-white/60 bg-white/10 text-white"
           >
-            <Icon name="compte" size={20} />
+            {connecte ? <Pastille initiale={initiale} /> : <Icon name="compte" size={20} />}
             {compte.label}
           </Link>
           <a
@@ -180,5 +183,14 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
+  );
+}
+
+/** Rond orange avec l'initiale du client connecté (repère « Mon espace client » dans l'en-tête). */
+function Pastille({ initiale }: { initiale: string | null }) {
+  return (
+    <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange font-display text-[13px] font-bold text-navy-deep">
+      {initiale}
+    </span>
   );
 }

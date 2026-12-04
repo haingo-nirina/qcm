@@ -21,9 +21,11 @@ export function annonce(c: Pick<ColisPourMail, 'statut' | 'pays'>): string {
     case 'recu_entrepot':
       return `Votre colis est bien arrivé à notre entrepôt (${c.pays.nom})`;
     case 'expedie':
-      return 'Votre colis est en route vers Madagascar par bateau';
+      return 'Le navire transportant votre colis a quitté le port';
+    case 'en_transit':
+      return 'Votre colis est en cours d’acheminement vers Madagascar';
     case 'arrive_madagascar':
-      return 'Votre colis est arrivé à Madagascar';
+      return 'Le navire transportant votre colis est arrivé à Madagascar';
     case 'en_dedouanement':
       return 'Votre colis est en cours de dédouanement';
     case 'disponible':

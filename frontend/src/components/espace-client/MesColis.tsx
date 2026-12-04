@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { messagesWhatsApp, NUMERO_AGENCE } from "@/config/site";
 import { formatDate, joursRestants } from "@/lib/dates";
-import { libellesStatutColis, mesuresColis, ordreStatutsColis, precisionEtape } from "@/lib/libelles";
+import { libellesStatutColis, mesuresColis, ordreStatutsColis } from "@/lib/libelles";
 import type { Colis, Id, StatutColis } from "@/types";
 import { delai } from "./BlocsShippingMark";
 import { BoutonCopier } from "./ui";
@@ -232,8 +232,9 @@ type Etat = "fait" | "actuel" | "avenir";
 const texteEtat: Record<Etat, string> = { fait: "terminée", actuel: "en cours", avenir: "à venir" };
 
 /**
- * Les 6 étapes. Desktop (≥ 768 px) : frise horizontale reliée par une ligne.
- * Mobile : barre de progression repliée, « Voir le détail » déplie la frise verticale.
+ * Les 7 étapes, selon la largeur de la carte (pas de l'écran) :
+ * carte large (≥ 672 px, une colonne sur desktop) : frise horizontale reliée par une ligne ;
+ * carte étroite (mobile, tablette, grille 2 colonnes) : barre de progression, « Voir le détail » déplie la frise verticale.
  * Les traits verts se remplissent l'un après l'autre à l'affichage.
  */
 function Frise({ colis: c }: { colis: Colis }) {
@@ -247,9 +248,9 @@ function Frise({ colis: c }: { colis: Colis }) {
   const total = ordreStatutsColis.length;
 
   return (
-    <div className="border-t border-line pt-4">
+    <div className="@container border-t border-line pt-4">
       {/* Mobile : frise repliée */}
-      <div className="flex flex-col gap-2 md:hidden">
+      <div className="flex flex-col gap-2 @2xl:hidden">
         <div className="flex items-center justify-between gap-3 text-[13px]">
           <span className="min-w-0">
             <span className="text-subtle">
@@ -287,31 +288,30 @@ function Frise({ colis: c }: { colis: Colis }) {
       <ol
         id={idFrise}
         aria-label={`Suivi du colis ${reference(c)}`}
-        className={`m-0 mt-4 list-none flex-col p-0 md:mt-0 md:grid md:grid-cols-6 ${ouvert ? "flex" : "hidden"}`}
+        className={`m-0 mt-4 list-none flex-col p-0 @2xl:mt-0 @2xl:grid @2xl:grid-cols-7 ${ouvert ? "flex" : "hidden"}`}
       >
         {ordreStatutsColis.map((s, i) => {
           const etat = etatDe(i);
           const e = etat !== "avenir" ? dates.get(s) : undefined;
           const date = e ? formatDate(e.date) : null;
-          const precision = etat !== "avenir" ? precisionEtape(s) : null;
           const commentaire = etat === "actuel" ? e?.commentaire : null;
           const traitFait = i < actuelle || livre;
           const delaiTrait = delai(250 + i * 160);
           return (
             <li
               key={s}
-              aria-label={[`${libellesStatutColis[s]} : ${texteEtat[etat]}`, date && `le ${date}`, precision, commentaire].filter(Boolean).join(", ")}
+              aria-label={[`${libellesStatutColis[s]} : ${texteEtat[etat]}`, date && `le ${date}`, commentaire].filter(Boolean).join(", ")}
               aria-current={etat === "actuel" ? "step" : undefined}
-              className="relative flex min-w-0 gap-3 pb-5 last:pb-0 md:flex-col md:items-center md:gap-2 md:px-0.5 md:pb-0 md:text-center"
+              className="relative flex min-w-0 gap-3 pb-5 last:pb-0 @2xl:flex-col @2xl:items-center @2xl:gap-2 @2xl:px-0.5 @2xl:pb-0 @2xl:text-center"
             >
               {i < total - 1 && (
                 <>
                   {/* Ligne verticale (mobile) */}
-                  <span aria-hidden="true" className="absolute bottom-0 left-[15px] top-8 w-0.5 bg-line md:hidden">
+                  <span aria-hidden="true" className="absolute bottom-0 left-[15px] top-8 w-0.5 bg-line @2xl:hidden">
                     {traitFait && <span className="ec-trait-y block h-full w-full bg-ok" style={delaiTrait} />}
                   </span>
                   {/* Ligne horizontale (desktop) : du rond actuel au suivant */}
-                  <span aria-hidden="true" className="absolute left-[calc(50%+20px)] top-[15px] hidden h-0.5 w-[calc(100%-40px)] bg-line md:block">
+                  <span aria-hidden="true" className="absolute left-[calc(50%+20px)] top-[15px] hidden h-0.5 w-[calc(100%-40px)] bg-line @2xl:block">
                     {traitFait && <span className="ec-trait-x block h-full w-full bg-ok" style={delaiTrait} />}
                   </span>
                 </>
@@ -331,17 +331,16 @@ function Frise({ colis: c }: { colis: Colis }) {
                   {etat === "fait" ? <Icon name="check" size={16} strokeWidth={3} /> : i + 1}
                 </span>
               </span>
-              <span aria-hidden="true" className="flex min-w-0 flex-col gap-0.5 pt-1.5 md:pt-0">
+              <span aria-hidden="true" className="flex min-w-0 flex-col gap-0.5 pt-1.5 @2xl:pt-0">
                 <span
-                  className={`text-[13px] leading-tight md:hyphens-auto md:text-xs md:[overflow-wrap:anywhere] ${
+                  className={`text-[13px] leading-tight @2xl:hyphens-auto @2xl:text-xs @2xl:[overflow-wrap:anywhere] ${
                     etat === "actuel" ? "font-bold text-navy" : etat === "fait" ? "font-medium text-navy" : "text-subtle"
                   }`}
                 >
                   {libellesStatutColis[s]}
                 </span>
-                {date && <span className="text-xs text-subtle md:text-[11px]">{date}</span>}
-                {precision && <span className="text-xs text-body md:text-[11px]">{precision}</span>}
-                {commentaire && <span className="text-xs italic text-body md:text-[11px]">{commentaire}</span>}
+                {date && <span className="text-xs text-subtle @2xl:text-[11px]">{date}</span>}
+                {commentaire && <span className="text-xs italic text-body @2xl:text-[11px]">{commentaire}</span>}
               </span>
             </li>
           );

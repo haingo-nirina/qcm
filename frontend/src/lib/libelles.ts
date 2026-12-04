@@ -18,6 +18,7 @@ export const libellesStatutDepart: Record<StatutDepart, string> = {
 export const ordreStatutsColis: StatutColis[] = [
   "recu_entrepot",
   "expedie",
+  "en_transit",
   "arrive_madagascar",
   "en_dedouanement",
   "disponible",
@@ -25,18 +26,14 @@ export const ordreStatutsColis: StatutColis[] = [
 ];
 
 export const libellesStatutColis: Record<StatutColis, string> = {
-  recu_entrepot: "Reçu à l’entrepôt d’origine",
-  expedie: "Expédié",
-  arrive_madagascar: "Arrivé à Madagascar",
-  en_dedouanement: "En dédouanement",
-  disponible: "Disponible à l’agence",
-  livre: "Livré / Retiré",
+  recu_entrepot: "Réception du colis à l’entrepôt",
+  expedie: "Départ du navire",
+  en_transit: "Marchandise en cours d’acheminement",
+  arrive_madagascar: "Arrivée du navire",
+  en_dedouanement: "Dédouanement",
+  disponible: "Marchandise disponible pour retrait",
+  livre: "Marchandise livrée au client",
 };
-
-/** Détail affiché sous une étape (transport uniquement maritime). */
-export function precisionEtape(statut: StatutColis): string | null {
-  return statut === "expedie" ? "Par bateau" : null;
-}
 
 /** « 340,5 kg · 2,4 m³ » (vide si ni poids ni volume). */
 export function mesuresColis(c: { poids_kg: number | null; volume_m3: number | null }): string {
