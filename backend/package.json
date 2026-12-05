@@ -26,7 +26,8 @@
     "db:studio": "prisma studio",
     "admin:creer": "tsx scripts/creer-admin.ts",
     "db:seed": "tsx prisma/seed.ts",
-    "mail:tester": "tsx scripts/tester-mail.ts"
+    "mail:tester": "tsx scripts/tester-mail.ts",
+    "contenu:vider": "tsx scripts/vider-contenu-test.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
