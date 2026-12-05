@@ -7,7 +7,7 @@ import { destinations } from "@/content/destinations";
 export const metadata: Metadata = {
   title: "Destinations : Chine, Dubaï, Inde, Indonésie",
   description:
-    "Importez depuis la Chine (Yiwu, Guangzhou), Dubaï (Jebel Ali), l’Inde (Ahmedabad) et l’Indonésie (Jakarta) vers Madagascar avec Quick Cargo Madagascar.",
+    "Importez depuis la Chine (Yiwu, Guangzhou), Dubaï (Deira, Jebel Ali), l’Inde (Ahmedabad) et l’Indonésie (Jakarta) vers Madagascar avec Quick Cargo Madagascar.",
   alternates: { canonical: "/destinations" },
 };
 

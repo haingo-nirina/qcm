@@ -22,9 +22,9 @@ export const destinations: Destination[] = [
     slug: "dubai",
     code: "AE",
     nom: "Dubaï",
-    villes: "Jebel Ali",
+    villes: "Deira · Jebel Ali",
     description:
-      "Depuis le port de Jebel Ali, nous sécurisons vos achats à Dubaï (électronique, matériaux, biens de consommation) et organisons l’acheminement vers Madagascar.",
+      "Depuis Deira, quartier commerçant historique de Dubaï, et le port de Jebel Ali, nous sécurisons vos achats à Dubaï (électronique, matériaux, biens de consommation) et organisons l’acheminement vers Madagascar.",
     services: "Sourcing · Paiement · Fret · Douane",
   },
   {
