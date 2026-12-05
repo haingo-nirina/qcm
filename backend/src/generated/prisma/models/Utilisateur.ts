@@ -40,6 +40,9 @@ export type UtilisateurMinAggregateOutputType = {
   email: string | null
   telephone_whatsapp: string | null
   photo_url: string | null
+  prenom: string | null
+  societe: string | null
+  shipping_mark: string | null
   bloque: boolean | null
   created_at: Date | null
 }
@@ -50,6 +53,9 @@ export type UtilisateurMaxAggregateOutputType = {
   email: string | null
   telephone_whatsapp: string | null
   photo_url: string | null
+  prenom: string | null
+  societe: string | null
+  shipping_mark: string | null
   bloque: boolean | null
   created_at: Date | null
 }
@@ -60,6 +66,9 @@ export type UtilisateurCountAggregateOutputType = {
   email: number
   telephone_whatsapp: number
   photo_url: number
+  prenom: number
+  societe: number
+  shipping_mark: number
   bloque: number
   created_at: number
   _all: number
@@ -80,6 +89,9 @@ export type UtilisateurMinAggregateInputType = {
   email?: true
   telephone_whatsapp?: true
   photo_url?: true
+  prenom?: true
+  societe?: true
+  shipping_mark?: true
   bloque?: true
   created_at?: true
 }
@@ -90,6 +102,9 @@ export type UtilisateurMaxAggregateInputType = {
   email?: true
   telephone_whatsapp?: true
   photo_url?: true
+  prenom?: true
+  societe?: true
+  shipping_mark?: true
   bloque?: true
   created_at?: true
 }
@@ -100,6 +115,9 @@ export type UtilisateurCountAggregateInputType = {
   email?: true
   telephone_whatsapp?: true
   photo_url?: true
+  prenom?: true
+  societe?: true
+  shipping_mark?: true
   bloque?: true
   created_at?: true
   _all?: true
@@ -194,9 +212,12 @@ export type UtilisateurGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type UtilisateurGroupByOutputType = {
   id: number
   nom: string
-  email: string
+  email: string | null
   telephone_whatsapp: string | null
   photo_url: string | null
+  prenom: string | null
+  societe: string | null
+  shipping_mark: string | null
   bloque: boolean
   created_at: Date
   _count: UtilisateurCountAggregateOutputType | null
@@ -227,54 +248,69 @@ export type UtilisateurWhereInput = {
   NOT?: Prisma.UtilisateurWhereInput | Prisma.UtilisateurWhereInput[]
   id?: Prisma.IntFilter<"Utilisateur"> | number
   nom?: Prisma.StringFilter<"Utilisateur"> | string
-  email?: Prisma.StringFilter<"Utilisateur"> | string
+  email?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
   telephone_whatsapp?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
   photo_url?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
+  prenom?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
+  societe?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
+  shipping_mark?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
   bloque?: Prisma.BoolFilter<"Utilisateur"> | boolean
   created_at?: Prisma.DateTimeFilter<"Utilisateur"> | Date | string
   comptes_sociaux?: Prisma.CompteSocialListRelationFilter
   commentaires?: Prisma.CommentaireListRelationFilter
   experiences?: Prisma.ExperienceClientListRelationFilter
   sessions?: Prisma.SessionUtilisateurListRelationFilter
+  colis?: Prisma.ColisListRelationFilter
 }
 
 export type UtilisateurOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   nom?: Prisma.SortOrder
-  email?: Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   telephone_whatsapp?: Prisma.SortOrderInput | Prisma.SortOrder
   photo_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  prenom?: Prisma.SortOrderInput | Prisma.SortOrder
+  societe?: Prisma.SortOrderInput | Prisma.SortOrder
+  shipping_mark?: Prisma.SortOrderInput | Prisma.SortOrder
   bloque?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   comptes_sociaux?: Prisma.CompteSocialOrderByRelationAggregateInput
   commentaires?: Prisma.CommentaireOrderByRelationAggregateInput
   experiences?: Prisma.ExperienceClientOrderByRelationAggregateInput
   sessions?: Prisma.SessionUtilisateurOrderByRelationAggregateInput
+  colis?: Prisma.ColisOrderByRelationAggregateInput
 }
 
 export type UtilisateurWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   email?: string
+  shipping_mark?: string
   AND?: Prisma.UtilisateurWhereInput | Prisma.UtilisateurWhereInput[]
   OR?: Prisma.UtilisateurWhereInput[]
   NOT?: Prisma.UtilisateurWhereInput | Prisma.UtilisateurWhereInput[]
   nom?: Prisma.StringFilter<"Utilisateur"> | string
   telephone_whatsapp?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
   photo_url?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
+  prenom?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
+  societe?: Prisma.StringNullableFilter<"Utilisateur"> | string | null
   bloque?: Prisma.BoolFilter<"Utilisateur"> | boolean
   created_at?: Prisma.DateTimeFilter<"Utilisateur"> | Date | string
   comptes_sociaux?: Prisma.CompteSocialListRelationFilter
   commentaires?: Prisma.CommentaireListRelationFilter
   experiences?: Prisma.ExperienceClientListRelationFilter
   sessions?: Prisma.SessionUtilisateurListRelationFilter
-}, "id" | "email">
+  colis?: Prisma.ColisListRelationFilter
+}, "id" | "email" | "shipping_mark">
 
 export type UtilisateurOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   nom?: Prisma.SortOrder
-  email?: Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   telephone_whatsapp?: Prisma.SortOrderInput | Prisma.SortOrder
   photo_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  prenom?: Prisma.SortOrderInput | Prisma.SortOrder
+  societe?: Prisma.SortOrderInput | Prisma.SortOrder
+  shipping_mark?: Prisma.SortOrderInput | Prisma.SortOrder
   bloque?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.UtilisateurCountOrderByAggregateInput
@@ -290,82 +326,107 @@ export type UtilisateurScalarWhereWithAggregatesInput = {
   NOT?: Prisma.UtilisateurScalarWhereWithAggregatesInput | Prisma.UtilisateurScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Utilisateur"> | number
   nom?: Prisma.StringWithAggregatesFilter<"Utilisateur"> | string
-  email?: Prisma.StringWithAggregatesFilter<"Utilisateur"> | string
+  email?: Prisma.StringNullableWithAggregatesFilter<"Utilisateur"> | string | null
   telephone_whatsapp?: Prisma.StringNullableWithAggregatesFilter<"Utilisateur"> | string | null
   photo_url?: Prisma.StringNullableWithAggregatesFilter<"Utilisateur"> | string | null
+  prenom?: Prisma.StringNullableWithAggregatesFilter<"Utilisateur"> | string | null
+  societe?: Prisma.StringNullableWithAggregatesFilter<"Utilisateur"> | string | null
+  shipping_mark?: Prisma.StringNullableWithAggregatesFilter<"Utilisateur"> | string | null
   bloque?: Prisma.BoolWithAggregatesFilter<"Utilisateur"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Utilisateur"> | Date | string
 }
 
 export type UtilisateurCreateInput = {
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   comptes_sociaux?: Prisma.CompteSocialCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateInput = {
   id?: number
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   comptes_sociaux?: Prisma.CompteSocialUncheckedCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUpdateInput = {
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comptes_sociaux?: Prisma.CompteSocialUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comptes_sociaux?: Prisma.CompteSocialUncheckedUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurCreateManyInput = {
   id?: number
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
 }
 
 export type UtilisateurUpdateManyMutationInput = {
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -373,9 +434,12 @@ export type UtilisateurUpdateManyMutationInput = {
 export type UtilisateurUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -386,6 +450,9 @@ export type UtilisateurCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   telephone_whatsapp?: Prisma.SortOrder
   photo_url?: Prisma.SortOrder
+  prenom?: Prisma.SortOrder
+  societe?: Prisma.SortOrder
+  shipping_mark?: Prisma.SortOrder
   bloque?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -400,6 +467,9 @@ export type UtilisateurMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   telephone_whatsapp?: Prisma.SortOrder
   photo_url?: Prisma.SortOrder
+  prenom?: Prisma.SortOrder
+  societe?: Prisma.SortOrder
+  shipping_mark?: Prisma.SortOrder
   bloque?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -410,6 +480,9 @@ export type UtilisateurMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   telephone_whatsapp?: Prisma.SortOrder
   photo_url?: Prisma.SortOrder
+  prenom?: Prisma.SortOrder
+  societe?: Prisma.SortOrder
+  shipping_mark?: Prisma.SortOrder
   bloque?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -483,29 +556,51 @@ export type UtilisateurUpdateOneRequiredWithoutExperiencesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UtilisateurUpdateToOneWithWhereWithoutExperiencesInput, Prisma.UtilisateurUpdateWithoutExperiencesInput>, Prisma.UtilisateurUncheckedUpdateWithoutExperiencesInput>
 }
 
+export type UtilisateurCreateNestedOneWithoutColisInput = {
+  create?: Prisma.XOR<Prisma.UtilisateurCreateWithoutColisInput, Prisma.UtilisateurUncheckedCreateWithoutColisInput>
+  connectOrCreate?: Prisma.UtilisateurCreateOrConnectWithoutColisInput
+  connect?: Prisma.UtilisateurWhereUniqueInput
+}
+
+export type UtilisateurUpdateOneRequiredWithoutColisNestedInput = {
+  create?: Prisma.XOR<Prisma.UtilisateurCreateWithoutColisInput, Prisma.UtilisateurUncheckedCreateWithoutColisInput>
+  connectOrCreate?: Prisma.UtilisateurCreateOrConnectWithoutColisInput
+  upsert?: Prisma.UtilisateurUpsertWithoutColisInput
+  connect?: Prisma.UtilisateurWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UtilisateurUpdateToOneWithWhereWithoutColisInput, Prisma.UtilisateurUpdateWithoutColisInput>, Prisma.UtilisateurUncheckedUpdateWithoutColisInput>
+}
+
 export type UtilisateurCreateWithoutSessionsInput = {
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   comptes_sociaux?: Prisma.CompteSocialCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateWithoutSessionsInput = {
   id?: number
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   comptes_sociaux?: Prisma.CompteSocialUncheckedCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurCreateOrConnectWithoutSessionsInput = {
@@ -526,52 +621,68 @@ export type UtilisateurUpdateToOneWithWhereWithoutSessionsInput = {
 
 export type UtilisateurUpdateWithoutSessionsInput = {
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comptes_sociaux?: Prisma.CompteSocialUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateWithoutSessionsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comptes_sociaux?: Prisma.CompteSocialUncheckedUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurCreateWithoutComptes_sociauxInput = {
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateWithoutComptes_sociauxInput = {
   id?: number
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurCreateOrConnectWithoutComptes_sociauxInput = {
@@ -592,52 +703,68 @@ export type UtilisateurUpdateToOneWithWhereWithoutComptes_sociauxInput = {
 
 export type UtilisateurUpdateWithoutComptes_sociauxInput = {
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateWithoutComptes_sociauxInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurCreateWithoutCommentairesInput = {
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   comptes_sociaux?: Prisma.CompteSocialCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateWithoutCommentairesInput = {
   id?: number
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   comptes_sociaux?: Prisma.CompteSocialUncheckedCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurCreateOrConnectWithoutCommentairesInput = {
@@ -658,52 +785,68 @@ export type UtilisateurUpdateToOneWithWhereWithoutCommentairesInput = {
 
 export type UtilisateurUpdateWithoutCommentairesInput = {
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comptes_sociaux?: Prisma.CompteSocialUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateWithoutCommentairesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comptes_sociaux?: Prisma.CompteSocialUncheckedUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurCreateWithoutExperiencesInput = {
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   comptes_sociaux?: Prisma.CompteSocialCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateWithoutExperiencesInput = {
   id?: number
   nom: string
-  email: string
+  email?: string | null
   telephone_whatsapp?: string | null
   photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
   bloque?: boolean
   created_at?: Date | string
   comptes_sociaux?: Prisma.CompteSocialUncheckedCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
+  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurCreateOrConnectWithoutExperiencesInput = {
@@ -724,26 +867,116 @@ export type UtilisateurUpdateToOneWithWhereWithoutExperiencesInput = {
 
 export type UtilisateurUpdateWithoutExperiencesInput = {
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comptes_sociaux?: Prisma.CompteSocialUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateWithoutExperiencesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comptes_sociaux?: Prisma.CompteSocialUncheckedUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
+  sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
+  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
+}
+
+export type UtilisateurCreateWithoutColisInput = {
+  nom: string
+  email?: string | null
+  telephone_whatsapp?: string | null
+  photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
+  bloque?: boolean
+  created_at?: Date | string
+  comptes_sociaux?: Prisma.CompteSocialCreateNestedManyWithoutUtilisateurInput
+  commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
+  experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
+  sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
+}
+
+export type UtilisateurUncheckedCreateWithoutColisInput = {
+  id?: number
+  nom: string
+  email?: string | null
+  telephone_whatsapp?: string | null
+  photo_url?: string | null
+  prenom?: string | null
+  societe?: string | null
+  shipping_mark?: string | null
+  bloque?: boolean
+  created_at?: Date | string
+  comptes_sociaux?: Prisma.CompteSocialUncheckedCreateNestedManyWithoutUtilisateurInput
+  commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
+  experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
+  sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
+}
+
+export type UtilisateurCreateOrConnectWithoutColisInput = {
+  where: Prisma.UtilisateurWhereUniqueInput
+  create: Prisma.XOR<Prisma.UtilisateurCreateWithoutColisInput, Prisma.UtilisateurUncheckedCreateWithoutColisInput>
+}
+
+export type UtilisateurUpsertWithoutColisInput = {
+  update: Prisma.XOR<Prisma.UtilisateurUpdateWithoutColisInput, Prisma.UtilisateurUncheckedUpdateWithoutColisInput>
+  create: Prisma.XOR<Prisma.UtilisateurCreateWithoutColisInput, Prisma.UtilisateurUncheckedCreateWithoutColisInput>
+  where?: Prisma.UtilisateurWhereInput
+}
+
+export type UtilisateurUpdateToOneWithWhereWithoutColisInput = {
+  where?: Prisma.UtilisateurWhereInput
+  data: Prisma.XOR<Prisma.UtilisateurUpdateWithoutColisInput, Prisma.UtilisateurUncheckedUpdateWithoutColisInput>
+}
+
+export type UtilisateurUpdateWithoutColisInput = {
+  nom?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comptes_sociaux?: Prisma.CompteSocialUpdateManyWithoutUtilisateurNestedInput
+  commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
+  experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
+  sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
+}
+
+export type UtilisateurUncheckedUpdateWithoutColisInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nom?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prenom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  societe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shipping_mark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bloque?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comptes_sociaux?: Prisma.CompteSocialUncheckedUpdateManyWithoutUtilisateurNestedInput
+  commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
+  experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
@@ -757,6 +990,7 @@ export type UtilisateurCountOutputType = {
   commentaires: number
   experiences: number
   sessions: number
+  colis: number
 }
 
 export type UtilisateurCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -764,6 +998,7 @@ export type UtilisateurCountOutputTypeSelect<ExtArgs extends runtime.Types.Exten
   commentaires?: boolean | UtilisateurCountOutputTypeCountCommentairesArgs
   experiences?: boolean | UtilisateurCountOutputTypeCountExperiencesArgs
   sessions?: boolean | UtilisateurCountOutputTypeCountSessionsArgs
+  colis?: boolean | UtilisateurCountOutputTypeCountColisArgs
 }
 
 /**
@@ -804,6 +1039,13 @@ export type UtilisateurCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.
   where?: Prisma.SessionUtilisateurWhereInput
 }
 
+/**
+ * UtilisateurCountOutputType without action
+ */
+export type UtilisateurCountOutputTypeCountColisArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ColisWhereInput
+}
+
 
 export type UtilisateurSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -811,12 +1053,16 @@ export type UtilisateurSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   email?: boolean
   telephone_whatsapp?: boolean
   photo_url?: boolean
+  prenom?: boolean
+  societe?: boolean
+  shipping_mark?: boolean
   bloque?: boolean
   created_at?: boolean
   comptes_sociaux?: boolean | Prisma.Utilisateur$comptes_sociauxArgs<ExtArgs>
   commentaires?: boolean | Prisma.Utilisateur$commentairesArgs<ExtArgs>
   experiences?: boolean | Prisma.Utilisateur$experiencesArgs<ExtArgs>
   sessions?: boolean | Prisma.Utilisateur$sessionsArgs<ExtArgs>
+  colis?: boolean | Prisma.Utilisateur$colisArgs<ExtArgs>
   _count?: boolean | Prisma.UtilisateurCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["utilisateur"]>
 
@@ -826,6 +1072,9 @@ export type UtilisateurSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   email?: boolean
   telephone_whatsapp?: boolean
   photo_url?: boolean
+  prenom?: boolean
+  societe?: boolean
+  shipping_mark?: boolean
   bloque?: boolean
   created_at?: boolean
 }, ExtArgs["result"]["utilisateur"]>
@@ -836,6 +1085,9 @@ export type UtilisateurSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   email?: boolean
   telephone_whatsapp?: boolean
   photo_url?: boolean
+  prenom?: boolean
+  societe?: boolean
+  shipping_mark?: boolean
   bloque?: boolean
   created_at?: boolean
 }, ExtArgs["result"]["utilisateur"]>
@@ -846,16 +1098,20 @@ export type UtilisateurSelectScalar = {
   email?: boolean
   telephone_whatsapp?: boolean
   photo_url?: boolean
+  prenom?: boolean
+  societe?: boolean
+  shipping_mark?: boolean
   bloque?: boolean
   created_at?: boolean
 }
 
-export type UtilisateurOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nom" | "email" | "telephone_whatsapp" | "photo_url" | "bloque" | "created_at", ExtArgs["result"]["utilisateur"]>
+export type UtilisateurOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nom" | "email" | "telephone_whatsapp" | "photo_url" | "prenom" | "societe" | "shipping_mark" | "bloque" | "created_at", ExtArgs["result"]["utilisateur"]>
 export type UtilisateurInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   comptes_sociaux?: boolean | Prisma.Utilisateur$comptes_sociauxArgs<ExtArgs>
   commentaires?: boolean | Prisma.Utilisateur$commentairesArgs<ExtArgs>
   experiences?: boolean | Prisma.Utilisateur$experiencesArgs<ExtArgs>
   sessions?: boolean | Prisma.Utilisateur$sessionsArgs<ExtArgs>
+  colis?: boolean | Prisma.Utilisateur$colisArgs<ExtArgs>
   _count?: boolean | Prisma.UtilisateurCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UtilisateurIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -868,13 +1124,26 @@ export type $UtilisateurPayload<ExtArgs extends runtime.Types.Extensions.Interna
     commentaires: Prisma.$CommentairePayload<ExtArgs>[]
     experiences: Prisma.$ExperienceClientPayload<ExtArgs>[]
     sessions: Prisma.$SessionUtilisateurPayload<ExtArgs>[]
+    colis: Prisma.$ColisPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     nom: string
-    email: string
+    /**
+     * Facultatif : absent pour un compte Facebook sans e-mail (créé avec un numéro de téléphone)
+     */
+    email: string | null
     telephone_whatsapp: string | null
     photo_url: string | null
+    /**
+     * Espace client (inscription par e-mail) : prénom et société saisis à l'inscription
+     */
+    prenom: string | null
+    societe: string | null
+    /**
+     * Marque inscrite sur les cartons, valable pour toutes les origines (ex. KOTO-QCM, KOTO2-QCM si doublon)
+     */
+    shipping_mark: string | null
     /**
      * Auteur bloqué par la modération : il ne peut plus commenter ni partager d'expérience
      */
@@ -1278,6 +1547,7 @@ export interface Prisma__UtilisateurClient<T, Null = never, ExtArgs extends runt
   commentaires<T extends Prisma.Utilisateur$commentairesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$commentairesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentairePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   experiences<T extends Prisma.Utilisateur$experiencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$experiencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExperienceClientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.Utilisateur$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionUtilisateurPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  colis<T extends Prisma.Utilisateur$colisArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$colisArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ColisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1312,6 +1582,9 @@ export interface UtilisateurFieldRefs {
   readonly email: Prisma.FieldRef<"Utilisateur", 'String'>
   readonly telephone_whatsapp: Prisma.FieldRef<"Utilisateur", 'String'>
   readonly photo_url: Prisma.FieldRef<"Utilisateur", 'String'>
+  readonly prenom: Prisma.FieldRef<"Utilisateur", 'String'>
+  readonly societe: Prisma.FieldRef<"Utilisateur", 'String'>
+  readonly shipping_mark: Prisma.FieldRef<"Utilisateur", 'String'>
   readonly bloque: Prisma.FieldRef<"Utilisateur", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"Utilisateur", 'DateTime'>
 }
@@ -1800,6 +2073,30 @@ export type Utilisateur$sessionsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.SessionUtilisateurScalarFieldEnum | Prisma.SessionUtilisateurScalarFieldEnum[]
+}
+
+/**
+ * Utilisateur.colis
+ */
+export type Utilisateur$colisArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Colis
+   */
+  select?: Prisma.ColisSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Colis
+   */
+  omit?: Prisma.ColisOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ColisInclude<ExtArgs> | null
+  where?: Prisma.ColisWhereInput
+  orderBy?: Prisma.ColisOrderByWithRelationInput | Prisma.ColisOrderByWithRelationInput[]
+  cursor?: Prisma.ColisWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ColisScalarFieldEnum | Prisma.ColisScalarFieldEnum[]
 }
 
 /**

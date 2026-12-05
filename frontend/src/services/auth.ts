@@ -14,6 +14,14 @@ export function connexionGoogle(credential: string): Promise<Session> {
   return api.post<Session>("/auth/google", { credential });
 }
 
+/**
+ * Envoie le jeton d'accès renvoyé par « Continuer avec Facebook » ; l'API le vérifie auprès de Meta.
+ * API : POST /api/auth/facebook  { access_token }
+ */
+export function connexionFacebook(access_token: string): Promise<Session> {
+  return api.post<Session>("/auth/facebook", { access_token });
+}
+
 /** Visiteur connecté, ou null. API : GET /api/auth/session */
 export async function getSession(): Promise<Session | null> {
   try {

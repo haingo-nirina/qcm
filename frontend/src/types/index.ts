@@ -48,7 +48,8 @@ export interface DepartGroupageDetail extends DepartGroupage {
 export interface Utilisateur {
   id: Id;
   nom: string;
-  email: string;
+  /** Absent pour un compte Facebook sans e-mail (créé avec un numéro de téléphone) */
+  email: string | null;
   telephone_whatsapp: string | null;
   photo_url: string | null;
   /** Espace client (inscription par e-mail) */

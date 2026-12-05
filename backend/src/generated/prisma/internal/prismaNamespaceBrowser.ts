@@ -55,6 +55,7 @@ export const ModelName = {
   PointDepart: 'PointDepart',
   DepartGroupage: 'DepartGroupage',
   Utilisateur: 'Utilisateur',
+  CodeOtp: 'CodeOtp',
   SessionUtilisateur: 'SessionUtilisateur',
   CompteSocial: 'CompteSocial',
   Publication: 'Publication',
@@ -65,7 +66,9 @@ export const ModelName = {
   Abonne: 'Abonne',
   DemandeDevis: 'DemandeDevis',
   Administrateur: 'Administrateur',
-  SessionAdmin: 'SessionAdmin'
+  SessionAdmin: 'SessionAdmin',
+  Colis: 'Colis',
+  EtapeColis: 'EtapeColis'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -123,11 +126,28 @@ export const UtilisateurScalarFieldEnum = {
   email: 'email',
   telephone_whatsapp: 'telephone_whatsapp',
   photo_url: 'photo_url',
+  prenom: 'prenom',
+  societe: 'societe',
+  shipping_mark: 'shipping_mark',
   bloque: 'bloque',
   created_at: 'created_at'
 } as const
 
 export type UtilisateurScalarFieldEnum = (typeof UtilisateurScalarFieldEnum)[keyof typeof UtilisateurScalarFieldEnum]
+
+
+export const CodeOtpScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  objet: 'objet',
+  code_hash: 'code_hash',
+  tentatives: 'tentatives',
+  inscription: 'inscription',
+  expire_le: 'expire_le',
+  envoye_le: 'envoye_le'
+} as const
+
+export type CodeOtpScalarFieldEnum = (typeof CodeOtpScalarFieldEnum)[keyof typeof CodeOtpScalarFieldEnum]
 
 
 export const SessionUtilisateurScalarFieldEnum = {
@@ -275,12 +295,50 @@ export const SessionAdminScalarFieldEnum = {
 export type SessionAdminScalarFieldEnum = (typeof SessionAdminScalarFieldEnum)[keyof typeof SessionAdminScalarFieldEnum]
 
 
+export const ColisScalarFieldEnum = {
+  id: 'id',
+  utilisateur_id: 'utilisateur_id',
+  pays_id: 'pays_id',
+  description: 'description',
+  nombre_cartons: 'nombre_cartons',
+  poids_kg: 'poids_kg',
+  volume_m3: 'volume_m3',
+  photo_url: 'photo_url',
+  arrivee_estimee: 'arrivee_estimee',
+  statut: 'statut',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type ColisScalarFieldEnum = (typeof ColisScalarFieldEnum)[keyof typeof ColisScalarFieldEnum]
+
+
+export const EtapeColisScalarFieldEnum = {
+  id: 'id',
+  colis_id: 'colis_id',
+  statut: 'statut',
+  commentaire: 'commentaire',
+  date: 'date',
+  notifie_le: 'notifie_le'
+} as const
+
+export type EtapeColisScalarFieldEnum = (typeof EtapeColisScalarFieldEnum)[keyof typeof EtapeColisScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -297,4 +355,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

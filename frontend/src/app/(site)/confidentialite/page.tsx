@@ -65,9 +65,10 @@ export default function ConfidentialitePage() {
             <p className={p}>Uniquement ce dont nous avons besoin, selon ce que vous faites sur le site :</p>
             <ul className={ul}>
               <li>
-                <strong>Connexion avec Google</strong> (pour commenter ou partager votre expérience) : votre nom,
-                votre adresse e-mail, votre photo de profil et l’identifiant de votre compte Google. Nous ne
-                recevons jamais votre mot de passe Google.
+                <strong>Connexion avec Google ou Facebook</strong> (pour commenter ou partager votre expérience) :
+                votre nom, votre adresse e-mail (si votre compte en a une), votre photo de profil et l’identifiant de
+                votre compte. Nous ne recevons jamais votre mot de passe Google ou Facebook, ni vos publications,
+                amis ou messages.
               </li>
               <li>
                 <strong>Espace client</strong> : nom, prénom, société, adresse e-mail, numéro WhatsApp, mot de
@@ -103,8 +104,8 @@ export default function ConfidentialitePage() {
             <p className={p}>
               Seule l’équipe de QCM. Pour faire fonctionner le site, nous faisons appel à des prestataires
               techniques (hébergement du site, envoi des e-mails) qui ne peuvent utiliser vos données que pour ce
-              service. Lorsque vous choisissez « Se connecter avec Google », Google nous transmet les informations
-              listées plus haut, selon ses propres règles de confidentialité.
+              service. Lorsque vous choisissez « Continuer avec Google » ou « Continuer avec Facebook », Google ou
+              Meta nous transmet les informations listées plus haut, selon ses propres règles de confidentialité.
             </p>
           </Section>
 
@@ -145,7 +146,16 @@ export default function ConfidentialitePage() {
               délai de 30 jours, et vous le confirmons par e-mail.
             </p>
             <p className={p}>
-              Vous pouvez aussi retirer l’accès de notre site à votre compte Google depuis{" "}
+              Vous pouvez aussi retirer l’accès de notre site à votre compte Facebook depuis{" "}
+              <a
+                className="font-semibold text-navy underline"
+                href="https://www.facebook.com/settings?tab=applications"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Paramètres → Applications et sites web
+              </a>
+              , ou à votre compte Google depuis{" "}
               <a
                 className="font-semibold text-navy underline"
                 href="https://myaccount.google.com/connections"

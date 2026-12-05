@@ -1,15 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
-import { FacebookIcon, Icon } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
+import { FACEBOOK_APP_ID } from "@/lib/facebook-sdk";
 import { images } from "@/lib/images";
+import { BoutonFacebook } from "./BoutonFacebook";
 import { BoutonGoogle } from "./BoutonGoogle";
 
 /**
- * Facebook et inscription par e-mail : pas encore branchés sur l'API.
- * Passer à true quand leurs routes existeront.
+ * Inscription par e-mail dans cette fenêtre : pas encore branchée sur l'API.
+ * Passer à true quand ses routes existeront.
  */
 const AUTRES_CONNEXIONS = false;
 
@@ -20,18 +23,21 @@ type Props = {
   onFermer: () => void;
   /** Jeton renvoyé par Google, à vérifier par l'API. */
   onGoogle: (credential: string) => Promise<void>;
+  /** Jeton d'accès renvoyé par Facebook, à vérifier par l'API. */
+  onFacebook: (accessToken: string) => Promise<void>;
 };
 
 const labelCls = "flex flex-col gap-1.5 text-sm font-semibold text-body";
 
 /**
  * Fenêtre « Connectez-vous pour commenter » (élément <dialog> natif : focus piégé,
- * touche Échap, arrière-plan inerte). Connexion Google réelle ; Facebook et e-mail à venir.
+ * touche Échap, arrière-plan inerte). Connexion Google et Facebook (le bouton Facebook
+ * n'apparaît que si NEXT_PUBLIC_FACEBOOK_APP_ID est défini) ; e-mail à venir.
  */
-export function LoginModal({ ouverte, titre = "Connectez-vous pour commenter", onFermer, onGoogle }: Props) {
+export function LoginModal({ ouverte, titre = "Connectez-vous pour commenter", onFermer, onGoogle, onFacebook }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<"inscription" | "connexion">("inscription");
-  const [enCours, setEnCours] = useState<"google" | null>(null);
+  const [enCours, setEnCours] = useState<"google" | "facebook" | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -42,17 +48,19 @@ export function LoginModal({ ouverte, titre = "Connectez-vous pour commenter", o
     if (!ouverte && d.open) d.close();
   }, [ouverte]);
 
-  async function avecGoogle(credential: string) {
-    setEnCours("google");
+  async function connecter(fournisseur: "google" | "facebook", envoi: () => Promise<void>) {
+    setEnCours(fournisseur);
     setErreur(null);
     try {
-      await onGoogle(credential);
+      await envoi();
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "La connexion a échoué. Réessayez.");
     } finally {
       setEnCours(null);
     }
   }
+  const avecGoogle = (credential: string) => connecter("google", () => onGoogle(credential));
+  const avecFacebook = (accessToken: string) => connecter("facebook", () => onFacebook(accessToken));
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -86,7 +94,8 @@ export function LoginModal({ ouverte, titre = "Connectez-vous pour commenter", o
         <p className="m-0 mb-1.5 text-sm text-subtle">Une seule fois, en quelques secondes.</p>
 
         {ouverte && <BoutonGoogle onJeton={avecGoogle} />}
-        {enCours === "google" && (
+        {ouverte && FACEBOOK_APP_ID && <BoutonFacebook onJeton={avecFacebook} disabled={enCours !== null} />}
+        {enCours !== null && (
           <p role="status" className="m-0 text-center text-sm text-subtle">
             Connexion…
           </p>
@@ -99,15 +108,6 @@ export function LoginModal({ ouverte, titre = "Connectez-vous pour commenter", o
 
         {AUTRES_CONNEXIONS ? (
           <>
-        <button
-          type="button"
-          className="sso border-0 bg-[#1877F2] text-white"
-          disabled={enCours !== null}
-          onClick={() => setInfo("La connexion Facebook sera bientôt disponible.")}
-        >
-          <FacebookIcon />
-          Continuer avec Facebook
-        </button>
         <div className="my-1 flex items-center gap-3 text-[13px] text-subtle">
           <span aria-hidden="true" className="h-px flex-1 bg-line" />
           ou avec votre e-mail
@@ -175,7 +175,9 @@ export function LoginModal({ ouverte, titre = "Connectez-vous pour commenter", o
         </p>
           </>
         ) : (
-          <p className="m-0 text-center text-[13px] text-subtle">Connexion avec Facebook ou par e-mail : bientôt disponible.</p>
+          !FACEBOOK_APP_ID && (
+            <p className="m-0 text-center text-[13px] text-subtle">Connexion avec Facebook : bientôt disponible.</p>
+          )
         )}
         {info && (
           <p role="status" className="m-0 text-center text-[13px] text-subtle">
@@ -183,8 +185,11 @@ export function LoginModal({ ouverte, titre = "Connectez-vous pour commenter", o
           </p>
         )}
         <p className="m-0 text-xs leading-normal text-subtle">
-          En continuant, vous acceptez nos [conditions d’utilisation] et notre [politique de confidentialité]. Votre
-          numéro et votre e-mail ne sont jamais affichés publiquement.
+          En continuant, vous acceptez notre{" "}
+          <Link href="/confidentialite" className="underline" onClick={onFermer}>
+            politique de confidentialité
+          </Link>
+          . Votre numéro et votre e-mail ne sont jamais affichés publiquement.
         </p>
       </div>
     </dialog>

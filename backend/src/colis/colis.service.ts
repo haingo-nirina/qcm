@@ -173,8 +173,11 @@ export class ColisService {
       include: { pays: true, utilisateur: true },
     });
     if (!c) return;
+    // Les colis appartiennent à des comptes de l'espace client (e-mail obligatoire) : garde-fou
+    const email = c.utilisateur.email;
+    if (!email) return;
     try {
-      await this.mailer.send(mailEtapeColis(c, commentaire));
+      await this.mailer.send(mailEtapeColis({ ...c, utilisateur: { ...c.utilisateur, email } }, commentaire));
       await this.prisma.etapeColis.update({ where: { id: etape_id }, data: { notifie_le: new Date() } });
     } catch (e) {
       this.logger.warn(`E-mail de suivi du colis ${colis_id} non remis : ${e instanceof Error ? e.message : String(e)}`);

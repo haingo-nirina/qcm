@@ -78,7 +78,8 @@ model DepartGroupage {
 model Utilisateur {
   id                 Int      @id @default(autoincrement())
   nom                String
-  email              String   @unique
+  /// Facultatif : absent pour un compte Facebook sans e-mail (créé avec un numéro de téléphone)
+  email              String?  @unique
   telephone_whatsapp String?
   photo_url          String?
   /// Espace client (inscription par e-mail) : prénom et société saisis à l'inscription

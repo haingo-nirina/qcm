@@ -15,6 +15,7 @@ import type { CookieOptions, Response } from 'express';
 import { AuthVisiteurService } from './auth-visiteur.service.js';
 import { cookieVisiteur, NOM_COOKIE_VISITEUR, verifierOrigine } from './garde-visiteur.js';
 import type { RequeteVisiteur } from './garde-visiteur.js';
+import { VerificateurFacebook } from './verificateur-facebook.js';
 import { VerificateurGoogle } from './verificateur-google.js';
 
 class ConnexionGoogleDto {
@@ -22,6 +23,13 @@ class ConnexionGoogleDto {
   @MinLength(20, { message: 'Jeton Google manquant.' })
   @MaxLength(4096)
   credential: string;
+}
+
+class ConnexionFacebookDto {
+  @IsString({ message: 'Jeton Facebook manquant.' })
+  @MinLength(20, { message: 'Jeton Facebook manquant.' })
+  @MaxLength(4096)
+  access_token: string;
 }
 
 export const optionsCookie = (): CookieOptions => ({
@@ -37,6 +45,7 @@ export class AuthVisiteurController {
   constructor(
     private readonly auth: AuthVisiteurService,
     private readonly google: VerificateurGoogle,
+    private readonly facebook_: VerificateurFacebook,
   ) {}
 
   /** POST /api/auth/google  { credential } : jeton du bouton « Se connecter avec Google ». */
@@ -52,6 +61,23 @@ export class AuthVisiteurController {
     const identite = await this.google.verifier(dto.credential);
     await this.auth.deconnexion(cookieVisiteur(req));
     const s = await this.auth.connexionGoogle(identite);
+    res.cookie(NOM_COOKIE_VISITEUR, s.jeton, { ...optionsCookie(), expires: s.expire_le });
+    return { utilisateur: s.utilisateur, methode: s.methode };
+  }
+
+  /** POST /api/auth/facebook  { access_token } : jeton du bouton « Continuer avec Facebook ». */
+  @Post('facebook')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async facebook(
+    @Body() dto: ConnexionFacebookDto,
+    @Req() req: RequeteVisiteur,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    verifierOrigine(req.headers.origin);
+    const identite = await this.facebook_.verifier(dto.access_token);
+    await this.auth.deconnexion(cookieVisiteur(req));
+    const s = await this.auth.connexionFacebook(identite);
     res.cookie(NOM_COOKIE_VISITEUR, s.jeton, { ...optionsCookie(), expires: s.expire_le });
     return { utilisateur: s.utilisateur, methode: s.methode };
   }

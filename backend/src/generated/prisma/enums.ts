@@ -18,6 +18,14 @@ export const StatutDepart = {
 export type StatutDepart = (typeof StatutDepart)[keyof typeof StatutDepart]
 
 
+export const ObjetCodeOtp = {
+  inscription: 'inscription',
+  mot_de_passe: 'mot_de_passe'
+} as const
+
+export type ObjetCodeOtp = (typeof ObjetCodeOtp)[keyof typeof ObjetCodeOtp]
+
+
 export const FournisseurConnexion = {
   facebook: 'facebook',
   google: 'google',
@@ -76,3 +84,16 @@ export const RoleAdmin = {
 } as const
 
 export type RoleAdmin = (typeof RoleAdmin)[keyof typeof RoleAdmin]
+
+
+export const StatutColis = {
+  recu_entrepot: 'recu_entrepot',
+  expedie: 'expedie',
+  en_transit: 'en_transit',
+  arrive_madagascar: 'arrive_madagascar',
+  en_dedouanement: 'en_dedouanement',
+  disponible: 'disponible',
+  livre: 'livre'
+} as const
+
+export type StatutColis = (typeof StatutColis)[keyof typeof StatutColis]

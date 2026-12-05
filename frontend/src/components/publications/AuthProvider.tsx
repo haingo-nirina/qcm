@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { connexionGoogle, deconnexion, getSession } from "@/services/auth";
+import { connexionFacebook, connexionGoogle, deconnexion, getSession } from "@/services/auth";
 import type { Session } from "@/types";
 import { LoginModal } from "./LoginModal";
 
@@ -51,9 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setOuverte(true);
   }, []);
 
-  const avecGoogle = useCallback(
-    async (credential: string) => {
-      const s = await connexionGoogle(credential);
+  const apresConnexion = useCallback(
+    (s: Session) => {
       setSession(s);
       setOuverte(false);
       // Place le curseur dans le champ d'origine (commentaire, expérience…).
@@ -62,6 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     [cible],
+  );
+  const avecGoogle = useCallback(
+    async (credential: string) => apresConnexion(await connexionGoogle(credential)),
+    [apresConnexion],
+  );
+  const avecFacebook = useCallback(
+    async (accessToken: string) => apresConnexion(await connexionFacebook(accessToken)),
+    [apresConnexion],
   );
 
   const deconnecter = useCallback(async () => {
@@ -74,7 +81,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
-      <LoginModal ouverte={ouverte} titre={titre} onFermer={() => setOuverte(false)} onGoogle={avecGoogle} />
+      <LoginModal
+        ouverte={ouverte}
+        titre={titre}
+        onFermer={() => setOuverte(false)}
+        onGoogle={avecGoogle}
+        onFacebook={avecFacebook}
+      />
     </AuthContext.Provider>
   );
 }

@@ -401,6 +401,7 @@ export const ModelName = {
   PointDepart: 'PointDepart',
   DepartGroupage: 'DepartGroupage',
   Utilisateur: 'Utilisateur',
+  CodeOtp: 'CodeOtp',
   SessionUtilisateur: 'SessionUtilisateur',
   CompteSocial: 'CompteSocial',
   Publication: 'Publication',
@@ -411,7 +412,9 @@ export const ModelName = {
   Abonne: 'Abonne',
   DemandeDevis: 'DemandeDevis',
   Administrateur: 'Administrateur',
-  SessionAdmin: 'SessionAdmin'
+  SessionAdmin: 'SessionAdmin',
+  Colis: 'Colis',
+  EtapeColis: 'EtapeColis'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -427,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pays" | "pointDepart" | "departGroupage" | "utilisateur" | "sessionUtilisateur" | "compteSocial" | "publication" | "commentaire" | "reactionPublication" | "reactionCommentaire" | "experienceClient" | "abonne" | "demandeDevis" | "administrateur" | "sessionAdmin"
+    modelProps: "pays" | "pointDepart" | "departGroupage" | "utilisateur" | "codeOtp" | "sessionUtilisateur" | "compteSocial" | "publication" | "commentaire" | "reactionPublication" | "reactionCommentaire" | "experienceClient" | "abonne" | "demandeDevis" | "administrateur" | "sessionAdmin" | "colis" | "etapeColis"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -724,6 +727,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UtilisateurCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UtilisateurCountAggregateOutputType> | number
+        }
+      }
+    }
+    CodeOtp: {
+      payload: Prisma.$CodeOtpPayload<ExtArgs>
+      fields: Prisma.CodeOtpFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CodeOtpFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CodeOtpFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>
+        }
+        findFirst: {
+          args: Prisma.CodeOtpFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CodeOtpFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>
+        }
+        findMany: {
+          args: Prisma.CodeOtpFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>[]
+        }
+        create: {
+          args: Prisma.CodeOtpCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>
+        }
+        createMany: {
+          args: Prisma.CodeOtpCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CodeOtpCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>[]
+        }
+        delete: {
+          args: Prisma.CodeOtpDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>
+        }
+        update: {
+          args: Prisma.CodeOtpUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>
+        }
+        deleteMany: {
+          args: Prisma.CodeOtpDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CodeOtpUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CodeOtpUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>[]
+        }
+        upsert: {
+          args: Prisma.CodeOtpUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CodeOtpPayload>
+        }
+        aggregate: {
+          args: Prisma.CodeOtpAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCodeOtp>
+        }
+        groupBy: {
+          args: Prisma.CodeOtpGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CodeOtpGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CodeOtpCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CodeOtpCountAggregateOutputType> | number
         }
       }
     }
@@ -1541,6 +1618,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Colis: {
+      payload: Prisma.$ColisPayload<ExtArgs>
+      fields: Prisma.ColisFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ColisFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ColisFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>
+        }
+        findFirst: {
+          args: Prisma.ColisFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ColisFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>
+        }
+        findMany: {
+          args: Prisma.ColisFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>[]
+        }
+        create: {
+          args: Prisma.ColisCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>
+        }
+        createMany: {
+          args: Prisma.ColisCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ColisCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>[]
+        }
+        delete: {
+          args: Prisma.ColisDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>
+        }
+        update: {
+          args: Prisma.ColisUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>
+        }
+        deleteMany: {
+          args: Prisma.ColisDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ColisUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ColisUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>[]
+        }
+        upsert: {
+          args: Prisma.ColisUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColisPayload>
+        }
+        aggregate: {
+          args: Prisma.ColisAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateColis>
+        }
+        groupBy: {
+          args: Prisma.ColisGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ColisGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ColisCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ColisCountAggregateOutputType> | number
+        }
+      }
+    }
+    EtapeColis: {
+      payload: Prisma.$EtapeColisPayload<ExtArgs>
+      fields: Prisma.EtapeColisFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EtapeColisFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EtapeColisFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>
+        }
+        findFirst: {
+          args: Prisma.EtapeColisFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EtapeColisFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>
+        }
+        findMany: {
+          args: Prisma.EtapeColisFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>[]
+        }
+        create: {
+          args: Prisma.EtapeColisCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>
+        }
+        createMany: {
+          args: Prisma.EtapeColisCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EtapeColisCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>[]
+        }
+        delete: {
+          args: Prisma.EtapeColisDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>
+        }
+        update: {
+          args: Prisma.EtapeColisUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>
+        }
+        deleteMany: {
+          args: Prisma.EtapeColisDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EtapeColisUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EtapeColisUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>[]
+        }
+        upsert: {
+          args: Prisma.EtapeColisUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EtapeColisPayload>
+        }
+        aggregate: {
+          args: Prisma.EtapeColisAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEtapeColis>
+        }
+        groupBy: {
+          args: Prisma.EtapeColisGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EtapeColisGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EtapeColisCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EtapeColisCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1619,11 +1844,28 @@ export const UtilisateurScalarFieldEnum = {
   email: 'email',
   telephone_whatsapp: 'telephone_whatsapp',
   photo_url: 'photo_url',
+  prenom: 'prenom',
+  societe: 'societe',
+  shipping_mark: 'shipping_mark',
   bloque: 'bloque',
   created_at: 'created_at'
 } as const
 
 export type UtilisateurScalarFieldEnum = (typeof UtilisateurScalarFieldEnum)[keyof typeof UtilisateurScalarFieldEnum]
+
+
+export const CodeOtpScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  objet: 'objet',
+  code_hash: 'code_hash',
+  tentatives: 'tentatives',
+  inscription: 'inscription',
+  expire_le: 'expire_le',
+  envoye_le: 'envoye_le'
+} as const
+
+export type CodeOtpScalarFieldEnum = (typeof CodeOtpScalarFieldEnum)[keyof typeof CodeOtpScalarFieldEnum]
 
 
 export const SessionUtilisateurScalarFieldEnum = {
@@ -1771,12 +2013,50 @@ export const SessionAdminScalarFieldEnum = {
 export type SessionAdminScalarFieldEnum = (typeof SessionAdminScalarFieldEnum)[keyof typeof SessionAdminScalarFieldEnum]
 
 
+export const ColisScalarFieldEnum = {
+  id: 'id',
+  utilisateur_id: 'utilisateur_id',
+  pays_id: 'pays_id',
+  description: 'description',
+  nombre_cartons: 'nombre_cartons',
+  poids_kg: 'poids_kg',
+  volume_m3: 'volume_m3',
+  photo_url: 'photo_url',
+  arrivee_estimee: 'arrivee_estimee',
+  statut: 'statut',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type ColisScalarFieldEnum = (typeof ColisScalarFieldEnum)[keyof typeof ColisScalarFieldEnum]
+
+
+export const EtapeColisScalarFieldEnum = {
+  id: 'id',
+  colis_id: 'colis_id',
+  statut: 'statut',
+  commentaire: 'commentaire',
+  date: 'date',
+  notifie_le: 'notifie_le'
+} as const
+
+export type EtapeColisScalarFieldEnum = (typeof EtapeColisScalarFieldEnum)[keyof typeof EtapeColisScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1793,6 +2073,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1861,6 +2150,34 @@ export type ListEnumStatutDepartFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'ObjetCodeOtp'
+ */
+export type EnumObjetCodeOtpFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ObjetCodeOtp'>
+    
+
+
+/**
+ * Reference to a field of type 'ObjetCodeOtp[]'
+ */
+export type ListEnumObjetCodeOtpFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ObjetCodeOtp[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -1973,6 +2290,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StatutColis'
+ */
+export type EnumStatutColisFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatutColis'>
+    
+
+
+/**
+ * Reference to a field of type 'StatutColis[]'
+ */
+export type ListEnumStatutColisFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatutColis[]'>
     
 
 /**
@@ -2130,6 +2461,7 @@ export type GlobalOmitConfig = {
   pointDepart?: Prisma.PointDepartOmit
   departGroupage?: Prisma.DepartGroupageOmit
   utilisateur?: Prisma.UtilisateurOmit
+  codeOtp?: Prisma.CodeOtpOmit
   sessionUtilisateur?: Prisma.SessionUtilisateurOmit
   compteSocial?: Prisma.CompteSocialOmit
   publication?: Prisma.PublicationOmit
@@ -2141,6 +2473,8 @@ export type GlobalOmitConfig = {
   demandeDevis?: Prisma.DemandeDevisOmit
   administrateur?: Prisma.AdministrateurOmit
   sessionAdmin?: Prisma.SessionAdminOmit
+  colis?: Prisma.ColisOmit
+  etapeColis?: Prisma.EtapeColisOmit
 }
 
 /* Types for Logging */

@@ -62,6 +62,11 @@ export type DepartGroupage = Prisma.DepartGroupageModel
  */
 export type Utilisateur = Prisma.UtilisateurModel
 /**
+ * Model CodeOtp
+ * Code à 6 chiffres envoyé par e-mail (inscription, mot de passe oublié). Seule son empreinte est stockée.
+ */
+export type CodeOtp = Prisma.CodeOtpModel
+/**
  * Model SessionUtilisateur
  * Session d'un visiteur connecté (pour commenter). Seule l'empreinte SHA-256 du jeton est stockée.
  */
@@ -120,3 +125,13 @@ export type Administrateur = Prisma.AdministrateurModel
  * une fuite de la base ne permet pas de se connecter.
  */
 export type SessionAdmin = Prisma.SessionAdminModel
+/**
+ * Model Colis
+ * Colis d'un client, enregistré par QCM à la réception à l'entrepôt d'origine (grâce au shipping mark).
+ */
+export type Colis = Prisma.ColisModel
+/**
+ * Model EtapeColis
+ * Historique : une ligne par étape franchie, avec la date et l'éventuel e-mail envoyé au client.
+ */
+export type EtapeColis = Prisma.EtapeColisModel
