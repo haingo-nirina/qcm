@@ -26,7 +26,7 @@ export function LoginForm() {
   useEffect(() => {
     // Déjà connecté : on passe directement au back-office. API injoignable : on reste sur le formulaire.
     getSessionAdmin()
-      .then((s) => s && router.replace(suivant))
+      .then((s) => s?.administrateur && router.replace(suivant))
       .catch(() => {});
   }, [router, suivant]);
 

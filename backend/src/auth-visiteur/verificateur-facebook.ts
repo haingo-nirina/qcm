@@ -3,7 +3,7 @@ import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 /** Version de l'API Graph de Meta (chaque version est maintenue environ deux ans). */
-const GRAPH = 'https://graph.facebook.com/v23.0';
+const GRAPH = 'https://graph.facebook.com/v27.0';
 const DELAI_MS = 8_000;
 
 export interface IdentiteFacebook {

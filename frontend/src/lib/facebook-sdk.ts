@@ -5,7 +5,7 @@
 
 export const FACEBOOK_APP_ID = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID ?? "";
 /** Même version de l'API Graph que le backend (verificateur-facebook.ts). */
-const VERSION = "v23.0";
+const VERSION = "v27.0";
 
 interface ReponseConnexion {
   status: "connected" | "not_authorized" | "unknown";

@@ -1,12 +1,14 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { peutAcceder } from "@/lib/admin-rubriques";
 import { useDonnees } from "@/lib/useDonnees";
 import { deconnexionAdmin, getSessionAdmin } from "@/services/admin-auth";
+import { abonnerChangements } from "@/services/evenements";
 import { getCompteurs } from "@/services/tableau-de-bord";
+import type { SessionAdmin } from "@/types";
 import { AdminSessionContext, type AdminSessionValue } from "./AdminSession";
 import { AdminSidebar } from "./AdminSidebar";
 import { EcranChargement } from "./EcranChargement";
@@ -20,25 +22,72 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
-  const session = useDonnees("session-admin", getSessionAdmin);
-  const admin = session.donnees?.administrateur;
+  // undefined : vérification en cours ; null : non connecté ; Error : API injoignable / limite atteinte
+  const [session, setSession] = useState<SessionAdmin | null | Error>();
+  const [essai, setEssai] = useState(0);
+  const admin = session instanceof Error ? undefined : session?.administrateur;
   const autorise = admin ? peutAcceder(admin.role, pathname) : false;
   const refusSignale = useRef<string | null>(null);
 
-  useEffect(() => {
-    if (session.chargement) return;
-    if (!admin) {
-      router.replace(`/admin/connexion?suivant=${encodeURIComponent(pathname)}`);
-    } else if (!autorise) {
-      if (refusSignale.current !== pathname) {
-        refusSignale.current = pathname;
-        toast.erreur("Cette rubrique est réservée aux administrateurs.");
-      }
-      router.replace("/admin");
-    }
-  }, [session.chargement, admin, autorise, pathname, router, toast]);
+  const versConnexion = useEffectEvent(() => {
+    router.replace(`/admin/connexion?suivant=${encodeURIComponent(pathname)}`);
+  });
 
-  if (session.chargement || !admin || !autorise) {
+  /*
+   * La session est relue à CHAQUE affichage de l'habillage, et la redirection vers la connexion
+   * ne se décide que sur cette réponse fraîche. Avec cacheComponents, Next.js garde les pages
+   * quittées en mémoire (<Activity>) et les réaffiche avec leur ancien état : se fier à l'état
+   * mémorisé (« non connecté ») renvoyait vers la connexion juste après s'être connecté, puis
+   * LoginForm renvoyait ici… boucle sans fin (et 429 de l'API).
+   */
+  useEffect(() => {
+    let actif = true;
+    const verifier = () => {
+      getSessionAdmin().then(
+        (s) => {
+          if (!actif) return;
+          setSession(s);
+          if (!s) versConnexion();
+        },
+        // Erreur autre que 401 : on ne renvoie PAS vers la connexion (qui relirait la session)
+        (e: unknown) => actif && setSession(e instanceof Error ? e : new Error(String(e))),
+      );
+    };
+    verifier();
+    const desabonner = abonnerChangements(verifier);
+    return () => {
+      actif = false;
+      desabonner();
+    };
+  }, [essai]);
+
+  useEffect(() => {
+    if (!admin || autorise) return;
+    if (refusSignale.current !== pathname) {
+      refusSignale.current = pathname;
+      toast.erreur("Cette rubrique est réservée aux administrateurs.");
+    }
+    router.replace("/admin");
+  }, [admin, autorise, pathname, router, toast]);
+
+  if (session instanceof Error) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#F4F6FB] px-4 text-center" role="alert">
+        <p className="m-0 max-w-[420px] font-semibold text-[#5A6987]">{session.message}</p>
+        <button
+          type="button"
+          className="min-h-11 cursor-pointer rounded-xl border-0 bg-[#0A2463] px-5 font-semibold text-white hover:bg-[#1E56C8]"
+          onClick={() => {
+            setSession(undefined);
+            setEssai((n) => n + 1);
+          }}
+        >
+          Réessayer
+        </button>
+      </div>
+    );
+  }
+  if (!admin || !autorise) {
     return <EcranChargement message={admin && !autorise ? "Redirection…" : undefined} />;
   }
   return <ShellConnecte admin={admin}>{children}</ShellConnecte>;

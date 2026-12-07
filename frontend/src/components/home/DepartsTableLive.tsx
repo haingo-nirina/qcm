@@ -21,7 +21,7 @@ export function DepartsTableLive({ initiaux }: { initiaux: DepartGroupageDetail[
         <div className="rv flex flex-wrap items-end justify-between gap-5">
           <SectionHeading id="titre-departs" eyebrow="Groupage maritime" title="Prochains départs groupage" className="max-w-[680px]">
             <p className="m-0 text-[17px] leading-[1.6] text-muted">
-              Réservez votre place avant la date de clôture : vos marchandises partent avec le prochain conteneur.
+              Réservez votre espace avant la date de clôture : vos marchandises partent avec le prochain conteneur.
             </p>
           </SectionHeading>
         </div>
