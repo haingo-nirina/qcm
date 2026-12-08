@@ -3,8 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
-import { retourSur } from "@/lib/admin-rubriques";
+import { accueilPour, peutAcceder, retourSur } from "@/lib/admin-rubriques";
 import { connexionAdmin, demanderReinitialisationMotDePasse, getSessionAdmin } from "@/services/admin-auth";
+import type { RoleAdmin } from "@/types";
 
 const champ =
   "w-full min-h-[50px] rounded-xl border-[1.5px] border-[#D5DEEF] bg-[#F7F9FD] px-3.5 py-3 font-normal text-[#0B1B3F] transition-[border-color,box-shadow] focus:border-[#1E56C8] focus:bg-white focus:shadow-[0_0_0_4px_rgba(30,86,200,.15)] focus:outline-none";
@@ -16,18 +17,28 @@ const lien = "cursor-pointer border-0 bg-transparent p-0 text-sm text-[#0A2463] 
 /** Formulaire de connexion (et « Mot de passe oublié »). Déjà connecté : on passe directement au back-office. */
 export function LoginForm() {
   const router = useRouter();
-  const suivant = retourSur(useSearchParams().get("suivant"));
+  const params = useSearchParams();
+  const suivantDemande = params.get("suivant");
+  const suivant = retourSur(suivantDemande);
+  const deconnecte = params.get("deconnecte") === "1";
   const [mode, setMode] = useState<"connexion" | "oubli">("connexion");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(deconnecte ? "Vous êtes déconnecté." : null);
   const titreRef = useRef<HTMLHeadingElement>(null);
+
+  /** Page demandée si le rôle y a accès, sinon l'accueil du rôle (ex. Dossiers pour un commercial). */
+  const destination = (role: RoleAdmin) => (suivantDemande && peutAcceder(role, suivant) ? suivant : accueilPour(role));
 
   useEffect(() => {
     // Déjà connecté : on passe directement au back-office. API injoignable : on reste sur le formulaire.
     getSessionAdmin()
-      .then((s) => s?.administrateur && router.replace(suivant))
+      .then((s) => s?.administrateur && router.replace(destination(s.administrateur.role)))
       .catch(() => {});
+    // Avec cacheComponents, ce formulaire est gardé en mémoire une fois quitté (<Activity>) :
+    // sans cette remise à zéro, il réapparaîtrait bloqué sur « Connexion… » au retour.
+    return () => setEnvoi(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router, suivant]);
 
   function basculer(m: "connexion" | "oubli") {
@@ -43,8 +54,9 @@ export function LoginForm() {
     setErreur(null);
     setEnvoi(true);
     try {
-      await connexionAdmin(String(f.get("email")), String(f.get("mdp")), f.get("rester") === "on");
-      router.replace(suivant);
+      const session = await connexionAdmin(String(f.get("email")), String(f.get("mdp")), f.get("rester") === "on");
+      setInfo(null);
+      router.replace(destination(session.administrateur.role));
     } catch (err) {
       setErreur(err instanceof Error ? err.message : "Connexion impossible.");
       setEnvoi(false);

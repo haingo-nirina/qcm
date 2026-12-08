@@ -1,0 +1,145 @@
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
+import { Nettoyer, NettoyerOuNull } from '../commun/transformations.js';
+import { StatutDossier } from '../generated/prisma/client.js';
+
+const DATE_JOUR = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Texte facultatif (chaîne vide → null). */
+const Texte = (max = 120) => (cible: object, cle: string) => {
+  NettoyerOuNull()(cible, cle);
+  IsOptional()(cible, cle);
+  IsString()(cible, cle);
+  MaxLength(max, { message: `Texte trop long (${max} caractères maximum).` })(cible, cle);
+};
+
+/** Date « AAAA-MM-JJ » facultative. */
+const Jour = (libelle: string) => (cible: object, cle: string) => {
+  NettoyerOuNull()(cible, cle);
+  IsOptional()(cible, cle);
+  ValidateIf((_, v) => v !== null)(cible, cle);
+  Matches(DATE_JOUR, { message: `${libelle} invalide.` })(cible, cle);
+};
+
+/** Nombre positif facultatif. */
+const Mesure = (libelle: string) => (cible: object, cle: string) => {
+  IsOptional()(cible, cle);
+  ValidateIf((_, v) => v !== null)(cible, cle);
+  Type(() => Number)(cible, cle);
+  IsNumber({}, { message: `${libelle} invalide.` })(cible, cle);
+  IsPositive({ message: `${libelle} : la valeur doit être supérieure à 0.` })(cible, cle);
+};
+
+/** Envoyer l'e-mail de suivi au client si le statut avance (oui par défaut). */
+class AvecNotification {
+  @IsOptional()
+  @IsBoolean()
+  notifier = true;
+}
+
+/** 1. Commercial : PUT /api/admin/dossiers/:id/commercial */
+export class CommercialDto extends AvecNotification {
+  @Type(() => Number)
+  @IsInt({ message: 'Choisissez la destination.' })
+  @Min(1, { message: 'Choisissez la destination.' })
+  pays_id: number;
+
+  @Nettoyer()
+  @IsString({ message: 'Indiquez le contenu / la marchandise.' })
+  @MinLength(2, { message: 'Indiquez le contenu / la marchandise.' })
+  @MaxLength(300, { message: 'Contenu trop long (300 caractères maximum).' })
+  contenu: string;
+
+  @Texte(60) numero_devis: string | null = null;
+  @Jour('Date du devis') date_devis: string | null = null;
+  @Texte(120) groupage: string | null = null;
+  @Texte(60) reference_acceptation: string | null = null;
+  @Jour('Date d’acceptation') date_acceptation: string | null = null;
+}
+
+/** POST /api/admin/dossiers : le client est retrouvé par son shipping mark. */
+export class CreationDossierDto extends CommercialDto {
+  @Nettoyer()
+  @IsString({ message: 'Indiquez le shipping mark du client.' })
+  @MinLength(1, { message: 'Indiquez le shipping mark du client.' })
+  @MaxLength(40)
+  shipping_mark: string;
+
+  /** Vide : numéro généré (QCM-26-0012) */
+  @NettoyerOuNull()
+  @IsOptional()
+  @IsString()
+  @MaxLength(40, { message: 'Numéro de dossier trop long (40 caractères maximum).' })
+  numero: string | null = null;
+}
+
+/** 2. Partenaire : PUT /api/admin/dossiers/:id/partenaire */
+export class PartenaireDto extends AvecNotification {
+  @Texte(60) reference_paiement: string | null = null;
+  @Jour('Date de paiement') date_paiement: string | null = null;
+  @Texte(60) numero_bon_reception: string | null = null;
+  @Jour('Date de réception') date_reception: string | null = null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @Type(() => Number)
+  @IsInt({ message: 'Nombre de cartons invalide.' })
+  @Min(1, { message: 'Au moins 1 carton.' })
+  @Max(100_000)
+  nombre_cartons: number | null = null;
+
+  @Mesure('Poids') poids_kg: number | null = null;
+  @Mesure('Volume') volume_m3: number | null = null;
+  @Texte(500) photo_url: string | null = null;
+  @Jour('Date de départ estimée') depart_estime: string | null = null;
+  @Texte(60) numero_dossier_posteur: string | null = null;
+}
+
+/** 3. Importation : PUT /api/admin/dossiers/:id/importation */
+export class ImportationDto extends AvecNotification {
+  @Texte(60) connaissement: string | null = null;
+  @Jour('Date d’arrivée au port') date_arrivee_port: string | null = null;
+  @Jour('Date de dédouanement') date_dedouanement: string | null = null;
+  @Jour('Date d’entreposage') date_entreposage: string | null = null;
+  @Jour('Date de livraison / récupération') date_livraison: string | null = null;
+}
+
+/** Suivi client (toute l'équipe, à tout moment) : PUT /api/admin/dossiers/:id/suivi */
+export class SuiviDto {
+  @Jour('Date d’arrivée estimée') arrivee_estimee: string | null = null;
+  @Texte(300) information: string | null = null;
+}
+
+/** Filtres des listes (back-office et espace client). */
+export class FiltresDossiersDto {
+  @IsOptional()
+  @IsIn(Object.values(StatutDossier), { message: 'Statut inconnu.' })
+  statut?: StatutDossier;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  pays_id?: number;
+
+  /** Back-office : numéro de dossier, shipping mark, nom ou société du client, contenu */
+  @IsOptional()
+  @Nettoyer()
+  @IsString()
+  @MaxLength(80)
+  recherche?: string;
+}

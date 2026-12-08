@@ -11,7 +11,7 @@ import { transportMail } from './abonnes/transport-mail.js';
 import { AdministrateursModule } from './administrateurs/administrateurs.module.js';
 import { AuthClientModule } from './auth-visiteur/auth-client.module.js';
 import { EspaceClientModule } from './espace-client/espace-client.module.js';
-import { ColisModule } from './colis/colis.module.js';
+import { DossiersModule } from './dossiers/dossiers.module.js';
 import { AuthVisiteurModule } from './auth-visiteur/auth-visiteur.module.js';
 import { AuthAdminModule } from './auth-admin/auth-admin.module.js';
 import { ImagesModule } from './images/images.module.js';
@@ -52,7 +52,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule({
     AuthVisiteurModule,
     AuthClientModule,
     EspaceClientModule,
-    ColisModule,
+    DossiersModule,
     AbonnesModule,
     AdministrateursModule,
     DemandesDevisModule,

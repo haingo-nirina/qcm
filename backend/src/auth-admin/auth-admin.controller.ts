@@ -3,7 +3,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AuthAdminService } from './auth-admin.service.js';
 import { effacerCookieSession, NOM_COOKIE_SESSION, poserCookieSession } from './cookie-session.js';
-import { AdminConnecte, Public } from './decorateurs.js';
+import { AdminConnecte, Public, Roles, TOUS_LES_ROLES } from './decorateurs.js';
 import type { RequeteAdmin } from './decorateurs.js';
 import type { AdministrateurPublic } from './auth-admin.service.js';
 import { ConnexionDto, MotDePasseOublieDto } from './dto/connexion.dto.js';
@@ -11,6 +11,8 @@ import { ConnexionDto, MotDePasseOublieDto } from './dto/connexion.dto.js';
 /** Limite anti force brute : 5 tentatives par minute et par adresse IP. */
 const LIMITE_CONNEXION = { default: { limit: 5, ttl: 60_000 } };
 
+/** Session et déconnexion : ouvertes à tous les rôles. */
+@Roles(...TOUS_LES_ROLES)
 @Controller('admin/auth')
 export class AuthAdminController {
   constructor(private readonly auth: AuthAdminService) {}

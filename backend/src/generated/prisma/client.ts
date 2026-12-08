@@ -126,12 +126,12 @@ export type Administrateur = Prisma.AdministrateurModel
  */
 export type SessionAdmin = Prisma.SessionAdminModel
 /**
- * Model Colis
- * Colis d'un client, enregistré par QCM à la réception à l'entrepôt d'origine (grâce au shipping mark).
+ * Model Dossier
+ * Dossier d'un client (retrouvé par son shipping mark). Un client peut avoir plusieurs dossiers en cours (Chine, Dubaï, Inde…).
  */
-export type Colis = Prisma.ColisModel
+export type Dossier = Prisma.DossierModel
 /**
- * Model EtapeColis
- * Historique : une ligne par étape franchie, avec la date et l'éventuel e-mail envoyé au client.
+ * Model EtapeDossier
+ * Historique : une ligne par statut atteint, avec la date et l'éventuel e-mail envoyé au client.
  */
-export type EtapeColis = Prisma.EtapeColisModel
+export type EtapeDossier = Prisma.EtapeDossierModel

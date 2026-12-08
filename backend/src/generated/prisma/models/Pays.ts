@@ -201,7 +201,7 @@ export type PaysWhereInput = {
   code?: Prisma.StringFilter<"Pays"> | string
   nom?: Prisma.StringFilter<"Pays"> | string
   points_depart?: Prisma.PointDepartListRelationFilter
-  colis?: Prisma.ColisListRelationFilter
+  dossiers?: Prisma.DossierListRelationFilter
 }
 
 export type PaysOrderByWithRelationInput = {
@@ -209,7 +209,7 @@ export type PaysOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   nom?: Prisma.SortOrder
   points_depart?: Prisma.PointDepartOrderByRelationAggregateInput
-  colis?: Prisma.ColisOrderByRelationAggregateInput
+  dossiers?: Prisma.DossierOrderByRelationAggregateInput
 }
 
 export type PaysWhereUniqueInput = Prisma.AtLeast<{
@@ -220,7 +220,7 @@ export type PaysWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PaysWhereInput | Prisma.PaysWhereInput[]
   nom?: Prisma.StringFilter<"Pays"> | string
   points_depart?: Prisma.PointDepartListRelationFilter
-  colis?: Prisma.ColisListRelationFilter
+  dossiers?: Prisma.DossierListRelationFilter
 }, "id" | "code">
 
 export type PaysOrderByWithAggregationInput = {
@@ -247,7 +247,7 @@ export type PaysCreateInput = {
   code: string
   nom: string
   points_depart?: Prisma.PointDepartCreateNestedManyWithoutPaysInput
-  colis?: Prisma.ColisCreateNestedManyWithoutPaysInput
+  dossiers?: Prisma.DossierCreateNestedManyWithoutPaysInput
 }
 
 export type PaysUncheckedCreateInput = {
@@ -255,14 +255,14 @@ export type PaysUncheckedCreateInput = {
   code: string
   nom: string
   points_depart?: Prisma.PointDepartUncheckedCreateNestedManyWithoutPaysInput
-  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutPaysInput
+  dossiers?: Prisma.DossierUncheckedCreateNestedManyWithoutPaysInput
 }
 
 export type PaysUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   nom?: Prisma.StringFieldUpdateOperationsInput | string
   points_depart?: Prisma.PointDepartUpdateManyWithoutPaysNestedInput
-  colis?: Prisma.ColisUpdateManyWithoutPaysNestedInput
+  dossiers?: Prisma.DossierUpdateManyWithoutPaysNestedInput
 }
 
 export type PaysUncheckedUpdateInput = {
@@ -270,7 +270,7 @@ export type PaysUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   nom?: Prisma.StringFieldUpdateOperationsInput | string
   points_depart?: Prisma.PointDepartUncheckedUpdateManyWithoutPaysNestedInput
-  colis?: Prisma.ColisUncheckedUpdateManyWithoutPaysNestedInput
+  dossiers?: Prisma.DossierUncheckedUpdateManyWithoutPaysNestedInput
 }
 
 export type PaysCreateManyInput = {
@@ -347,31 +347,31 @@ export type PaysUpdateOneRequiredWithoutPoints_departNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PaysUpdateToOneWithWhereWithoutPoints_departInput, Prisma.PaysUpdateWithoutPoints_departInput>, Prisma.PaysUncheckedUpdateWithoutPoints_departInput>
 }
 
-export type PaysCreateNestedOneWithoutColisInput = {
-  create?: Prisma.XOR<Prisma.PaysCreateWithoutColisInput, Prisma.PaysUncheckedCreateWithoutColisInput>
-  connectOrCreate?: Prisma.PaysCreateOrConnectWithoutColisInput
+export type PaysCreateNestedOneWithoutDossiersInput = {
+  create?: Prisma.XOR<Prisma.PaysCreateWithoutDossiersInput, Prisma.PaysUncheckedCreateWithoutDossiersInput>
+  connectOrCreate?: Prisma.PaysCreateOrConnectWithoutDossiersInput
   connect?: Prisma.PaysWhereUniqueInput
 }
 
-export type PaysUpdateOneRequiredWithoutColisNestedInput = {
-  create?: Prisma.XOR<Prisma.PaysCreateWithoutColisInput, Prisma.PaysUncheckedCreateWithoutColisInput>
-  connectOrCreate?: Prisma.PaysCreateOrConnectWithoutColisInput
-  upsert?: Prisma.PaysUpsertWithoutColisInput
+export type PaysUpdateOneRequiredWithoutDossiersNestedInput = {
+  create?: Prisma.XOR<Prisma.PaysCreateWithoutDossiersInput, Prisma.PaysUncheckedCreateWithoutDossiersInput>
+  connectOrCreate?: Prisma.PaysCreateOrConnectWithoutDossiersInput
+  upsert?: Prisma.PaysUpsertWithoutDossiersInput
   connect?: Prisma.PaysWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PaysUpdateToOneWithWhereWithoutColisInput, Prisma.PaysUpdateWithoutColisInput>, Prisma.PaysUncheckedUpdateWithoutColisInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaysUpdateToOneWithWhereWithoutDossiersInput, Prisma.PaysUpdateWithoutDossiersInput>, Prisma.PaysUncheckedUpdateWithoutDossiersInput>
 }
 
 export type PaysCreateWithoutPoints_departInput = {
   code: string
   nom: string
-  colis?: Prisma.ColisCreateNestedManyWithoutPaysInput
+  dossiers?: Prisma.DossierCreateNestedManyWithoutPaysInput
 }
 
 export type PaysUncheckedCreateWithoutPoints_departInput = {
   id?: number
   code: string
   nom: string
-  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutPaysInput
+  dossiers?: Prisma.DossierUncheckedCreateNestedManyWithoutPaysInput
 }
 
 export type PaysCreateOrConnectWithoutPoints_departInput = {
@@ -393,52 +393,52 @@ export type PaysUpdateToOneWithWhereWithoutPoints_departInput = {
 export type PaysUpdateWithoutPoints_departInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  colis?: Prisma.ColisUpdateManyWithoutPaysNestedInput
+  dossiers?: Prisma.DossierUpdateManyWithoutPaysNestedInput
 }
 
 export type PaysUncheckedUpdateWithoutPoints_departInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   code?: Prisma.StringFieldUpdateOperationsInput | string
   nom?: Prisma.StringFieldUpdateOperationsInput | string
-  colis?: Prisma.ColisUncheckedUpdateManyWithoutPaysNestedInput
+  dossiers?: Prisma.DossierUncheckedUpdateManyWithoutPaysNestedInput
 }
 
-export type PaysCreateWithoutColisInput = {
+export type PaysCreateWithoutDossiersInput = {
   code: string
   nom: string
   points_depart?: Prisma.PointDepartCreateNestedManyWithoutPaysInput
 }
 
-export type PaysUncheckedCreateWithoutColisInput = {
+export type PaysUncheckedCreateWithoutDossiersInput = {
   id?: number
   code: string
   nom: string
   points_depart?: Prisma.PointDepartUncheckedCreateNestedManyWithoutPaysInput
 }
 
-export type PaysCreateOrConnectWithoutColisInput = {
+export type PaysCreateOrConnectWithoutDossiersInput = {
   where: Prisma.PaysWhereUniqueInput
-  create: Prisma.XOR<Prisma.PaysCreateWithoutColisInput, Prisma.PaysUncheckedCreateWithoutColisInput>
+  create: Prisma.XOR<Prisma.PaysCreateWithoutDossiersInput, Prisma.PaysUncheckedCreateWithoutDossiersInput>
 }
 
-export type PaysUpsertWithoutColisInput = {
-  update: Prisma.XOR<Prisma.PaysUpdateWithoutColisInput, Prisma.PaysUncheckedUpdateWithoutColisInput>
-  create: Prisma.XOR<Prisma.PaysCreateWithoutColisInput, Prisma.PaysUncheckedCreateWithoutColisInput>
+export type PaysUpsertWithoutDossiersInput = {
+  update: Prisma.XOR<Prisma.PaysUpdateWithoutDossiersInput, Prisma.PaysUncheckedUpdateWithoutDossiersInput>
+  create: Prisma.XOR<Prisma.PaysCreateWithoutDossiersInput, Prisma.PaysUncheckedCreateWithoutDossiersInput>
   where?: Prisma.PaysWhereInput
 }
 
-export type PaysUpdateToOneWithWhereWithoutColisInput = {
+export type PaysUpdateToOneWithWhereWithoutDossiersInput = {
   where?: Prisma.PaysWhereInput
-  data: Prisma.XOR<Prisma.PaysUpdateWithoutColisInput, Prisma.PaysUncheckedUpdateWithoutColisInput>
+  data: Prisma.XOR<Prisma.PaysUpdateWithoutDossiersInput, Prisma.PaysUncheckedUpdateWithoutDossiersInput>
 }
 
-export type PaysUpdateWithoutColisInput = {
+export type PaysUpdateWithoutDossiersInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   nom?: Prisma.StringFieldUpdateOperationsInput | string
   points_depart?: Prisma.PointDepartUpdateManyWithoutPaysNestedInput
 }
 
-export type PaysUncheckedUpdateWithoutColisInput = {
+export type PaysUncheckedUpdateWithoutDossiersInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   code?: Prisma.StringFieldUpdateOperationsInput | string
   nom?: Prisma.StringFieldUpdateOperationsInput | string
@@ -452,12 +452,12 @@ export type PaysUncheckedUpdateWithoutColisInput = {
 
 export type PaysCountOutputType = {
   points_depart: number
-  colis: number
+  dossiers: number
 }
 
 export type PaysCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   points_depart?: boolean | PaysCountOutputTypeCountPoints_departArgs
-  colis?: boolean | PaysCountOutputTypeCountColisArgs
+  dossiers?: boolean | PaysCountOutputTypeCountDossiersArgs
 }
 
 /**
@@ -480,8 +480,8 @@ export type PaysCountOutputTypeCountPoints_departArgs<ExtArgs extends runtime.Ty
 /**
  * PaysCountOutputType without action
  */
-export type PaysCountOutputTypeCountColisArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ColisWhereInput
+export type PaysCountOutputTypeCountDossiersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DossierWhereInput
 }
 
 
@@ -490,7 +490,7 @@ export type PaysSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   code?: boolean
   nom?: boolean
   points_depart?: boolean | Prisma.Pays$points_departArgs<ExtArgs>
-  colis?: boolean | Prisma.Pays$colisArgs<ExtArgs>
+  dossiers?: boolean | Prisma.Pays$dossiersArgs<ExtArgs>
   _count?: boolean | Prisma.PaysCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pays"]>
 
@@ -515,7 +515,7 @@ export type PaysSelectScalar = {
 export type PaysOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "nom", ExtArgs["result"]["pays"]>
 export type PaysInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   points_depart?: boolean | Prisma.Pays$points_departArgs<ExtArgs>
-  colis?: boolean | Prisma.Pays$colisArgs<ExtArgs>
+  dossiers?: boolean | Prisma.Pays$dossiersArgs<ExtArgs>
   _count?: boolean | Prisma.PaysCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PaysIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -525,7 +525,7 @@ export type $PaysPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Pays"
   objects: {
     points_depart: Prisma.$PointDepartPayload<ExtArgs>[]
-    colis: Prisma.$ColisPayload<ExtArgs>[]
+    dossiers: Prisma.$DossierPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -929,7 +929,7 @@ readonly fields: PaysFieldRefs;
 export interface Prisma__PaysClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   points_depart<T extends Prisma.Pays$points_departArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pays$points_departArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PointDepartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  colis<T extends Prisma.Pays$colisArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pays$colisArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ColisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dossiers<T extends Prisma.Pays$dossiersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pays$dossiersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DossierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1379,27 +1379,27 @@ export type Pays$points_departArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
- * Pays.colis
+ * Pays.dossiers
  */
-export type Pays$colisArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Pays$dossiersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Colis
+   * Select specific fields to fetch from the Dossier
    */
-  select?: Prisma.ColisSelect<ExtArgs> | null
+  select?: Prisma.DossierSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Colis
+   * Omit specific fields from the Dossier
    */
-  omit?: Prisma.ColisOmit<ExtArgs> | null
+  omit?: Prisma.DossierOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ColisInclude<ExtArgs> | null
-  where?: Prisma.ColisWhereInput
-  orderBy?: Prisma.ColisOrderByWithRelationInput | Prisma.ColisOrderByWithRelationInput[]
-  cursor?: Prisma.ColisWhereUniqueInput
+  include?: Prisma.DossierInclude<ExtArgs> | null
+  where?: Prisma.DossierWhereInput
+  orderBy?: Prisma.DossierOrderByWithRelationInput | Prisma.DossierOrderByWithRelationInput[]
+  cursor?: Prisma.DossierWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ColisScalarFieldEnum | Prisma.ColisScalarFieldEnum[]
+  distinct?: Prisma.DossierScalarFieldEnum | Prisma.DossierScalarFieldEnum[]
 }
 
 /**

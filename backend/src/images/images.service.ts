@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 
 export const IMAGE_TAILLE_MAX = 5 * 1024 * 1024; // 5 Mo, comme le frontend
-/** Dossiers Cloudinary : photos des publications et photos des colis à la réception. */
+/** Dossiers Cloudinary : photos des publications et photos de la marchandise à la réception (dossiers clients, dossier « colis »). */
 export const DOSSIERS = { publications: 'qcm/publications', colis: 'qcm/colis' } as const;
 export type DossierImages = keyof typeof DOSSIERS;
 

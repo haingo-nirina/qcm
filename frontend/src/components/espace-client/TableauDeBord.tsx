@@ -4,23 +4,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { deconnexion, getSession } from "@/services/auth";
-import { getMesColis } from "@/services/colis";
-import type { Colis, Session } from "@/types";
+import { getMesDossiers } from "@/services/dossiers";
+import type { Dossier, Session } from "@/types";
 import { AccueilSansColis, BarreShippingMark, delai } from "./BlocsShippingMark";
-import { MesColis, ResumeColis } from "./MesColis";
+import { MesDossiers, ResumeDossiers } from "./MesDossiers";
 import { Erreur } from "./ui";
 
 /**
- * Accueil de l'espace client. Avec des colis : barre shipping mark compacte, résumé chiffré, liste.
- * Sans colis : grand shipping mark et les 3 étapes pour démarrer.
+ * Accueil de l'espace client. Avec des dossiers : en-tête avec l'encart shipping mark, résumé chiffré, tableau des dossiers.
+ * Sans dossier : grand shipping mark et les 3 étapes pour démarrer.
  * Les blocs apparaissent l'un après l'autre pour un accueil en douceur.
  */
 export function TableauDeBord() {
   const router = useRouter();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [colis, setColis] = useState<Colis[] | null>(null);
+  const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [erreurColis, setErreurColis] = useState<string | null>(null);
+  const [erreurDossiers, setErreurDossiers] = useState<string | null>(null);
 
   useEffect(() => {
     let actif = true;
@@ -40,10 +40,10 @@ export function TableauDeBord() {
   useEffect(() => {
     if (!mark) return;
     let actif = true;
-    // Tous les colis d'un coup : le résumé et les filtres (affichés à partir de 4 colis) portent sur l'ensemble.
-    getMesColis()
-      .then((c) => actif && setColis(c))
-      .catch((e: unknown) => actif && setErreurColis(e instanceof Error ? e.message : "Impossible de charger vos colis."));
+    // Tous les dossiers d'un coup : le résumé et les filtres (affichés à partir de 4 dossiers) portent sur l'ensemble.
+    getMesDossiers()
+      .then((c) => actif && setDossiers(c))
+      .catch((e: unknown) => actif && setErreurDossiers(e instanceof Error ? e.message : "Impossible de charger vos dossiers."));
     return () => {
       actif = false;
     };
@@ -64,55 +64,57 @@ export function TableauDeBord() {
   }
 
   const u = session.utilisateur;
+  const enTete = (
+    <div>
+      <h2 className="m-0 text-[26px] text-navy">Bonjour {u.prenom ?? u.nom}</h2>
+      <p className="m-0 mt-1 text-sm text-subtle">{[u.societe, u.email, u.telephone_whatsapp].filter(Boolean).join(" · ")}</p>
+      <button type="button" className="mt-3 cursor-pointer border-0 bg-transparent p-0 text-[13px] text-subtle underline hover:text-navy" onClick={seDeconnecter}>
+        Se déconnecter
+      </button>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-6 sm:gap-8">
-      <div className="pop flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="m-0 text-[26px] text-navy">
-            Bonjour {u.prenom ?? u.nom}{" "}
-            <span aria-hidden="true" className="ec-coucou">
-              👋
-            </span>
-          </h2>
-          <p className="m-0 mt-1 text-sm text-subtle">
-            {[u.societe, u.email, u.telephone_whatsapp].filter(Boolean).join(" · ")}
-          </p>
+    <div className="flex flex-col gap-6">
+      {u.shipping_mark && dossiers && dossiers.length > 0 ? (
+        <div className="pop flex flex-wrap items-start justify-between gap-4">
+          {enTete}
+          <BarreShippingMark valeur={u.shipping_mark} />
         </div>
-        <button type="button" className="btn btn-sm btn-l" onClick={seDeconnecter}>
-          Se déconnecter
-        </button>
-      </div>
+      ) : (
+        <div className="pop">{enTete}</div>
+      )}
 
       {!u.shipping_mark ? (
-        <section className="pop flex flex-col items-center gap-4 rounded-3xl bg-page px-5 py-7 text-center" style={delai(80)}>
+        <section className="pop flex flex-col items-center gap-4 rounded-3xl bg-white px-5 py-7 text-center" style={delai(80)}>
           <h3 className="m-0 text-lg text-navy">Votre shipping mark</h3>
           <p className="m-0 max-w-[520px] text-sm text-subtle">
-            Vous êtes connecté avec Google. Pour obtenir votre shipping mark et suivre vos colis, créez votre compte client
+            Vous êtes connecté avec Google. Pour obtenir votre shipping mark et suivre vos dossiers, créez votre compte client
             avec la même adresse e-mail.
           </p>
           <Link href="/espace-client/inscription" className="btn btn-n btn-sm">
             Créer mon compte client
           </Link>
         </section>
-      ) : erreurColis ? (
-        <Erreur>{erreurColis}</Erreur>
-      ) : !colis ? (
-        <div role="status" aria-label="Chargement de vos colis…" className="flex flex-col gap-4">
+      ) : erreurDossiers ? (
+        <Erreur>{erreurDossiers}</Erreur>
+      ) : !dossiers ? (
+        <div role="status" aria-label="Chargement de vos dossiers…" className="flex flex-col gap-4">
           <div className="squelette h-14 rounded-2xl" />
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="squelette h-[76px] rounded-2xl" />
             <div className="squelette h-[76px] rounded-2xl" />
             <div className="squelette h-[76px] rounded-2xl" />
             <div className="squelette h-[76px] rounded-2xl" />
           </div>
           <div className="squelette h-48 rounded-3xl" />
         </div>
-      ) : colis.length === 0 ? (
+      ) : dossiers.length === 0 ? (
         <AccueilSansColis valeur={u.shipping_mark} />
       ) : (
         <>
-          <BarreShippingMark valeur={u.shipping_mark} />
-          <ResumeColis colis={colis} />
-          <MesColis colis={colis} />
+          <ResumeDossiers dossiers={dossiers} />
+          <MesDossiers dossiers={dossiers} />
         </>
       )}
     </div>

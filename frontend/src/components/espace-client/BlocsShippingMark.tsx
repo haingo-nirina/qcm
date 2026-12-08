@@ -24,23 +24,17 @@ function Explication() {
   );
 }
 
-/** Barre compacte (le client a déjà des colis) : mark, Copier, Étiquette PDF. */
+/** Encart sombre (le client a déjà des dossiers) : mark, Copier, Étiquette PDF. */
 export function BarreShippingMark({ valeur }: { valeur: string }) {
   return (
-    <section
-      aria-label="Votre shipping mark"
-      className="pop flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-page px-4 py-3 sm:px-5"
-      style={delai(80)}
-    >
-      <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-subtle">
-        Votre shipping mark :
-        <span className="ec-tampon rounded-lg border-2 border-dashed border-orange bg-white px-2.5 py-0.5 font-mono text-base font-bold tracking-[.05em] text-navy">
+    <section aria-label="Votre shipping mark" className="flex flex-col gap-2.5 rounded-2xl bg-navy px-4 py-3.5 text-white shadow-[0_10px_30px_rgba(10,36,99,.25)] sm:px-5">
+      <p className="m-0 text-[11px] font-bold uppercase tracking-wider text-white/75">Votre shipping mark · à inscrire sur chaque colis</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="ec-tampon rounded-lg border-2 border-dashed border-orange px-2.5 py-1 font-mono text-lg font-bold tracking-[.06em] text-orange-light">
           {valeur}
         </span>
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <BoutonCopier valeur={valeur} className="!min-h-9 !px-3.5 !text-[13px]" />
-        <a href={URL_ETIQUETTE} className="btn btn-sm btn-l !min-h-9 !px-3.5 !text-[13px]">
+        <BoutonCopier valeur={valeur} className="!min-h-9 !border-0 !bg-white/10 !px-3 !text-[13px] !text-white hover:!bg-white/20" />
+        <a href={URL_ETIQUETTE} className="btn btn-sm btn-o !min-h-9 !px-3.5 !text-[13px]">
           Étiquette PDF (FR/EN)
         </a>
       </div>
@@ -60,7 +54,7 @@ export function AccueilSansColis({ valeur }: { valeur: string }) {
     <>
       <section
         aria-labelledby="titre-shipping-mark"
-        className="pop flex flex-col items-center gap-4 rounded-3xl bg-page px-5 py-7 text-center"
+        className="pop flex flex-col items-center gap-4 rounded-3xl bg-white px-5 py-7 text-center"
         style={delai(80)}
       >
         <h3 id="titre-shipping-mark" className="m-0 text-lg text-navy">

@@ -260,7 +260,7 @@ export type UtilisateurWhereInput = {
   commentaires?: Prisma.CommentaireListRelationFilter
   experiences?: Prisma.ExperienceClientListRelationFilter
   sessions?: Prisma.SessionUtilisateurListRelationFilter
-  colis?: Prisma.ColisListRelationFilter
+  dossiers?: Prisma.DossierListRelationFilter
 }
 
 export type UtilisateurOrderByWithRelationInput = {
@@ -278,7 +278,7 @@ export type UtilisateurOrderByWithRelationInput = {
   commentaires?: Prisma.CommentaireOrderByRelationAggregateInput
   experiences?: Prisma.ExperienceClientOrderByRelationAggregateInput
   sessions?: Prisma.SessionUtilisateurOrderByRelationAggregateInput
-  colis?: Prisma.ColisOrderByRelationAggregateInput
+  dossiers?: Prisma.DossierOrderByRelationAggregateInput
 }
 
 export type UtilisateurWhereUniqueInput = Prisma.AtLeast<{
@@ -299,7 +299,7 @@ export type UtilisateurWhereUniqueInput = Prisma.AtLeast<{
   commentaires?: Prisma.CommentaireListRelationFilter
   experiences?: Prisma.ExperienceClientListRelationFilter
   sessions?: Prisma.SessionUtilisateurListRelationFilter
-  colis?: Prisma.ColisListRelationFilter
+  dossiers?: Prisma.DossierListRelationFilter
 }, "id" | "email" | "shipping_mark">
 
 export type UtilisateurOrderByWithAggregationInput = {
@@ -350,7 +350,7 @@ export type UtilisateurCreateInput = {
   commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateInput = {
@@ -368,7 +368,7 @@ export type UtilisateurUncheckedCreateInput = {
   commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUpdateInput = {
@@ -385,7 +385,7 @@ export type UtilisateurUpdateInput = {
   commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateInput = {
@@ -403,7 +403,7 @@ export type UtilisateurUncheckedUpdateInput = {
   commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurCreateManyInput = {
@@ -556,18 +556,18 @@ export type UtilisateurUpdateOneRequiredWithoutExperiencesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UtilisateurUpdateToOneWithWhereWithoutExperiencesInput, Prisma.UtilisateurUpdateWithoutExperiencesInput>, Prisma.UtilisateurUncheckedUpdateWithoutExperiencesInput>
 }
 
-export type UtilisateurCreateNestedOneWithoutColisInput = {
-  create?: Prisma.XOR<Prisma.UtilisateurCreateWithoutColisInput, Prisma.UtilisateurUncheckedCreateWithoutColisInput>
-  connectOrCreate?: Prisma.UtilisateurCreateOrConnectWithoutColisInput
+export type UtilisateurCreateNestedOneWithoutDossiersInput = {
+  create?: Prisma.XOR<Prisma.UtilisateurCreateWithoutDossiersInput, Prisma.UtilisateurUncheckedCreateWithoutDossiersInput>
+  connectOrCreate?: Prisma.UtilisateurCreateOrConnectWithoutDossiersInput
   connect?: Prisma.UtilisateurWhereUniqueInput
 }
 
-export type UtilisateurUpdateOneRequiredWithoutColisNestedInput = {
-  create?: Prisma.XOR<Prisma.UtilisateurCreateWithoutColisInput, Prisma.UtilisateurUncheckedCreateWithoutColisInput>
-  connectOrCreate?: Prisma.UtilisateurCreateOrConnectWithoutColisInput
-  upsert?: Prisma.UtilisateurUpsertWithoutColisInput
+export type UtilisateurUpdateOneRequiredWithoutDossiersNestedInput = {
+  create?: Prisma.XOR<Prisma.UtilisateurCreateWithoutDossiersInput, Prisma.UtilisateurUncheckedCreateWithoutDossiersInput>
+  connectOrCreate?: Prisma.UtilisateurCreateOrConnectWithoutDossiersInput
+  upsert?: Prisma.UtilisateurUpsertWithoutDossiersInput
   connect?: Prisma.UtilisateurWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UtilisateurUpdateToOneWithWhereWithoutColisInput, Prisma.UtilisateurUpdateWithoutColisInput>, Prisma.UtilisateurUncheckedUpdateWithoutColisInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UtilisateurUpdateToOneWithWhereWithoutDossiersInput, Prisma.UtilisateurUpdateWithoutDossiersInput>, Prisma.UtilisateurUncheckedUpdateWithoutDossiersInput>
 }
 
 export type UtilisateurCreateWithoutSessionsInput = {
@@ -583,7 +583,7 @@ export type UtilisateurCreateWithoutSessionsInput = {
   comptes_sociaux?: Prisma.CompteSocialCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateWithoutSessionsInput = {
@@ -600,7 +600,7 @@ export type UtilisateurUncheckedCreateWithoutSessionsInput = {
   comptes_sociaux?: Prisma.CompteSocialUncheckedCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurCreateOrConnectWithoutSessionsInput = {
@@ -632,7 +632,7 @@ export type UtilisateurUpdateWithoutSessionsInput = {
   comptes_sociaux?: Prisma.CompteSocialUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateWithoutSessionsInput = {
@@ -649,7 +649,7 @@ export type UtilisateurUncheckedUpdateWithoutSessionsInput = {
   comptes_sociaux?: Prisma.CompteSocialUncheckedUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurCreateWithoutComptes_sociauxInput = {
@@ -665,7 +665,7 @@ export type UtilisateurCreateWithoutComptes_sociauxInput = {
   commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateWithoutComptes_sociauxInput = {
@@ -682,7 +682,7 @@ export type UtilisateurUncheckedCreateWithoutComptes_sociauxInput = {
   commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurCreateOrConnectWithoutComptes_sociauxInput = {
@@ -714,7 +714,7 @@ export type UtilisateurUpdateWithoutComptes_sociauxInput = {
   commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateWithoutComptes_sociauxInput = {
@@ -731,7 +731,7 @@ export type UtilisateurUncheckedUpdateWithoutComptes_sociauxInput = {
   commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurCreateWithoutCommentairesInput = {
@@ -747,7 +747,7 @@ export type UtilisateurCreateWithoutCommentairesInput = {
   comptes_sociaux?: Prisma.CompteSocialCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateWithoutCommentairesInput = {
@@ -764,7 +764,7 @@ export type UtilisateurUncheckedCreateWithoutCommentairesInput = {
   comptes_sociaux?: Prisma.CompteSocialUncheckedCreateNestedManyWithoutUtilisateurInput
   experiences?: Prisma.ExperienceClientUncheckedCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurCreateOrConnectWithoutCommentairesInput = {
@@ -796,7 +796,7 @@ export type UtilisateurUpdateWithoutCommentairesInput = {
   comptes_sociaux?: Prisma.CompteSocialUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateWithoutCommentairesInput = {
@@ -813,7 +813,7 @@ export type UtilisateurUncheckedUpdateWithoutCommentairesInput = {
   comptes_sociaux?: Prisma.CompteSocialUncheckedUpdateManyWithoutUtilisateurNestedInput
   experiences?: Prisma.ExperienceClientUncheckedUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurCreateWithoutExperiencesInput = {
@@ -829,7 +829,7 @@ export type UtilisateurCreateWithoutExperiencesInput = {
   comptes_sociaux?: Prisma.CompteSocialCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurUncheckedCreateWithoutExperiencesInput = {
@@ -846,7 +846,7 @@ export type UtilisateurUncheckedCreateWithoutExperiencesInput = {
   comptes_sociaux?: Prisma.CompteSocialUncheckedCreateNestedManyWithoutUtilisateurInput
   commentaires?: Prisma.CommentaireUncheckedCreateNestedManyWithoutUtilisateurInput
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
-  colis?: Prisma.ColisUncheckedCreateNestedManyWithoutUtilisateurInput
+  dossiers?: Prisma.DossierUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
 export type UtilisateurCreateOrConnectWithoutExperiencesInput = {
@@ -878,7 +878,7 @@ export type UtilisateurUpdateWithoutExperiencesInput = {
   comptes_sociaux?: Prisma.CompteSocialUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUpdateManyWithoutUtilisateurNestedInput
 }
 
 export type UtilisateurUncheckedUpdateWithoutExperiencesInput = {
@@ -895,10 +895,10 @@ export type UtilisateurUncheckedUpdateWithoutExperiencesInput = {
   comptes_sociaux?: Prisma.CompteSocialUncheckedUpdateManyWithoutUtilisateurNestedInput
   commentaires?: Prisma.CommentaireUncheckedUpdateManyWithoutUtilisateurNestedInput
   sessions?: Prisma.SessionUtilisateurUncheckedUpdateManyWithoutUtilisateurNestedInput
-  colis?: Prisma.ColisUncheckedUpdateManyWithoutUtilisateurNestedInput
+  dossiers?: Prisma.DossierUncheckedUpdateManyWithoutUtilisateurNestedInput
 }
 
-export type UtilisateurCreateWithoutColisInput = {
+export type UtilisateurCreateWithoutDossiersInput = {
   nom: string
   email?: string | null
   telephone_whatsapp?: string | null
@@ -914,7 +914,7 @@ export type UtilisateurCreateWithoutColisInput = {
   sessions?: Prisma.SessionUtilisateurCreateNestedManyWithoutUtilisateurInput
 }
 
-export type UtilisateurUncheckedCreateWithoutColisInput = {
+export type UtilisateurUncheckedCreateWithoutDossiersInput = {
   id?: number
   nom: string
   email?: string | null
@@ -931,23 +931,23 @@ export type UtilisateurUncheckedCreateWithoutColisInput = {
   sessions?: Prisma.SessionUtilisateurUncheckedCreateNestedManyWithoutUtilisateurInput
 }
 
-export type UtilisateurCreateOrConnectWithoutColisInput = {
+export type UtilisateurCreateOrConnectWithoutDossiersInput = {
   where: Prisma.UtilisateurWhereUniqueInput
-  create: Prisma.XOR<Prisma.UtilisateurCreateWithoutColisInput, Prisma.UtilisateurUncheckedCreateWithoutColisInput>
+  create: Prisma.XOR<Prisma.UtilisateurCreateWithoutDossiersInput, Prisma.UtilisateurUncheckedCreateWithoutDossiersInput>
 }
 
-export type UtilisateurUpsertWithoutColisInput = {
-  update: Prisma.XOR<Prisma.UtilisateurUpdateWithoutColisInput, Prisma.UtilisateurUncheckedUpdateWithoutColisInput>
-  create: Prisma.XOR<Prisma.UtilisateurCreateWithoutColisInput, Prisma.UtilisateurUncheckedCreateWithoutColisInput>
+export type UtilisateurUpsertWithoutDossiersInput = {
+  update: Prisma.XOR<Prisma.UtilisateurUpdateWithoutDossiersInput, Prisma.UtilisateurUncheckedUpdateWithoutDossiersInput>
+  create: Prisma.XOR<Prisma.UtilisateurCreateWithoutDossiersInput, Prisma.UtilisateurUncheckedCreateWithoutDossiersInput>
   where?: Prisma.UtilisateurWhereInput
 }
 
-export type UtilisateurUpdateToOneWithWhereWithoutColisInput = {
+export type UtilisateurUpdateToOneWithWhereWithoutDossiersInput = {
   where?: Prisma.UtilisateurWhereInput
-  data: Prisma.XOR<Prisma.UtilisateurUpdateWithoutColisInput, Prisma.UtilisateurUncheckedUpdateWithoutColisInput>
+  data: Prisma.XOR<Prisma.UtilisateurUpdateWithoutDossiersInput, Prisma.UtilisateurUncheckedUpdateWithoutDossiersInput>
 }
 
-export type UtilisateurUpdateWithoutColisInput = {
+export type UtilisateurUpdateWithoutDossiersInput = {
   nom?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telephone_whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -963,7 +963,7 @@ export type UtilisateurUpdateWithoutColisInput = {
   sessions?: Prisma.SessionUtilisateurUpdateManyWithoutUtilisateurNestedInput
 }
 
-export type UtilisateurUncheckedUpdateWithoutColisInput = {
+export type UtilisateurUncheckedUpdateWithoutDossiersInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nom?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -990,7 +990,7 @@ export type UtilisateurCountOutputType = {
   commentaires: number
   experiences: number
   sessions: number
-  colis: number
+  dossiers: number
 }
 
 export type UtilisateurCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -998,7 +998,7 @@ export type UtilisateurCountOutputTypeSelect<ExtArgs extends runtime.Types.Exten
   commentaires?: boolean | UtilisateurCountOutputTypeCountCommentairesArgs
   experiences?: boolean | UtilisateurCountOutputTypeCountExperiencesArgs
   sessions?: boolean | UtilisateurCountOutputTypeCountSessionsArgs
-  colis?: boolean | UtilisateurCountOutputTypeCountColisArgs
+  dossiers?: boolean | UtilisateurCountOutputTypeCountDossiersArgs
 }
 
 /**
@@ -1042,8 +1042,8 @@ export type UtilisateurCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.
 /**
  * UtilisateurCountOutputType without action
  */
-export type UtilisateurCountOutputTypeCountColisArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ColisWhereInput
+export type UtilisateurCountOutputTypeCountDossiersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DossierWhereInput
 }
 
 
@@ -1062,7 +1062,7 @@ export type UtilisateurSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   commentaires?: boolean | Prisma.Utilisateur$commentairesArgs<ExtArgs>
   experiences?: boolean | Prisma.Utilisateur$experiencesArgs<ExtArgs>
   sessions?: boolean | Prisma.Utilisateur$sessionsArgs<ExtArgs>
-  colis?: boolean | Prisma.Utilisateur$colisArgs<ExtArgs>
+  dossiers?: boolean | Prisma.Utilisateur$dossiersArgs<ExtArgs>
   _count?: boolean | Prisma.UtilisateurCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["utilisateur"]>
 
@@ -1111,7 +1111,7 @@ export type UtilisateurInclude<ExtArgs extends runtime.Types.Extensions.Internal
   commentaires?: boolean | Prisma.Utilisateur$commentairesArgs<ExtArgs>
   experiences?: boolean | Prisma.Utilisateur$experiencesArgs<ExtArgs>
   sessions?: boolean | Prisma.Utilisateur$sessionsArgs<ExtArgs>
-  colis?: boolean | Prisma.Utilisateur$colisArgs<ExtArgs>
+  dossiers?: boolean | Prisma.Utilisateur$dossiersArgs<ExtArgs>
   _count?: boolean | Prisma.UtilisateurCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UtilisateurIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1124,7 +1124,7 @@ export type $UtilisateurPayload<ExtArgs extends runtime.Types.Extensions.Interna
     commentaires: Prisma.$CommentairePayload<ExtArgs>[]
     experiences: Prisma.$ExperienceClientPayload<ExtArgs>[]
     sessions: Prisma.$SessionUtilisateurPayload<ExtArgs>[]
-    colis: Prisma.$ColisPayload<ExtArgs>[]
+    dossiers: Prisma.$DossierPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1547,7 +1547,7 @@ export interface Prisma__UtilisateurClient<T, Null = never, ExtArgs extends runt
   commentaires<T extends Prisma.Utilisateur$commentairesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$commentairesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentairePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   experiences<T extends Prisma.Utilisateur$experiencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$experiencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExperienceClientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.Utilisateur$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionUtilisateurPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  colis<T extends Prisma.Utilisateur$colisArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$colisArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ColisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dossiers<T extends Prisma.Utilisateur$dossiersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Utilisateur$dossiersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DossierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2076,27 +2076,27 @@ export type Utilisateur$sessionsArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
- * Utilisateur.colis
+ * Utilisateur.dossiers
  */
-export type Utilisateur$colisArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Utilisateur$dossiersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Colis
+   * Select specific fields to fetch from the Dossier
    */
-  select?: Prisma.ColisSelect<ExtArgs> | null
+  select?: Prisma.DossierSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Colis
+   * Omit specific fields from the Dossier
    */
-  omit?: Prisma.ColisOmit<ExtArgs> | null
+  omit?: Prisma.DossierOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ColisInclude<ExtArgs> | null
-  where?: Prisma.ColisWhereInput
-  orderBy?: Prisma.ColisOrderByWithRelationInput | Prisma.ColisOrderByWithRelationInput[]
-  cursor?: Prisma.ColisWhereUniqueInput
+  include?: Prisma.DossierInclude<ExtArgs> | null
+  where?: Prisma.DossierWhereInput
+  orderBy?: Prisma.DossierOrderByWithRelationInput | Prisma.DossierOrderByWithRelationInput[]
+  cursor?: Prisma.DossierWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ColisScalarFieldEnum | Prisma.ColisScalarFieldEnum[]
+  distinct?: Prisma.DossierScalarFieldEnum | Prisma.DossierScalarFieldEnum[]
 }
 
 /**

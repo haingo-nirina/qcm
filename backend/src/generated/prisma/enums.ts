@@ -80,20 +80,27 @@ export type StatutDevis = (typeof StatutDevis)[keyof typeof StatutDevis]
 
 export const RoleAdmin = {
   admin: 'admin',
-  moderateur: 'moderateur'
+  moderateur: 'moderateur',
+  commercial: 'commercial',
+  partenaire: 'partenaire',
+  importation: 'importation'
 } as const
 
 export type RoleAdmin = (typeof RoleAdmin)[keyof typeof RoleAdmin]
 
 
-export const StatutColis = {
-  recu_entrepot: 'recu_entrepot',
-  expedie: 'expedie',
-  en_transit: 'en_transit',
-  arrive_madagascar: 'arrive_madagascar',
-  en_dedouanement: 'en_dedouanement',
-  disponible: 'disponible',
+export const StatutDossier = {
+  creation_dossier: 'creation_dossier',
+  quotation: 'quotation',
+  commande_client: 'commande_client',
+  paiement_fournisseur: 'paiement_fournisseur',
+  reception_marchandise: 'reception_marchandise',
+  mise_fob: 'mise_fob',
+  transit_maritime: 'transit_maritime',
+  arrivee_port: 'arrivee_port',
+  dedouanement: 'dedouanement',
+  en_entrepot: 'en_entrepot',
   livre: 'livre'
 } as const
 
-export type StatutColis = (typeof StatutColis)[keyof typeof StatutColis]
+export type StatutDossier = (typeof StatutDossier)[keyof typeof StatutDossier]

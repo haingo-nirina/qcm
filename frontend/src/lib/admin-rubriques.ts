@@ -14,14 +14,19 @@ export interface RubriqueAdmin {
 
 const tous: RoleAdmin[] = ["admin", "moderateur"];
 const admin: RoleAdmin[] = ["admin"];
+/** Équipe des dossiers : chacun remplit sa grande étape (commercial, partenaire, importation). */
+const dossiers: RoleAdmin[] = ["admin", "commercial", "partenaire", "importation"];
+/** Tous les rôles du back-office (lecture seule du suivi des dossiers). */
+const tousLesRoles: RoleAdmin[] = ["admin", "moderateur", "commercial", "partenaire", "importation"];
 
-/** Rubriques du back-office, dans l'ordre du menu. Le modérateur ne voit que les siennes. */
+/** Rubriques du back-office, dans l'ordre du menu. Chaque rôle ne voit que les siennes. */
 export const rubriquesAdmin: RubriqueAdmin[] = [
   { href: "/admin", libelle: "Tableau de bord", description: "Vue d’ensemble de l’activité du site", icone: "▦", roles: tous },
   { href: "/admin/publications", libelle: "Publications", description: "Créer et gérer les publications du site", icone: "✎", roles: admin },
   { href: "/admin/commentaires", libelle: "Commentaires", description: "Valider, refuser ou répondre aux commentaires", icone: "❞", roles: tous, badge: "commentaires_en_attente" },
   { href: "/admin/experiences-clients", libelle: "Expériences clients", description: "Valider les témoignages avant leur affichage sur le site", icone: "★", roles: tous, badge: "experiences_en_attente" },
-  { href: "/admin/colis", libelle: "Colis clients", description: "Colis reçus à l’entrepôt et leur suivi jusqu’au retrait (le client est prévenu par e-mail)", icone: "▣", roles: admin },
+  { href: "/admin/suivi-dossiers", libelle: "Suivi des dossiers", description: "Où en sont les dossiers et la traçabilité de chaque client, statut par statut", icone: "☑", roles: tousLesRoles },
+  { href: "/admin/dossiers", libelle: "Dossiers clients", description: "Du devis à la livraison : chaque équipe remplit sa grande étape, le statut avance tout seul et le client est prévenu par e-mail", icone: "▣", roles: dossiers },
   { href: "/admin/departs", libelle: "Départs groupage", description: "Les départs affichés sur l’accueil et la page Publications", icone: "⇄", roles: admin },
   { href: "/admin/abonnes", libelle: "Abonnés", description: "Adresses inscrites pour recevoir les nouveautés par e-mail", icone: "@", roles: admin },
   { href: "/admin/devis", libelle: "Demandes de devis", description: "Demandes reçues depuis le formulaire de contact", icone: "✉", roles: tous, badge: "devis_nouveaux" },
@@ -33,6 +38,11 @@ export function rubriqueDe(pathname: string): RubriqueAdmin | undefined {
   return [...rubriquesAdmin]
     .sort((a, b) => b.href.length - a.href.length)
     .find((r) => pathname === r.href || pathname.startsWith(`${r.href}/`));
+}
+
+/** Page d'accueil après connexion : le tableau de bord, ou la première rubrique du rôle. */
+export function accueilPour(role: RoleAdmin): string {
+  return rubriquesPour(role)[0]?.href ?? "/admin";
 }
 
 export function peutAcceder(role: RoleAdmin, pathname: string): boolean {

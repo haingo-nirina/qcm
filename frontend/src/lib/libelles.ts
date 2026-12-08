@@ -1,4 +1,4 @@
-import type { CategoriePublication, StatutColis, StatutDepart } from "@/types";
+import type { CategoriePublication, RoleAdmin, SectionDossier, StatutDepart, StatutDossier } from "@/types";
 
 /** Libellés affichés (site public et back-office). */
 export const libellesCategorie: Record<CategoriePublication, string> = {
@@ -14,29 +14,98 @@ export const libellesStatutDepart: Record<StatutDepart, string> = {
   ferme: "Fermé",
 };
 
-/** Étapes du suivi des colis, dans l'ordre. */
-export const ordreStatutsColis: StatutColis[] = [
-  "recu_entrepot",
-  "expedie",
-  "en_transit",
-  "arrive_madagascar",
-  "en_dedouanement",
-  "disponible",
+/** Statuts des dossiers, dans l'ordre (même règle que l'API : backend/src/dossiers/dossiers.statut.ts). */
+export const ordreStatutsDossier: StatutDossier[] = [
+  "creation_dossier",
+  "quotation",
+  "commande_client",
+  "paiement_fournisseur",
+  "reception_marchandise",
+  "mise_fob",
+  "transit_maritime",
+  "arrivee_port",
+  "dedouanement",
+  "en_entrepot",
   "livre",
 ];
 
-export const libellesStatutColis: Record<StatutColis, string> = {
-  recu_entrepot: "Réception du colis à l’entrepôt",
-  expedie: "Départ du navire",
-  en_transit: "Marchandise en cours d’acheminement",
-  arrive_madagascar: "Arrivée du navire",
-  en_dedouanement: "Dédouanement",
-  disponible: "Marchandise disponible pour retrait",
-  livre: "Marchandise livrée au client",
+export const libellesStatutDossier: Record<StatutDossier, string> = {
+  creation_dossier: "Création du dossier",
+  quotation: "Quotation",
+  commande_client: "Commande client",
+  paiement_fournisseur: "Paiement fournisseur",
+  reception_marchandise: "Réception de la marchandise",
+  mise_fob: "Mise à FOB",
+  transit_maritime: "Transit maritime",
+  arrivee_port: "Arrivée au port",
+  dedouanement: "Dédouanement",
+  en_entrepot: "Marchandise à l’entrepôt",
+  livre: "Marchandise livrée / récupérée",
+};
+
+export const sectionsDossier: SectionDossier[] = ["commercial", "partenaire", "importation"];
+
+export const sectionDuStatut: Record<StatutDossier, SectionDossier> = {
+  creation_dossier: "commercial",
+  quotation: "commercial",
+  commande_client: "commercial",
+  paiement_fournisseur: "partenaire",
+  reception_marchandise: "partenaire",
+  mise_fob: "partenaire",
+  transit_maritime: "importation",
+  arrivee_port: "importation",
+  dedouanement: "importation",
+  en_entrepot: "importation",
+  livre: "importation",
+};
+
+/** Libellés des grandes étapes : équipe (back-office) et client (espace client). */
+export const libellesSection: Record<SectionDossier, { equipe: string; client: string }> = {
+  commercial: { equipe: "Commercial", client: "Commande" },
+  partenaire: { equipe: "Partenaire", client: "Chez le fournisseur" },
+  importation: { equipe: "Importation", client: "Importation et livraison" },
+};
+
+/** Rôles qui remplissent chaque grande étape (l'administrateur peut tout faire). */
+export const rolesSection: Record<SectionDossier, RoleAdmin[]> = {
+  commercial: ["admin", "commercial"],
+  partenaire: ["admin", "partenaire"],
+  importation: ["admin", "importation"],
+};
+
+export const statutsDeSection = (s: SectionDossier) => ordreStatutsDossier.filter((x) => sectionDuStatut[x] === s);
+export const rangStatut = (s: StatutDossier) => ordreStatutsDossier.indexOf(s);
+
+/** Grande étape terminée (coche verte) : son dernier statut est atteint. */
+export function sectionTerminee(section: SectionDossier, statut: StatutDossier): boolean {
+  return rangStatut(statut) >= rangStatut(statutsDeSection(section).at(-1) as StatutDossier);
+}
+
+/** Grande étape ouverte à la saisie : la précédente est terminée. */
+export function sectionOuverte(section: SectionDossier, statut: StatutDossier): boolean {
+  if (section === "commercial") return true;
+  return sectionTerminee(section === "partenaire" ? "commercial" : "partenaire", statut);
+}
+
+export const libellesRole: Record<RoleAdmin, string> = {
+  admin: "Administrateur",
+  moderateur: "Modérateur",
+  commercial: "Commercial",
+  partenaire: "Partenaire",
+  importation: "Importation",
+};
+
+/** Aide affichée sous le choix du rôle. */
+export const aidesRole: Record<RoleAdmin, string> = {
+  admin: "Accès complet au back-office.",
+  moderateur: "Tableau de bord, commentaires, expériences et demandes de devis.",
+  commercial: "Dossiers : création, quotation et commande client.",
+  partenaire: "Dossiers : paiement fournisseur, réception de la marchandise et mise à FOB.",
+  importation: "Dossiers : transit maritime, port, dédouanement, entrepôt et livraison.",
 };
 
 /** « 340,5 kg · 2,4 m³ » (vide si ni poids ni volume). */
-export function mesuresColis(c: { poids_kg: number | null; volume_m3: number | null }): string {
+export function mesures(c: { poids_kg: number | null; volume_m3: number | null }): string {
   const n = (x: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 }).format(x);
   return [c.poids_kg ? `${n(c.poids_kg)} kg` : null, c.volume_m3 ? `${n(c.volume_m3)} m³` : null].filter(Boolean).join(" · ");
 }

@@ -8,6 +8,7 @@ import { rubriqueDe, rubriquesPour } from "@/lib/admin-rubriques";
 import { images } from "@/lib/images";
 import { useAdminSession } from "./AdminSession";
 import { ResetDemoButton } from "./ResetDemoButton";
+import { libellesRole } from "@/lib/libelles";
 
 /**
  * Menu latéral (maquette) : rubriques autorisées pour le rôle, rubrique active en orange,
@@ -117,7 +118,7 @@ export function AdminSidebar() {
             </span>
             <span className="flex min-w-0 flex-col text-sm">
               <strong className="truncate">{admin.nom}</strong>
-              <span className="text-[13px] text-[#C7D3EE]">{admin.role === "admin" ? "Administrateur" : "Modérateur"}</span>
+              <span className="text-[13px] text-[#C7D3EE]">{libellesRole[admin.role]}</span>
             </span>
           </div>
           <button type="button" onClick={deconnecter} className="bo-mi !min-h-10 !text-[14px]">

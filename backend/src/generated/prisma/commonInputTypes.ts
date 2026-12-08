@@ -406,6 +406,13 @@ export type EnumRoleAdminWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumRoleAdminFilter<$PrismaModel>
 }
 
+export type EnumStatutDossierFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutDossier | Prisma.EnumStatutDossierFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutDossier[] | Prisma.ListEnumStatutDossierFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutDossier[] | Prisma.ListEnumStatutDossierFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutDossierFilter<$PrismaModel> | $Enums.StatutDossier
+}
+
 export type FloatNullableFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
@@ -417,11 +424,14 @@ export type FloatNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
 }
 
-export type EnumStatutColisFilter<$PrismaModel = never> = {
-  equals?: $Enums.StatutColis | Prisma.EnumStatutColisFieldRefInput<$PrismaModel>
-  in?: $Enums.StatutColis[] | Prisma.ListEnumStatutColisFieldRefInput<$PrismaModel>
-  notIn?: $Enums.StatutColis[] | Prisma.ListEnumStatutColisFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumStatutColisFilter<$PrismaModel> | $Enums.StatutColis
+export type EnumStatutDossierWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutDossier | Prisma.EnumStatutDossierFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutDossier[] | Prisma.ListEnumStatutDossierFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutDossier[] | Prisma.ListEnumStatutDossierFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutDossierWithAggregatesFilter<$PrismaModel> | $Enums.StatutDossier
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatutDossierFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatutDossierFilter<$PrismaModel>
 }
 
 export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -438,16 +448,6 @@ export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _min?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-}
-
-export type EnumStatutColisWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.StatutColis | Prisma.EnumStatutColisFieldRefInput<$PrismaModel>
-  in?: $Enums.StatutColis[] | Prisma.ListEnumStatutColisFieldRefInput<$PrismaModel>
-  notIn?: $Enums.StatutColis[] | Prisma.ListEnumStatutColisFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumStatutColisWithAggregatesFilter<$PrismaModel> | $Enums.StatutColis
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumStatutColisFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumStatutColisFilter<$PrismaModel>
 }
 
 export type NestedIntFilter<$PrismaModel = never> = {
@@ -828,11 +828,21 @@ export type NestedEnumRoleAdminWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumRoleAdminFilter<$PrismaModel>
 }
 
-export type NestedEnumStatutColisFilter<$PrismaModel = never> = {
-  equals?: $Enums.StatutColis | Prisma.EnumStatutColisFieldRefInput<$PrismaModel>
-  in?: $Enums.StatutColis[] | Prisma.ListEnumStatutColisFieldRefInput<$PrismaModel>
-  notIn?: $Enums.StatutColis[] | Prisma.ListEnumStatutColisFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumStatutColisFilter<$PrismaModel> | $Enums.StatutColis
+export type NestedEnumStatutDossierFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutDossier | Prisma.EnumStatutDossierFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutDossier[] | Prisma.ListEnumStatutDossierFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutDossier[] | Prisma.ListEnumStatutDossierFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutDossierFilter<$PrismaModel> | $Enums.StatutDossier
+}
+
+export type NestedEnumStatutDossierWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutDossier | Prisma.EnumStatutDossierFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutDossier[] | Prisma.ListEnumStatutDossierFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutDossier[] | Prisma.ListEnumStatutDossierFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutDossierWithAggregatesFilter<$PrismaModel> | $Enums.StatutDossier
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatutDossierFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatutDossierFilter<$PrismaModel>
 }
 
 export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -849,16 +859,6 @@ export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _min?: Prisma.NestedFloatNullableFilter<$PrismaModel>
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-}
-
-export type NestedEnumStatutColisWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.StatutColis | Prisma.EnumStatutColisFieldRefInput<$PrismaModel>
-  in?: $Enums.StatutColis[] | Prisma.ListEnumStatutColisFieldRefInput<$PrismaModel>
-  notIn?: $Enums.StatutColis[] | Prisma.ListEnumStatutColisFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumStatutColisWithAggregatesFilter<$PrismaModel> | $Enums.StatutColis
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumStatutColisFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumStatutColisFilter<$PrismaModel>
 }
 
 

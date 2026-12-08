@@ -14,7 +14,9 @@ import { PrismaService } from '../src/prisma/prisma.service.js';
 const ORIGINE = 'http://localhost:3000';
 const auth = {
   session: async (j?: string) =>
-    j === 'modo' ? { id: 1, expire_le: new Date(Date.now() + 3600e3), administrateur: { id: 1, role: 'moderateur' } } : null,
+    j === 'modo' || j === 'commercial'
+      ? { id: 1, expire_le: new Date(Date.now() + 3600e3), administrateur: { id: 1, role: j === 'modo' ? 'moderateur' : j } }
+      : null,
 };
 
 type Com = { id: number; utilisateur_id: number; statut: string; reponse_qcm: string | null; reponse_le: Date | null; created_at: Date };
@@ -100,6 +102,11 @@ describe('Modération des commentaires', () => {
   it('exige une session ; un modérateur a accès', async () => {
     await request(app.getHttpServer()).get('/api/admin/commentaires?statut=en_attente').expect(401);
     await get('/api/admin/commentaires?statut=en_attente').expect(200);
+  });
+
+  it('refuse les rôles « dossiers » (commercial, partenaire, importation) : route sans @Roles', async () => {
+    const r = await request(app.getHttpServer()).get('/api/admin/commentaires').set('Cookie', 'qcm_admin_session=commercial').expect(403);
+    expect(r.body.message).toBe('Cette rubrique n’est pas accessible avec votre rôle.');
   });
 
   it('liste par statut, avec le moyen de connexion et sans l’e-mail de l’auteur', async () => {

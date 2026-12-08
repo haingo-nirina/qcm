@@ -11,6 +11,9 @@ import { AuthAdminService } from './auth-admin.service.js';
 import { NOM_COOKIE_SESSION } from './cookie-session.js';
 import { CLE_PUBLIC, CLE_ROLES, RequeteAdmin } from './decorateurs.js';
 
+/** Rôles autorisés sur une route admin sans @Roles. */
+const ROLES_PAR_DEFAUT: RoleAdmin[] = ['admin', 'moderateur'];
+
 const METHODES_SURES = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
@@ -38,9 +41,14 @@ export class GardeAdmin implements CanActivate {
     const session = await this.auth.session(jeton);
     if (!session) throw new UnauthorizedException('Votre session a expiré : reconnectez-vous.');
 
-    const roles = this.reflector.getAllAndOverride<RoleAdmin[]>(CLE_ROLES, cibles);
-    if (roles?.length && !roles.includes(session.administrateur.role)) {
-      throw new ForbiddenException('Accès réservé aux administrateurs.');
+    // Sans @Roles : administrateurs et modérateurs seulement (les rôles « dossiers » n'y ont pas accès)
+    const roles = this.reflector.getAllAndOverride<RoleAdmin[]>(CLE_ROLES, cibles) ?? ROLES_PAR_DEFAUT;
+    if (!roles.includes(session.administrateur.role)) {
+      throw new ForbiddenException(
+        roles.length === 1 && roles[0] === 'admin'
+          ? 'Accès réservé aux administrateurs.'
+          : 'Cette rubrique n’est pas accessible avec votre rôle.',
+      );
     }
 
     req.administrateur = session.administrateur;

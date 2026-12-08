@@ -14,8 +14,8 @@ import { useDonnees } from "@/lib/useDonnees";
 import { changerActivationAdministrateur, getAdministrateurs, modifierRoleAdministrateur } from "@/services/administrateurs";
 import type { Administrateur, Id, RoleAdmin } from "@/types";
 import { AdminForm } from "./AdminForm";
+import { aidesRole, libellesRole } from "@/lib/libelles";
 
-const libelleRole: Record<RoleAdmin, string> = { admin: "Administrateur", moderateur: "Modérateur" };
 
 /** Rubrique Administrateurs (rôle admin) : comptes de l'équipe, rôle, activation. Formulaire : ?edition=nouveau */
 export function AdministrateursGestion() {
@@ -47,15 +47,15 @@ export function AdministrateursGestion() {
   }
 
   async function changerRole(a: Administrateur, role: RoleAdmin) {
-    if (role === "moderateur") {
+    if (a.role === "admin" && role !== "admin") {
       const ok = await confirmer({
-        titre: `Passer ${a.nom} en modérateur ?`,
-        message: "Cette personne n’aura plus accès aux publications, aux départs ni aux administrateurs.",
+        titre: `Passer ${a.nom} en ${libellesRole[role].toLowerCase()} ?`,
+        message: `Cette personne n’aura plus accès qu’à : ${aidesRole[role].replace(/\.$/, "").toLowerCase()}.`,
         confirmer: "Changer le rôle",
       });
       if (!ok) return;
     }
-    await agir(a, () => modifierRoleAdministrateur(a.id, role), `${a.nom} est maintenant ${libelleRole[role].toLowerCase()}.`);
+    await agir(a, () => modifierRoleAdministrateur(a.id, role), `${a.nom} est maintenant ${libellesRole[role].toLowerCase()}.`);
   }
 
   async function basculerActivation(a: Administrateur) {
@@ -125,8 +125,11 @@ export function AdministrateursGestion() {
                           title={estMoi ? "Vous ne pouvez pas modifier votre propre rôle." : undefined}
                           onChange={(e) => changerRole(a, e.target.value as RoleAdmin)}
                         >
-                          <option value="admin">Administrateur</option>
-                          <option value="moderateur">Modérateur</option>
+                          {(Object.keys(libellesRole) as RoleAdmin[]).map((r) => (
+                            <option key={r} value={r}>
+                              {libellesRole[r]}
+                            </option>
+                          ))}
                         </select>
                       </td>
                       <td>{a.actif ? <Pill ton="vert">Actif</Pill> : <Pill ton="gris">Désactivé</Pill>}</td>

@@ -63,7 +63,7 @@ async function main() {
     if (!nom) throw new Error('Le nom est obligatoire.');
     const roleSaisi = existant
       ? existant.role
-      : (await demander('Rôle (admin/moderateur) [admin] : ')) || 'admin';
+      : (await demander('Rôle (admin/moderateur/commercial/partenaire/importation) [admin] : ')) || 'admin';
     if (!Object.values(RoleAdmin).includes(roleSaisi as RoleAdmin)) throw new Error('Rôle inconnu.');
 
     const mdp = await demanderMasque(`Mot de passe (${LONGUEUR_MIN} caractères minimum) : `);

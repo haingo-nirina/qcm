@@ -233,7 +233,8 @@ export interface DepartSaisie {
 
 /* ---------- administrateurs ---------- */
 
-export type RoleAdmin = "admin" | "moderateur";
+/** commercial, partenaire, importation : équipe des dossiers (chacun remplit sa grande étape). */
+export type RoleAdmin = "admin" | "moderateur" | "commercial" | "partenaire" | "importation";
 
 /** Compte de l'équipe QCM (le mot de passe n'est jamais renvoyé par l'API). */
 export interface Administrateur {
@@ -294,63 +295,115 @@ export interface Abonne {
 /** Ce qui peut être envoyé par e-mail aux abonnés depuis le back-office. */
 export type TypeAlerteAbonnes = "publication" | "depart";
 
-/* ---------- colis (suivi dans l'espace client) ---------- */
+/* ---------- dossiers (suivi d'une commande, du devis à la livraison) ---------- */
 
-export type StatutColis =
-  | "recu_entrepot"
-  | "expedie"
-  | "en_transit"
-  | "arrive_madagascar"
-  | "en_dedouanement"
-  | "disponible"
+/** 11 statuts, dans l'ordre, répartis en 3 grandes étapes. Calculés par l'API à partir des informations saisies. */
+export type StatutDossier =
+  | "creation_dossier"
+  | "quotation"
+  | "commande_client"
+  | "paiement_fournisseur"
+  | "reception_marchandise"
+  | "mise_fob"
+  | "transit_maritime"
+  | "arrivee_port"
+  | "dedouanement"
+  | "en_entrepot"
   | "livre";
 
-export interface EtapeColis {
-  statut: StatutColis;
-  commentaire: string | null;
+/** Les 3 grandes étapes, chacune remplie par une partie prenante. */
+export type SectionDossier = "commercial" | "partenaire" | "importation";
+
+export interface EtapeDossier {
+  statut: StatutDossier;
   date: DateISO;
 }
 
-/** Colis tel que le client le voit dans son espace. */
-export interface Colis {
+/** Dossier tel que le client le voit dans son espace (sans les références internes). */
+export interface Dossier {
   id: Id;
+  numero: string;
+  /** Destination (pays d'achat) */
   pays: Pick<Pays, "id" | "code" | "nom">;
-  description: string | null;
-  nombre_cartons: number;
+  contenu: string;
+  statut: StatutDossier;
+  groupage: string | null;
+  numero_devis: string | null;
+  date_devis: DateISO | null;
+  date_acceptation: DateISO | null;
+  date_reception: DateISO | null;
+  nombre_cartons: number | null;
   poids_kg: number | null;
   volume_m3: number | null;
   photo_url: string | null;
+  depart_estime: DateISO | null;
+  connaissement: string | null;
+  date_arrivee_port: DateISO | null;
+  date_entreposage: DateISO | null;
+  date_livraison: DateISO | null;
   arrivee_estimee: DateISO | null;
-  statut: StatutColis;
+  /** Message de l'équipe au client */
+  information: string | null;
   created_at: DateISO;
   updated_at: DateISO;
-  etapes: EtapeColis[];
+  etapes: EtapeDossier[];
 }
 
-/** Client d'un colis (back-office). */
-export type ClientColis = Pick<Utilisateur, "id" | "nom" | "prenom" | "societe" | "email" | "telephone_whatsapp" | "shipping_mark">;
+/** Client d'un dossier (back-office), retrouvé par son shipping mark. */
+export type ClientDossier = Pick<Utilisateur, "id" | "nom" | "prenom" | "societe" | "email" | "telephone_whatsapp" | "shipping_mark">;
 
-/** Colis vu du back-office : avec son client et l'envoi des e-mails. */
-export interface ColisAdmin extends Omit<Colis, "etapes" | "pays"> {
+/** Dossier vu du back-office : toutes les informations, le client et l'envoi des e-mails. */
+export interface DossierAdmin extends Omit<Dossier, "etapes" | "pays"> {
   pays: Pays;
-  utilisateur: ClientColis;
-  etapes: (EtapeColis & { id: Id; notifie_le: DateISO | null })[];
+  utilisateur: ClientDossier;
+  reference_acceptation: string | null;
+  reference_paiement: string | null;
+  date_paiement: DateISO | null;
+  numero_bon_reception: string | null;
+  numero_dossier_posteur: string | null;
+  date_dedouanement: DateISO | null;
+  etapes: (EtapeDossier & { id: Id; notifie_le: DateISO | null })[];
 }
 
-/** Détails saisis dans le back-office (création et modification). */
-export interface ColisSaisie {
+/** Dates saisies au format « AAAA-MM-JJ ». */
+export interface SaisieCommercial {
   pays_id: Id;
-  nombre_cartons: number;
+  contenu: string;
+  numero_devis: string | null;
+  date_devis: string | null;
+  groupage: string | null;
+  reference_acceptation: string | null;
+  date_acceptation: string | null;
+}
+
+export interface SaisiePartenaire {
+  reference_paiement: string | null;
+  date_paiement: string | null;
+  numero_bon_reception: string | null;
+  date_reception: string | null;
+  nombre_cartons: number | null;
   poids_kg: number | null;
   volume_m3: number | null;
-  description: string | null;
   photo_url: string | null;
-  /** « AAAA-MM-JJ » */
-  arrivee_estimee: string | null;
+  depart_estime: string | null;
+  numero_dossier_posteur: string | null;
 }
 
-export interface FiltresColis {
-  statut?: StatutColis;
+export interface SaisieImportation {
+  connaissement: string | null;
+  date_arrivee_port: string | null;
+  date_dedouanement: string | null;
+  date_entreposage: string | null;
+  date_livraison: string | null;
+}
+
+export interface SaisieSuivi {
+  arrivee_estimee: string | null;
+  information: string | null;
+}
+
+export interface FiltresDossiers {
+  statut?: StatutDossier;
   pays_id?: Id;
   recherche?: string;
 }

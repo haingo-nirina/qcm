@@ -67,11 +67,11 @@ export const messagesWhatsApp = {
   reservation: (pointDepart: string, dateCloture: string) =>
     `Bonjour Quick Cargo Madagascar, je souhaite réserver une place sur le départ groupage ${pointDepart} (clôture ${dateCloture}).`,
   partage: (titre: string) => `${titre} – Quick Cargo Madagascar`,
-  questionColis: (reference: string) => `Bonjour, question sur mon colis ${reference}`,
+  questionDossier: (numero: string) => `Bonjour, question sur mon dossier ${numero}`,
 } as const;
 
 /**
- * Numéro WhatsApp de l'agence pour le bouton « Une question ? » des colis (espace client),
+ * Numéro WhatsApp de l'agence pour le bouton « Une question ? » des dossiers (espace client),
  * au format international sans « + ». Par défaut : le WhatsApp Business de l'entreprise.
  */
 export const NUMERO_AGENCE = siteConfig.whatsapp;

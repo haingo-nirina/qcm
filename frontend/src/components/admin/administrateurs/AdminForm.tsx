@@ -5,6 +5,7 @@ import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { creerAdministrateur, LONGUEUR_MIN_MOT_DE_PASSE } from "@/services/administrateurs";
 import type { RoleAdmin } from "@/types";
+import { aidesRole, libellesRole } from "@/lib/libelles";
 
 type Erreurs = Partial<Record<"nom" | "email" | "mdp", string>>;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,7 +42,7 @@ export function AdminForm({ onFermer }: { onFermer: () => void }) {
     setEnvoi(true);
     try {
       const a = await creerAdministrateur({ nom, email, role, mot_de_passe: mdp });
-      toast.succes(`Compte créé pour ${a.nom} (${a.role === "admin" ? "administrateur" : "modérateur"}). Transmettez-lui son mot de passe provisoire.`);
+      toast.succes(`Compte créé pour ${a.nom} (${libellesRole[a.role].toLowerCase()}). Transmettez-lui son mot de passe provisoire.`);
       onFermer();
     } catch (err) {
       toast.erreur(err);
@@ -85,11 +86,14 @@ export function AdminForm({ onFermer }: { onFermer: () => void }) {
         <label className="bo-label">
           Rôle
           <select className="bo-field" value={role} onChange={(e) => setRole(e.target.value as RoleAdmin)} aria-describedby="adm-role-aide">
-            <option value="moderateur">Modérateur</option>
-            <option value="admin">Administrateur</option>
+            {(Object.keys(libellesRole) as RoleAdmin[]).map((r) => (
+              <option key={r} value={r}>
+                {libellesRole[r]}
+              </option>
+            ))}
           </select>
           <span id="adm-role-aide" className="text-xs font-normal text-[#5A6987]">
-            {role === "admin" ? "Accès complet au back-office." : "Tableau de bord, commentaires et demandes de devis."}
+            {aidesRole[role]}
           </span>
         </label>
         <label className="bo-label">

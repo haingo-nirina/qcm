@@ -1,0 +1,274 @@
+import { randomUUID } from 'node:crypto';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Mailer } from '@nestjs/mail';
+import { Prisma } from '../generated/prisma/client.js';
+import { ImagesService } from '../images/images.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type {
+  CommercialDto,
+  CreationDossierDto,
+  FiltresDossiersDto,
+  ImportationDto,
+  PartenaireDto,
+  SuiviDto,
+} from './dossiers.dto.js';
+import { mailEtapeDossier } from './dossiers.mails.js';
+import { calculerStatut, LIBELLES_STATUT, ORDRE_STATUTS, rang, type Section, sectionOuverte } from './dossiers.statut.js';
+
+/**
+ * Ce que le client voit de son dossier : jamais l'identifiant d'un autre client, ni les références
+ * internes (paiement fournisseur, bon de réception, dossier posteur, acceptation).
+ */
+const VUE_CLIENT = {
+  id: true,
+  numero: true,
+  pays: { select: { id: true, code: true, nom: true } },
+  contenu: true,
+  statut: true,
+  groupage: true,
+  numero_devis: true,
+  date_devis: true,
+  date_acceptation: true,
+  date_reception: true,
+  nombre_cartons: true,
+  poids_kg: true,
+  volume_m3: true,
+  photo_url: true,
+  depart_estime: true,
+  connaissement: true,
+  date_arrivee_port: true,
+  date_entreposage: true,
+  date_livraison: true,
+  arrivee_estimee: true,
+  information: true,
+  created_at: true,
+  updated_at: true,
+  etapes: { select: { statut: true, date: true }, orderBy: { date: 'asc' } },
+} satisfies Prisma.DossierSelect;
+
+const CLIENT = {
+  select: { id: true, nom: true, prenom: true, societe: true, email: true, telephone_whatsapp: true, shipping_mark: true },
+} as const;
+
+const VUE_ADMIN = {
+  pays: true,
+  utilisateur: CLIENT,
+  etapes: { orderBy: { date: 'asc' } },
+} satisfies Prisma.DossierInclude;
+
+const normaliserMark = (m: string) => m.trim().toUpperCase();
+const jour = (s: string | null) => (s ? new Date(`${s}T00:00:00Z`) : null);
+
+@Injectable()
+export class DossiersService {
+  private readonly logger = new Logger(DossiersService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mailer: Mailer,
+    private readonly images: ImagesService,
+  ) {}
+
+  /* ---------- Espace client ---------- */
+
+  /** Les dossiers du client connecté, et seulement les siens. */
+  listerPourClient(utilisateur_id: number, f: FiltresDossiersDto) {
+    return this.prisma.dossier.findMany({
+      where: { utilisateur_id, statut: f.statut, pays_id: f.pays_id },
+      select: VUE_CLIENT,
+      orderBy: [{ updated_at: 'desc' }],
+    });
+  }
+
+  /* ---------- Back-office ---------- */
+
+  listerAdmin(f: FiltresDossiersDto) {
+    const r = f.recherche;
+    const contient = { contains: r, mode: 'insensitive' } as const;
+    return this.prisma.dossier.findMany({
+      where: {
+        statut: f.statut,
+        pays_id: f.pays_id,
+        ...(r
+          ? {
+              OR: [
+                { numero: contient },
+                { contenu: contient },
+                { utilisateur: { shipping_mark: contient } },
+                { utilisateur: { nom: contient } },
+                { utilisateur: { prenom: contient } },
+                { utilisateur: { societe: contient } },
+              ],
+            }
+          : {}),
+      },
+      include: VUE_ADMIN,
+      orderBy: [{ updated_at: 'desc' }],
+      take: 300,
+    });
+  }
+
+  /** Client correspondant à un shipping mark (création d'un dossier). */
+  async clientParShippingMark(saisie: string) {
+    const client = await this.prisma.utilisateur.findUnique({ where: { shipping_mark: normaliserMark(saisie) }, ...CLIENT });
+    if (!client) throw new NotFoundException('Aucun client avec ce shipping mark. Vérifiez l’orthographe (ex. KOTO-QCM).');
+    return client;
+  }
+
+  /** Ouvre un dossier (commercial). Le numéro est généré s'il n'est pas saisi. */
+  async creer(dto: CreationDossierDto) {
+    const client = await this.clientParShippingMark(dto.shipping_mark);
+    const statut = calculerStatut('commercial', 'creation_dossier', this.donneesCommercial(dto));
+    let cree;
+    try {
+      cree = await this.prisma.$transaction(async (tx) => {
+        const d = await tx.dossier.create({
+          data: {
+            ...this.donneesCommercial(dto),
+            numero: dto.numero ?? `tmp-${randomUUID()}`,
+            utilisateur_id: client.id,
+            statut,
+            etapes: { create: ORDRE_STATUTS.slice(0, rang(statut) + 1).map((s) => ({ statut: s })) },
+          },
+          include: { etapes: true },
+        });
+        if (dto.numero) return d;
+        const numero = `QCM-${String(d.created_at.getUTCFullYear()).slice(2)}-${String(d.id).padStart(4, '0')}`;
+        return tx.dossier.update({ where: { id: d.id }, data: { numero }, include: { etapes: true } });
+      });
+    } catch (e) {
+      throw this.doublon(e);
+    }
+    if (dto.notifier) await this.notifier(cree.id, cree.etapes.find((e) => e.statut === statut)?.id);
+    return this.lire(cree.id);
+  }
+
+  enregistrerCommercial(id: number, dto: CommercialDto) {
+    return this.enregistrer(id, 'commercial', this.donneesCommercial(dto), dto.notifier);
+  }
+
+  async enregistrerPartenaire(id: number, dto: PartenaireDto) {
+    const avant = await this.lire(id);
+    this.verifierPhoto(dto.photo_url);
+    const r = await this.enregistrer(id, 'partenaire', {
+      reference_paiement: dto.reference_paiement,
+      date_paiement: jour(dto.date_paiement),
+      numero_bon_reception: dto.numero_bon_reception,
+      date_reception: jour(dto.date_reception),
+      nombre_cartons: dto.nombre_cartons,
+      poids_kg: dto.poids_kg,
+      volume_m3: dto.volume_m3,
+      photo_url: dto.photo_url,
+      depart_estime: jour(dto.depart_estime),
+      numero_dossier_posteur: dto.numero_dossier_posteur,
+    }, dto.notifier);
+    if (avant.photo_url !== dto.photo_url) await this.images.supprimer(avant.photo_url);
+    return r;
+  }
+
+  enregistrerImportation(id: number, dto: ImportationDto) {
+    return this.enregistrer(id, 'importation', {
+      connaissement: dto.connaissement,
+      date_arrivee_port: jour(dto.date_arrivee_port),
+      date_dedouanement: jour(dto.date_dedouanement),
+      date_entreposage: jour(dto.date_entreposage),
+      date_livraison: jour(dto.date_livraison),
+    }, dto.notifier);
+  }
+
+  /** Arrivée estimée et message au client : sans effet sur le statut. */
+  async enregistrerSuivi(id: number, dto: SuiviDto) {
+    await this.lire(id);
+    await this.prisma.dossier.update({
+      where: { id },
+      data: { arrivee_estimee: jour(dto.arrivee_estimee), information: dto.information },
+    });
+    return this.lire(id);
+  }
+
+  async supprimer(id: number) {
+    const d = await this.lire(id);
+    await this.prisma.dossier.delete({ where: { id } });
+    await this.images.supprimer(d.photo_url);
+  }
+
+  /* ---------- utilitaires ---------- */
+
+  /**
+   * Enregistre une grande étape et recalcule le statut. Chaque statut nouvellement atteint est daté dans l'historique ;
+   * le client reçoit un e-mail pour le dernier. Si une information est effacée, le statut recule et l'historique suit.
+   */
+  private async enregistrer(id: number, section: Section, data: Prisma.DossierUncheckedUpdateInput, notifier: boolean) {
+    const d = await this.lire(id);
+    if (!sectionOuverte(section, d.statut)) {
+      const precedente = section === 'partenaire' ? 'Commercial' : 'Partenaire';
+      throw new BadRequestException(`Étape « ${precedente} » à terminer d’abord : ce dossier est à « ${LIBELLES_STATUT[d.statut]} ».`);
+    }
+    const statut = calculerStatut(section, d.statut, { ...d, ...(data as object) });
+    const [ra, rn] = [rang(d.statut), rang(statut)];
+    const nouveaux = ORDRE_STATUTS.slice(ra + 1, rn + 1);
+    const effaces = ORDRE_STATUTS.slice(rn + 1, ra + 1);
+
+    let derniere: number | undefined;
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.dossier.update({ where: { id }, data: { ...data, statut } });
+        if (effaces.length) await tx.etapeDossier.deleteMany({ where: { dossier_id: id, statut: { in: effaces } } });
+        for (const s of nouveaux) derniere = (await tx.etapeDossier.create({ data: { dossier_id: id, statut: s } })).id;
+      });
+    } catch (e) {
+      throw this.doublon(e);
+    }
+    if (notifier && derniere) await this.notifier(id, derniere);
+    return this.lire(id);
+  }
+
+  private donneesCommercial(d: CommercialDto) {
+    return {
+      pays_id: d.pays_id,
+      contenu: d.contenu,
+      numero_devis: d.numero_devis,
+      date_devis: jour(d.date_devis),
+      groupage: d.groupage,
+      reference_acceptation: d.reference_acceptation,
+      date_acceptation: jour(d.date_acceptation),
+    };
+  }
+
+  private async lire(id: number) {
+    const d = await this.prisma.dossier.findUnique({ where: { id }, include: VUE_ADMIN });
+    if (!d) throw new NotFoundException('Ce dossier n’existe plus.');
+    return d;
+  }
+
+  private doublon(e: unknown) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+      return new ConflictException('Ce numéro de dossier est déjà utilisé.');
+    }
+    return e;
+  }
+
+  /** Seules nos photos (compte Cloudinary de QCM) sont acceptées. */
+  private verifierPhoto(url: string | null) {
+    if (url && !url.startsWith(this.images.prefixeUrl)) {
+      throw new BadRequestException('Photo non acceptée : envoyez-la depuis le formulaire.');
+    }
+  }
+
+  /**
+   * E-mail du statut au client ; la date d'envoi est enregistrée sur l'étape. Un échec d'envoi
+   * n'annule pas l'enregistrement : il est signalé dans le journal et l'étape reste « non notifiée ».
+   */
+  private async notifier(dossier_id: number, etape_id: number | undefined) {
+    if (!etape_id) return;
+    const d = await this.prisma.dossier.findUnique({ where: { id: dossier_id }, include: { pays: true, utilisateur: true } });
+    const email = d?.utilisateur.email;
+    if (!d || !email) return;
+    try {
+      await this.mailer.send(mailEtapeDossier({ ...d, utilisateur: { ...d.utilisateur, email } }));
+      await this.prisma.etapeDossier.update({ where: { id: etape_id }, data: { notifie_le: new Date() } });
+    } catch (e) {
+      this.logger.warn(`E-mail de suivi du dossier ${dossier_id} non remis : ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+}

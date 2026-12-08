@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useToast } from "@/components/admin/ui/Toaster";
-import { peutAcceder } from "@/lib/admin-rubriques";
+import { accueilPour, peutAcceder } from "@/lib/admin-rubriques";
 import { useDonnees } from "@/lib/useDonnees";
 import { deconnexionAdmin, getSessionAdmin } from "@/services/admin-auth";
 import { abonnerChangements } from "@/services/evenements";
@@ -16,7 +16,7 @@ import { EcranChargement } from "./EcranChargement";
 /**
  * Garde d'authentification + habillage du back-office (menu latéral bleu nuit et zone de contenu).
  * Sans session : redirection vers /admin/connexion (avec retour à la page demandée).
- * Rubrique non autorisée pour le rôle : retour au tableau de bord.
+ * Rubrique non autorisée pour le rôle : retour à l'accueil du rôle (tableau de bord, ou Dossiers).
  */
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -63,11 +63,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!admin || autorise) return;
-    if (refusSignale.current !== pathname) {
+    const accueil = accueilPour(admin.role);
+    // L'accueil « /admin » d'un rôle sans tableau de bord (commercial…) mène à sa rubrique, sans message
+    if (pathname !== "/admin" && refusSignale.current !== pathname) {
       refusSignale.current = pathname;
-      toast.erreur("Cette rubrique est réservée aux administrateurs.");
+      toast.erreur("Cette rubrique n’est pas accessible avec votre rôle.");
     }
-    router.replace("/admin");
+    router.replace(accueil);
   }, [admin, autorise, pathname, router, toast]);
 
   if (session instanceof Error) {
@@ -94,21 +96,32 @@ export function AdminShell({ children }: { children: ReactNode }) {
 }
 
 function ShellConnecte({ admin, children }: { admin: AdminSessionValue["admin"]; children: ReactNode }) {
-  const router = useRouter();
   const toast = useToast();
-  const { donnees: compteurs } = useDonnees("compteurs", getCompteurs);
+  // Compteurs de modération : seulement pour les rôles qui ont le tableau de bord
+  const avecCompteurs = peutAcceder(admin.role, "/admin");
+  const { donnees: compteurs } = useDonnees(`compteurs:${avecCompteurs}`, () => (avecCompteurs ? getCompteurs() : Promise.resolve(undefined)));
 
   const value = useMemo<AdminSessionValue>(
     () => ({
       admin,
       compteurs,
       deconnecter: async () => {
-        await deconnexionAdmin();
-        toast.info("Vous êtes déconnecté.");
-        router.replace("/admin/connexion");
+        try {
+          await deconnexionAdmin();
+        } catch {
+          toast.erreur("La déconnexion a échoué. Réessayez.");
+          return;
+        }
+        /*
+         * Rechargement COMPLET (et non router.replace) : avec cacheComponents, Next.js garde en mémoire
+         * les pages quittées avec leur état (session, données, formulaire de connexion resté sur
+         * « Connexion… »). Le compte suivant retrouvait cet état figé : chargement sans fin.
+         * Le rechargement vide toute la mémoire du compte précédent.
+         */
+        window.location.replace("/admin/connexion?deconnecte=1");
       },
     }),
-    [admin, compteurs, router, toast],
+    [admin, compteurs, toast],
   );
 
   return (

@@ -23,7 +23,7 @@ model Pays {
   nom  String
 
   points_depart PointDepart[]
-  colis         Colis[]
+  dossiers      Dossier[]
 
   @@map("pays")
 }
@@ -95,7 +95,7 @@ model Utilisateur {
   commentaires    Commentaire[]
   experiences     ExperienceClient[]
   sessions        SessionUtilisateur[]
-  colis           Colis[]
+  dossiers        Dossier[]
 
   @@map("utilisateurs")
 }
@@ -361,6 +361,12 @@ model DemandeDevis {
 enum RoleAdmin {
   admin
   moderateur
+  /// Dossiers : création, quotation, commande client
+  commercial
+  /// Dossiers : paiement fournisseur, réception, mise à FOB (agent dans le pays d'origine)
+  partenaire
+  /// Dossiers : transit maritime jusqu'à la livraison
+  importation
 
   @@map("role_admin")
 }
@@ -402,60 +408,94 @@ model SessionAdmin {
 }
 
 /**
- * ---------- colis (suivi par le client dans son espace) ----------
+ * ---------- dossiers (suivi d'une commande, du devis à la livraison) ----------
  */
 
-/// Étapes du suivi, dans l'ordre
-enum StatutColis {
-  recu_entrepot
-  expedie
-  en_transit
-  arrive_madagascar
-  en_dedouanement
-  disponible
+/// Statuts d'un dossier, dans l'ordre. Ils sont calculés à partir des informations saisies
+/// (voir dossiers.statut.ts) : 3 grandes étapes, Commercial → Partenaire → Importation.
+enum StatutDossier {
+  creation_dossier
+  quotation
+  commande_client
+  paiement_fournisseur
+  reception_marchandise
+  mise_fob
+  transit_maritime
+  arrivee_port
+  dedouanement
+  en_entrepot
   livre
 
-  @@map("statut_colis")
+  @@map("statut_dossier")
 }
 
-/// Colis d'un client, enregistré par QCM à la réception à l'entrepôt d'origine (grâce au shipping mark).
-model Colis {
-  id              Int            @id @default(autoincrement())
-  utilisateur_id  Int
-  /// Origine : Chine, Dubaï, Indonésie, Inde
-  pays_id         Int
-  description     String?
-  nombre_cartons  Int
-  poids_kg        Float?
-  volume_m3       Float?
-  /// Photo prise à la réception (Cloudinary)
-  photo_url       String?
-  arrivee_estimee DateTime?      @db.Date
-  statut          StatutColis    @default(recu_entrepot)
-  created_at      DateTime       @default(now()) @db.Timestamptz(3)
-  updated_at      DateTime       @updatedAt @db.Timestamptz(3)
+/// Dossier d'un client (retrouvé par son shipping mark). Un client peut avoir plusieurs dossiers en cours (Chine, Dubaï, Inde…).
+model Dossier {
+  id                     Int           @id @default(autoincrement())
+  /// Numéro de dossier (ex. QCM-26-0012), généré si le commercial ne le saisit pas
+  numero                 String        @unique
+  utilisateur_id         Int
+  /// Destination (pays d'achat) : Chine, Dubaï, Indonésie, Inde
+  pays_id                Int
+  contenu                String
+  statut                 StatutDossier @default(creation_dossier)
 
-  utilisateur Utilisateur  @relation(fields: [utilisateur_id], references: [id], onDelete: Restrict)
-  pays        Pays         @relation(fields: [pays_id], references: [id], onDelete: Restrict)
-  etapes      EtapeColis[]
+  // --- 1. Commercial
+  numero_devis           String?
+  date_devis             DateTime?     @db.Date
+  groupage               String?
+  reference_acceptation  String?
+  date_acceptation       DateTime?     @db.Date
+
+  // --- 2. Partenaire (non visibles par le client : référence de paiement, bon de réception, dossier posteur)
+  reference_paiement     String?
+  date_paiement          DateTime?     @db.Date
+  numero_bon_reception   String?
+  date_reception         DateTime?     @db.Date
+  nombre_cartons         Int?
+  poids_kg               Float?
+  volume_m3              Float?
+  /// Photo prise à la réception (Cloudinary)
+  photo_url              String?
+  depart_estime          DateTime?     @db.Date
+  numero_dossier_posteur String?
+
+  // --- 3. Importation
+  connaissement          String?
+  date_arrivee_port      DateTime?     @db.Date
+  date_dedouanement      DateTime?     @db.Date
+  date_entreposage       DateTime?     @db.Date
+  date_livraison         DateTime?     @db.Date
+
+  // --- Suivi client (modifiable par toute l'équipe à tout moment)
+  arrivee_estimee        DateTime?     @db.Date
+  /// Message affiché au client sur son dossier (ex. « Navire retardé de 3 jours »)
+  information            String?
+
+  created_at             DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at             DateTime      @updatedAt @db.Timestamptz(3)
+
+  utilisateur Utilisateur    @relation(fields: [utilisateur_id], references: [id], onDelete: Restrict)
+  pays        Pays           @relation(fields: [pays_id], references: [id], onDelete: Restrict)
+  etapes      EtapeDossier[]
 
   @@index([utilisateur_id, statut])
   @@index([statut])
-  @@map("colis")
+  @@map("dossiers")
 }
 
-/// Historique : une ligne par étape franchie, avec la date et l'éventuel e-mail envoyé au client.
-model EtapeColis {
-  id          Int         @id @default(autoincrement())
-  colis_id    Int
-  statut      StatutColis
+/// Historique : une ligne par statut atteint, avec la date et l'éventuel e-mail envoyé au client.
+model EtapeDossier {
+  id          Int           @id @default(autoincrement())
+  dossier_id  Int
+  statut      StatutDossier
   commentaire String?
-  date        DateTime    @default(now()) @db.Timestamptz(3)
+  date        DateTime      @default(now()) @db.Timestamptz(3)
   /// Date d'envoi de l'e-mail au client (null : pas d'e-mail, ou envoi échoué)
-  notifie_le  DateTime?   @db.Timestamptz(3)
+  notifie_le  DateTime?     @db.Timestamptz(3)
 
-  colis Colis @relation(fields: [colis_id], references: [id], onDelete: Cascade)
+  dossier Dossier @relation(fields: [dossier_id], references: [id], onDelete: Cascade)
 
-  @@index([colis_id, date])
-  @@map("etapes_colis")
+  @@index([dossier_id, date])
+  @@map("etapes_dossier")
 }

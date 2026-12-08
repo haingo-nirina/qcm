@@ -67,8 +67,8 @@ export const ModelName = {
   DemandeDevis: 'DemandeDevis',
   Administrateur: 'Administrateur',
   SessionAdmin: 'SessionAdmin',
-  Colis: 'Colis',
-  EtapeColis: 'EtapeColis'
+  Dossier: 'Dossier',
+  EtapeDossier: 'EtapeDossier'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -295,34 +295,52 @@ export const SessionAdminScalarFieldEnum = {
 export type SessionAdminScalarFieldEnum = (typeof SessionAdminScalarFieldEnum)[keyof typeof SessionAdminScalarFieldEnum]
 
 
-export const ColisScalarFieldEnum = {
+export const DossierScalarFieldEnum = {
   id: 'id',
+  numero: 'numero',
   utilisateur_id: 'utilisateur_id',
   pays_id: 'pays_id',
-  description: 'description',
+  contenu: 'contenu',
+  statut: 'statut',
+  numero_devis: 'numero_devis',
+  date_devis: 'date_devis',
+  groupage: 'groupage',
+  reference_acceptation: 'reference_acceptation',
+  date_acceptation: 'date_acceptation',
+  reference_paiement: 'reference_paiement',
+  date_paiement: 'date_paiement',
+  numero_bon_reception: 'numero_bon_reception',
+  date_reception: 'date_reception',
   nombre_cartons: 'nombre_cartons',
   poids_kg: 'poids_kg',
   volume_m3: 'volume_m3',
   photo_url: 'photo_url',
+  depart_estime: 'depart_estime',
+  numero_dossier_posteur: 'numero_dossier_posteur',
+  connaissement: 'connaissement',
+  date_arrivee_port: 'date_arrivee_port',
+  date_dedouanement: 'date_dedouanement',
+  date_entreposage: 'date_entreposage',
+  date_livraison: 'date_livraison',
   arrivee_estimee: 'arrivee_estimee',
-  statut: 'statut',
+  information: 'information',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
 
-export type ColisScalarFieldEnum = (typeof ColisScalarFieldEnum)[keyof typeof ColisScalarFieldEnum]
+export type DossierScalarFieldEnum = (typeof DossierScalarFieldEnum)[keyof typeof DossierScalarFieldEnum]
 
 
-export const EtapeColisScalarFieldEnum = {
+export const EtapeDossierScalarFieldEnum = {
   id: 'id',
-  colis_id: 'colis_id',
+  dossier_id: 'dossier_id',
   statut: 'statut',
   commentaire: 'commentaire',
   date: 'date',
   notifie_le: 'notifie_le'
 } as const
 
-export type EtapeColisScalarFieldEnum = (typeof EtapeColisScalarFieldEnum)[keyof typeof EtapeColisScalarFieldEnum]
+export type EtapeDossierScalarFieldEnum = (typeof EtapeDossierScalarFieldEnum)[keyof typeof EtapeDossierScalarFieldEnum]
 
 
 export const SortOrder = {
