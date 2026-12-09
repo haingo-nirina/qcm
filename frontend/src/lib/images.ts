@@ -5,6 +5,6 @@ export const images = {
   entrepotEntree: { src: "/assets/entrepot-entree.jpg", width: 1136, height: 847 },
   handshake: { src: "/assets/handshake.jpg", width: 1600, height: 900 },
   hero: { src: "/assets/hero.jpg", width: 1600, height: 900 },
-  process: { src: "/assets/process.jpg", width: 1600, height: 800 },
+  process: { src: "/assets/process-etapes.jpg", width: 1600, height: 800 },
   services: { src: "/assets/services.jpg", width: 1535, height: 1024 },
 } as const;
