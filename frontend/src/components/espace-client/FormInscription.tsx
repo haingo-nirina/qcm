@@ -15,8 +15,8 @@ type Champs = typeof vide;
 const message = (e: unknown) => (e instanceof Error ? e.message : "Une erreur est survenue. Réessayez.");
 
 /**
- * Inscription en 3 étapes : formulaire → code à 8 chiffres reçu par e-mail → compte créé,
- * avec le shipping mark à inscrire sur les cartons.
+ * Inscription en 3 étapes : formulaire → code à 8 chiffres reçu par e-mail → compte créé.
+ * Le shipping mark est ensuite attribué par l'équipe commerciale (envoyé par e-mail).
  */
 export function FormInscription() {
   const router = useRouter();
@@ -103,16 +103,31 @@ export function FormInscription() {
         <h2 ref={titreRef} tabIndex={-1} className="m-0 text-[26px] text-navy outline-none">
           Bienvenue {prenom} !
         </h2>
-        <p className="m-0 text-body">Votre compte est créé. Voici votre shipping mark :</p>
-        <ShippingMark valeur={shippingMark} />
-        <p className="m-0 max-w-[440px] text-sm text-subtle">
-          <strong className="text-navy">Inscrivez-le sur chacun de vos cartons</strong>, quelle que soit l’origine
-          (Chine, Dubaï, Indonésie, Inde). Vous l’avez aussi reçu par e-mail.
-        </p>
+        {shippingMark ? (
+          <>
+            <p className="m-0 text-body">Votre compte est créé. Voici votre shipping mark :</p>
+            <ShippingMark valeur={shippingMark} />
+            <p className="m-0 max-w-[440px] text-sm text-subtle">
+              <strong className="text-navy">Inscrivez-le sur chacun de vos cartons</strong>, quelle que soit l’origine
+              (Chine, Dubaï, Indonésie, Inde). Vous l’avez aussi reçu par e-mail.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="m-0 text-body">Votre compte est créé.</p>
+            <p className="m-0 max-w-[460px] text-sm text-subtle">
+              <strong className="text-navy">Notre équipe commerciale va vous attribuer votre shipping mark</strong> : vous
+              le recevrez par e-mail et il s’affichera dans votre espace client. N’envoyez pas de cartons à notre entrepôt
+              avant de l’avoir reçu.
+            </p>
+          </>
+        )}
         <div className="mt-2 flex flex-wrap justify-center gap-3">
-          <a href={URL_ETIQUETTE} className="btn btn-l">
-            Étiquette PDF (FR / EN)
-          </a>
+          {shippingMark && (
+            <a href={URL_ETIQUETTE} className="btn btn-l">
+              Étiquette PDF (FR / EN)
+            </a>
+          )}
           <button type="button" className="btn btn-n" onClick={() => router.push(cheminRetour(retour))}>
             {retour ? "Continuer" : "Accéder à mon espace client"}
             <Icon name="fleche" size={18} />

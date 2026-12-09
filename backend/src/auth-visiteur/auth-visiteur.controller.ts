@@ -82,12 +82,15 @@ export class AuthVisiteurController {
     return { utilisateur: s.utilisateur, methode: s.methode };
   }
 
-  /** GET /api/auth/session : visiteur connecté, ou 401. */
+  /**
+   * GET /api/auth/session : visiteur connecté, ou 401. compte_client : il a créé son compte client
+   * (son shipping mark peut alors être encore en attente d'attribution par l'équipe commerciale).
+   */
   @Get('session')
   async session(@Req() req: RequeteVisiteur) {
     const s = await this.auth.session(cookieVisiteur(req));
     if (!s) throw new UnauthorizedException('Non connecté.');
-    return s;
+    return { ...s, compte_client: await this.auth.aUnCompteClient(s.utilisateur.id) };
   }
 
   /** POST /api/auth/deconnexion */

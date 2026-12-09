@@ -16,7 +16,6 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { ConnexionClientDto, InscriptionDto, ReinitialisationDto } from './auth-client.dto.js';
 import { mailBienvenueClient, mailCode } from './auth-client.mails.js';
 import { AuthVisiteurService, SessionVisiteur } from './auth-visiteur.service.js';
-import { nomShippingMark, premierLibre } from './shipping-mark.js';
 
 /** Code OTP : 8 chiffres */
 export const LONGUEUR_CODE = 8;
@@ -84,7 +83,7 @@ export class AuthClientService {
     return { email, expire_le };
   }
 
-  /** Vérifie le code, crée le compte, attribue le shipping mark et ouvre la session. */
+  /** Vérifie le code, crée le compte et ouvre la session. Le shipping mark sera attribué par l'équipe commerciale. */
   async confirmerInscription(saisie: string, code: string): Promise<SessionOuverte> {
     const email = normaliser(saisie);
     const ligne = await this.verifierCode(email, 'inscription', code);
@@ -95,7 +94,7 @@ export class AuthClientService {
     await this.prisma.codeOtp.delete({ where: { id: ligne.id } }).catch(() => {});
 
     void this.mailer
-      .send(mailBienvenueClient({ email, prenom: i.prenom, shipping_mark: utilisateur.shipping_mark ?? '' }))
+      .send(mailBienvenueClient({ email, prenom: i.prenom, shipping_mark: utilisateur.shipping_mark }))
       .catch((e: unknown) => this.logger.warn(`E-mail de bienvenue non remis : ${String(e)}`));
 
     return { ...(await this.sessions.ouvrirSession(utilisateur.id, 'email')), utilisateur, methode: 'email' };
@@ -103,53 +102,33 @@ export class AuthClientService {
 
   /**
    * Crée l'utilisateur (ou complète celui qui s'était déjà connecté avec Google pour commenter)
-   * avec son compte « email » et son shipping mark (KOTO-QCM, KOTO2-QCM si déjà pris…).
-   * Si deux activations simultanées obtiennent le même shipping mark, la seconde réessaie.
+   * avec son compte « email ». Pas de shipping mark ici : l'équipe commerciale l'attribue depuis
+   * le back-office (un éventuel shipping mark déjà attribué est conservé).
    */
   private async creerCompte(email: string, i: InscriptionEnAttente): Promise<Utilisateur> {
-    for (let essai = 0; ; essai++) {
-      try {
-        return await this.prisma.$transaction(async (tx) => {
-          const existant = await tx.utilisateur.findUnique({ where: { email } });
-          const donnees = {
-            nom: i.nom,
-            prenom: i.prenom,
-            societe: i.societe,
-            telephone_whatsapp: i.telephone,
-            shipping_mark: existant?.shipping_mark ?? (await this.shippingMarkLibre(tx, i.nom)),
-          };
-          const utilisateur = existant
-            ? await tx.utilisateur.update({ where: { id: existant.id }, data: donnees })
-            : await tx.utilisateur.create({ data: { ...donnees, email } });
-          await tx.compteSocial.create({
-            data: {
-              utilisateur_id: utilisateur.id,
-              fournisseur: 'email',
-              identifiant_externe: email,
-              mot_de_passe_hash: i.mot_de_passe_hash,
-            },
-          });
-          return utilisateur;
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const existant = await tx.utilisateur.findUnique({ where: { email } });
+        const donnees = { nom: i.nom, prenom: i.prenom, societe: i.societe, telephone_whatsapp: i.telephone };
+        const utilisateur = existant
+          ? await tx.utilisateur.update({ where: { id: existant.id }, data: donnees })
+          : await tx.utilisateur.create({ data: { ...donnees, email } });
+        await tx.compteSocial.create({
+          data: {
+            utilisateur_id: utilisateur.id,
+            fournisseur: 'email',
+            identifiant_externe: email,
+            mot_de_passe_hash: i.mot_de_passe_hash,
+          },
         });
-      } catch (e) {
-        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-          if (JSON.stringify(e.meta ?? {}).includes('shipping_mark') && essai < 5) continue;
-          throw new ConflictException('Un compte existe déjà avec cet e-mail : connectez-vous.');
-        }
-        throw e;
+        return utilisateur;
+      });
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new ConflictException('Un compte existe déjà avec cet e-mail : connectez-vous.');
       }
+      throw e;
     }
-  }
-
-  private async shippingMarkLibre(tx: Prisma.TransactionClient, nom: string): Promise<string> {
-    const pris = await tx.utilisateur.findMany({
-      where: { shipping_mark: { startsWith: nomShippingMark(nom) } },
-      select: { shipping_mark: true },
-    });
-    return premierLibre(
-      nom,
-      pris.map((u) => u.shipping_mark ?? ''),
-    );
   }
 
   /* ---------- Connexion ---------- */

@@ -14,7 +14,7 @@ export default function InscriptionPage() {
     <PageEspaceClient
       crumb="Inscription"
       title="Créer un compte client"
-      intro="Recevez votre shipping mark et suivez vos colis, de l’entrepôt jusqu’à Madagascar."
+      intro="Créez votre compte : notre équipe vous attribue votre shipping mark, puis suivez vos colis de l’entrepôt jusqu’à Madagascar."
     >
       {/* useSearchParams (?retour=) : rendu dans le navigateur, le reste de la page est prérendu */}
       <Suspense>

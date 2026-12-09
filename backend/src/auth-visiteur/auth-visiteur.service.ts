@@ -118,6 +118,15 @@ export class AuthVisiteurService {
     return { utilisateur: s.utilisateur, methode: s.fournisseur };
   }
 
+  /** Le visiteur a-t-il créé son compte client (formulaire de l'espace client) ? */
+  async aUnCompteClient(utilisateur_id: number): Promise<boolean> {
+    const compte = await this.prisma.compteSocial.findFirst({
+      where: { utilisateur_id, fournisseur: 'email' },
+      select: { id: true },
+    });
+    return compte !== null;
+  }
+
   async deconnexion(jeton: string | undefined) {
     if (!jeton) return;
     await this.prisma.sessionUtilisateur.deleteMany({ where: { jeton_hash: empreinte(jeton) } });

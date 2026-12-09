@@ -85,7 +85,7 @@ model Utilisateur {
   /// Espace client (inscription par e-mail) : prénom et société saisis à l'inscription
   prenom             String?
   societe            String?
-  /// Marque inscrite sur les cartons, valable pour toutes les origines (ex. KOTO-QCM, KOTO2-QCM si doublon)
+  /// Marque inscrite sur les cartons, valable pour toutes les origines (ex. RAKOTO-JEAN-QCM). Attribuée par le commercial dans le back-office (null : en attente)
   shipping_mark      String?  @unique
   /// Auteur bloqué par la modération : il ne peut plus commenter ni partager d'expérience
   bloque             Boolean  @default(false)

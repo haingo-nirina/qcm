@@ -37,12 +37,12 @@ export function getDossiersAdmin(f: FiltresDossiers = {}): Promise<DossierAdmin[
   return api.get<DossierAdmin[]>(`/admin/dossiers${requete(f)}`);
 }
 
-/** Client d'un shipping mark, ou null s'il n'existe pas. API : GET /api/admin/clients/:shippingMark */
 /** Clients inscrits avec le formulaire de l'espace client. API : GET /api/admin/clients */
 export function getClients(): Promise<ClientAdmin[]> {
   return api.get<ClientAdmin[]>("/admin/clients");
 }
 
+/** Client d'un shipping mark, ou null s'il n'existe pas. API : GET /api/admin/clients/:shippingMark */
 export async function getClientParShippingMark(mark: string): Promise<ClientDossier | null> {
   try {
     return await api.get<ClientDossier>(`/admin/clients/${encodeURIComponent(mark.trim())}`);
@@ -61,6 +61,13 @@ async function ecrire<T>(appel: () => Promise<T>): Promise<T> {
     if (e instanceof ErreurApi && e.statut === 404 && e.message.includes("n’existe plus")) throw new Error("Ce dossier n’existe plus.");
     throw e;
   }
+}
+
+/** Attribue (ou modifie) le shipping mark d'un client ; e-mail au client si notifier. API : PUT /api/admin/clients/:id/shipping-mark */
+export async function attribuerShippingMark(id: Id, shipping_mark: string, notifier: boolean): Promise<ClientAdmin> {
+  const r = await api.put<ClientAdmin>(`/admin/clients/${id}/shipping-mark`, { shipping_mark, notifier });
+  signalerChangement();
+  return r;
 }
 
 /** Ouvre un dossier (numéro généré si vide). API : POST /api/admin/dossiers */

@@ -86,16 +86,26 @@ export function TableauDeBord() {
       )}
 
       {!u.shipping_mark ? (
-        <section className="pop flex flex-col items-center gap-4 rounded-3xl bg-white px-5 py-7 text-center" style={delai(80)}>
-          <h3 className="m-0 text-lg text-navy">Votre shipping mark</h3>
-          <p className="m-0 max-w-[520px] text-sm text-subtle">
-            Vous êtes connecté avec Google. Pour obtenir votre shipping mark et suivre vos dossiers, créez votre compte client
-            avec la même adresse e-mail.
-          </p>
-          <Link href="/espace-client/inscription" className="btn btn-n btn-sm">
-            Créer mon compte client
-          </Link>
-        </section>
+        session.compte_client ? (
+          <section className="pop flex flex-col items-center gap-4 rounded-3xl bg-white px-5 py-7 text-center" style={delai(80)}>
+            <h3 className="m-0 text-lg text-navy">Votre shipping mark arrive bientôt</h3>
+            <p className="m-0 max-w-[520px] text-sm text-subtle">
+              Notre équipe commerciale va vous attribuer votre shipping mark : vous le recevrez par e-mail et il
+              s’affichera ici. N’envoyez pas de cartons à notre entrepôt avant de l’avoir reçu.
+            </p>
+          </section>
+        ) : (
+          <section className="pop flex flex-col items-center gap-4 rounded-3xl bg-white px-5 py-7 text-center" style={delai(80)}>
+            <h3 className="m-0 text-lg text-navy">Votre shipping mark</h3>
+            <p className="m-0 max-w-[520px] text-sm text-subtle">
+              Vous êtes connecté avec Google. Pour obtenir votre shipping mark et suivre vos dossiers, créez votre compte
+              client avec la même adresse e-mail.
+            </p>
+            <Link href="/espace-client/inscription" className="btn btn-n btn-sm">
+              Créer mon compte client
+            </Link>
+          </section>
+        )
       ) : erreurDossiers ? (
         <Erreur>{erreurDossiers}</Erreur>
       ) : !dossiers ? (

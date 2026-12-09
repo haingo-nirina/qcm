@@ -87,6 +87,20 @@ export class CreationDossierDto extends CommercialDto {
   numero: string | null = null;
 }
 
+/** PUT /api/admin/clients/:id/shipping-mark : le commercial attribue (ou modifie) le shipping mark du client. */
+export class ShippingMarkDto {
+  @Nettoyer()
+  @IsString({ message: 'Indiquez le shipping mark du client.' })
+  @MinLength(1, { message: 'Indiquez le shipping mark du client.' })
+  @MaxLength(60)
+  shipping_mark: string;
+
+  /** Prévenir le client par e-mail (activé par défaut) */
+  @IsOptional()
+  @IsBoolean()
+  notifier = true;
+}
+
 /** 2. Partenaire : PUT /api/admin/dossiers/:id/partenaire */
 export class PartenaireDto extends AvecNotification {
   @Texte(60) reference_paiement: string | null = null;

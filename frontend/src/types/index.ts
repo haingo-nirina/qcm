@@ -278,6 +278,8 @@ export type MethodeConnexion = FournisseurConnexion;
 export interface Session {
   utilisateur: Utilisateur;
   methode: MethodeConnexion;
+  /** A créé son compte client (son shipping mark peut être encore en attente d'attribution). Renvoyé par GET /api/auth/session. */
+  compte_client?: boolean;
 }
 
 /* ---------- abonnes (newsletter) ---------- */

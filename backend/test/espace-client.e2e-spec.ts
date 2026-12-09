@@ -38,8 +38,6 @@ const trouverCompte = (w: CleCompte) =>
 const prisma: Record<string, unknown> = {
   utilisateur: {
     findUnique: async ({ where }: { where: { email: string } }) => users.find((u) => u.email === where.email) ?? null,
-    findMany: async ({ where }: { where: { shipping_mark: { startsWith: string } } }) =>
-      users.filter((u) => u.shipping_mark?.startsWith(where.shipping_mark.startsWith)),
     create: async ({ data }: { data: Partial<U> }) => {
       if (users.some((u) => u.email === data.email)) throw conflit('email');
       if (data.shipping_mark && users.some((u) => u.shipping_mark === data.shipping_mark)) throw conflit('shipping_mark');
@@ -50,6 +48,8 @@ const prisma: Record<string, unknown> = {
     update: async ({ where, data }: { where: { id: number }; data: Partial<U> }) => Object.assign(users.find((u) => u.id === where.id)!, data),
   },
   compteSocial: {
+    findFirst: async ({ where }: { where: { utilisateur_id: number; fournisseur: string } }) =>
+      comptes.find((c) => c.utilisateur_id === where.utilisateur_id && c.fournisseur === where.fournisseur) ?? null,
     findUnique: async ({ where }: { where: CleCompte }) => {
       const c = trouverCompte(where);
       return c ? { ...c, utilisateur: users.find((u) => u.id === c.utilisateur_id)! } : null;
@@ -147,7 +147,7 @@ describe('Espace client : inscription avec code OTP, shipping mark, connexion', 
     return post('inscription/confirmer', { email: donnees.email, code: dernierCode(donnees.email.toLowerCase()) }).expect(200);
   }
 
-  it('envoie un code, puis crée le compte avec le shipping mark et connecte le client', async () => {
+  it('envoie un code, puis crée le compte (sans shipping mark : attribué par le commercial) et connecte le client', async () => {
     const r = await post('inscription', rakoto).expect(200);
     expect(r.body.email).toBe('hery@exemple.mg');
     expect(users).toHaveLength(0); // aucun compte tant que le code n'est pas saisi
@@ -156,17 +156,25 @@ describe('Espace client : inscription avec code OTP, shipping mark, connexion', 
     expect(codes[0].code_hash).not.toContain(code);
 
     const c = await post('inscription/confirmer', { email: rakoto.email, code }).expect(200);
-    expect(c.body.utilisateur).toMatchObject({ nom: 'Rakoto', prenom: 'Hery', societe: 'Socimex', telephone_whatsapp: '+261 34 12 345 67', shipping_mark: 'RAKOTO-QCM' });
+    expect(c.body.utilisateur).toMatchObject({ nom: 'Rakoto', prenom: 'Hery', societe: 'Socimex', telephone_whatsapp: '+261 34 12 345 67', shipping_mark: null });
     expect(c.headers['set-cookie']?.[0]).toMatch(/^qcm_session=.+HttpOnly/);
     expect(comptes[0].mot_de_passe_hash).toMatch(/^\$argon2id\$/);
     expect(codes).toHaveLength(0);
-    await vi.waitFor(() => expect(boite.mails.some((m) => String(m.subject).includes('RAKOTO-QCM'))).toBe(true));
+    await vi.waitFor(() => expect(boite.mails.some((m) => String(m.subject).includes('votre espace client est prêt'))).toBe(true));
   });
 
-  it('numérote le shipping mark quand le nom est déjà pris', async () => {
+  it('n’attribue aucun shipping mark, même à deux clients du même nom (père et fils Rakoto)', async () => {
     await inscrire();
-    const r = await inscrire({ ...rakoto, email: 'autre@exemple.mg', nom: 'Rakotô' });
-    expect(r.body.utilisateur.shipping_mark).toBe('RAKOTO2-QCM');
+    const r = await inscrire({ ...rakoto, email: 'fils@exemple.mg', prenom: 'Fidy' });
+    expect(r.body.utilisateur.shipping_mark).toBeNull();
+    expect(users.map((u) => u.shipping_mark)).toEqual([null, null]);
+  });
+
+  it('conserve le shipping mark déjà attribué', async () => {
+    users.push({ id: ++seq, nom: 'Rakoto', prenom: null, societe: null, telephone_whatsapp: null, shipping_mark: 'RAKOTO-HERY-QCM', email: 'hery@exemple.mg', photo_url: null, bloque: false });
+    const r = await inscrire();
+    expect(r.body.utilisateur.shipping_mark).toBe('RAKOTO-HERY-QCM');
+    await vi.waitFor(() => expect(boite.mails.some((m) => String(m.subject).includes('RAKOTO-HERY-QCM'))).toBe(true));
   });
 
   it('refuse un e-mail qui a déjà un compte', async () => {
@@ -223,10 +231,10 @@ describe('Espace client : inscription avec code OTP, shipping mark, connexion', 
   it('connexion par e-mail et mot de passe', async () => {
     await inscrire();
     const ok = await post('connexion', { email: ' HERY@exemple.mg', mot_de_passe: rakoto.mot_de_passe }).expect(200);
-    expect(ok.body.utilisateur.shipping_mark).toBe('RAKOTO-QCM');
+    expect(ok.body.utilisateur.shipping_mark).toBeNull();
     const cookie = ok.headers['set-cookie']![0].split(';')[0];
     const s = await request(app.getHttpServer()).get('/api/auth/session').set('Cookie', cookie).expect(200);
-    expect(s.body).toMatchObject({ methode: 'email', utilisateur: { email: 'hery@exemple.mg' } });
+    expect(s.body).toMatchObject({ methode: 'email', compte_client: true, utilisateur: { email: 'hery@exemple.mg' } });
 
     const ko = await post('connexion', { email: rakoto.email, mot_de_passe: 'mauvais-mdp' }).expect(401);
     expect(ko.body.message).toBe('E-mail ou mot de passe incorrect.');
@@ -259,14 +267,17 @@ describe('Espace client : inscription avec code OTP, shipping mark, connexion', 
     comptes.push({ id: ++seq, utilisateur_id: users[0].id, fournisseur: 'google', identifiant_externe: 'g-1', mot_de_passe_hash: null });
     const r = await inscrire();
     expect(users).toHaveLength(1);
-    expect(r.body.utilisateur).toMatchObject({ id: users[0].id, shipping_mark: 'RAKOTO-QCM', photo_url: 'https://lh3/p' });
+    expect(r.body.utilisateur).toMatchObject({ id: users[0].id, shipping_mark: null, photo_url: 'https://lh3/p' });
     expect(comptes.map((c) => c.fournisseur).sort()).toEqual(['email', 'google']);
   });
 
-  it('étiquette PDF : réservée au client connecté, avec son shipping mark', async () => {
+  it('étiquette PDF : réservée au client connecté, une fois son shipping mark attribué', async () => {
     await request(app.getHttpServer()).get('/api/espace-client/etiquette.pdf').expect(401);
     const c = await inscrire();
     const cookie = c.headers['set-cookie']![0].split(';')[0];
+    const attente = await request(app.getHttpServer()).get('/api/espace-client/etiquette.pdf').set('Cookie', cookie).expect(404);
+    expect(attente.body.message).toContain('pas encore été attribué');
+    users[0].shipping_mark = 'RAKOTO-QCM';
     const r = await request(app.getHttpServer())
       .get('/api/espace-client/etiquette.pdf')
       .set('Cookie', cookie)

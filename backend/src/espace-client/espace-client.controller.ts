@@ -13,7 +13,7 @@ export class EspaceClientController {
   async etiquette(@VisiteurConnecte() session: SessionVisiteur): Promise<StreamableFile> {
     const u = session.utilisateur;
     if (!u.shipping_mark) {
-      throw new NotFoundException('Créez votre compte client pour obtenir votre shipping mark.');
+      throw new NotFoundException('Votre shipping mark n’a pas encore été attribué : notre équipe commerciale vous l’enverra par e-mail.');
     }
     const pdf = await genererEtiquette({
       shipping_mark: u.shipping_mark,

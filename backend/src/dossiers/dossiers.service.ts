@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
+import { mailShippingMarkAttribue } from '../auth-visiteur/auth-client.mails.js';
+import { erreurShippingMark, normaliserShippingMark } from '../auth-visiteur/shipping-mark.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { ImagesService } from '../images/images.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -10,6 +12,7 @@ import type {
   FiltresDossiersDto,
   ImportationDto,
   PartenaireDto,
+  ShippingMarkDto,
   SuiviDto,
 } from './dossiers.dto.js';
 import { mailEtapeDossier } from './dossiers.mails.js';
@@ -56,7 +59,6 @@ const VUE_ADMIN = {
   etapes: { orderBy: { date: 'asc' } },
 } satisfies Prisma.DossierInclude;
 
-const normaliserMark = (m: string) => m.trim().toUpperCase();
 const jour = (s: string | null) => (s ? new Date(`${s}T00:00:00Z`) : null);
 
 @Injectable()
@@ -110,7 +112,8 @@ export class DossiersService {
 
   /**
    * Clients inscrits avec le formulaire de l'espace client (pas les simples connexions Google ou Facebook),
-   * les plus récents d'abord, avec leur nombre de dossiers. Jamais de mot de passe.
+   * avec leur nombre de dossiers : d'abord ceux qui attendent leur shipping mark, puis les plus récents.
+   * Jamais de mot de passe.
    */
   async listerClients() {
     const clients = await this.prisma.utilisateur.findMany({
@@ -123,14 +126,70 @@ export class DossiersService {
         _count: { select: { dossiers: true } },
       },
     });
-    return clients.map(({ _count, ...c }) => ({ ...c, nombre_dossiers: _count.dossiers }));
+    return clients
+      .map(({ _count, ...c }) => ({ ...c, nombre_dossiers: _count.dossiers }))
+      .sort((a, b) => Number(a.shipping_mark !== null) - Number(b.shipping_mark !== null));
   }
 
   /** Client correspondant à un shipping mark (création d'un dossier). */
   async clientParShippingMark(saisie: string) {
-    const client = await this.prisma.utilisateur.findUnique({ where: { shipping_mark: normaliserMark(saisie) }, ...CLIENT });
+    const client = await this.prisma.utilisateur.findUnique({ where: { shipping_mark: normaliserShippingMark(saisie) }, ...CLIENT });
     if (!client) throw new NotFoundException('Aucun client avec ce shipping mark. Vérifiez l’orthographe (ex. KOTO-QCM).');
     return client;
+  }
+
+  /**
+   * Attribue (ou modifie) le shipping mark d'un client inscrit. Unique : refusé s'il appartient
+   * déjà à un autre client. Les dossiers suivent le client, pas la marque : ils ne changent pas.
+   */
+  async attribuerShippingMark(id: number, dto: ShippingMarkDto) {
+    const mark = normaliserShippingMark(dto.shipping_mark);
+    const invalide = erreurShippingMark(mark);
+    if (invalide) throw new BadRequestException(invalide);
+
+    const client = await this.prisma.utilisateur.findFirst({
+      where: { id, comptes_sociaux: { some: { fournisseur: 'email' } } },
+      select: { id: true, email: true, prenom: true, shipping_mark: true },
+    });
+    if (!client) throw new NotFoundException('Ce client n’existe plus.');
+    if (client.shipping_mark === mark) return this.clientAdmin(id);
+
+    const titulaire = await this.prisma.utilisateur.findUnique({
+      where: { shipping_mark: mark },
+      select: { id: true, nom: true, prenom: true },
+    });
+    if (titulaire) throw this.markPris(mark, titulaire);
+    try {
+      await this.prisma.utilisateur.update({ where: { id }, data: { shipping_mark: mark } });
+    } catch (e) {
+      // Deux attributions simultanées de la même marque : la contrainte unique tranche.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw this.markPris(mark);
+      throw e;
+    }
+
+    if (dto.notifier && client.email) {
+      try {
+        await this.mailer.send(
+          mailShippingMarkAttribue({ email: client.email, prenom: client.prenom, shipping_mark: mark, ancien: client.shipping_mark }),
+        );
+      } catch (e) {
+        this.logger.warn(`E-mail de shipping mark non remis au client ${id} : ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    return this.clientAdmin(id);
+  }
+
+  private markPris(mark: string, titulaire?: { nom: string; prenom: string | null }) {
+    const qui = titulaire ? ` à ${[titulaire.prenom, titulaire.nom].filter(Boolean).join(' ')}` : '';
+    return new ConflictException(`Le shipping mark ${mark} est déjà attribué${qui}. Choisissez-en un autre (ex. avec le prénom).`);
+  }
+
+  private async clientAdmin(id: number) {
+    const { _count, ...c } = await this.prisma.utilisateur.findUniqueOrThrow({
+      where: { id },
+      select: { ...CLIENT.select, bloque: true, created_at: true, _count: { select: { dossiers: true } } },
+    });
+    return { ...c, nombre_dossiers: _count.dossiers };
   }
 
   /** Ouvre un dossier (commercial). Le numéro est généré s'il n'est pas saisi. */

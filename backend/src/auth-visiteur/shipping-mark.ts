@@ -1,30 +1,37 @@
 /**
  * Shipping mark d'un client : la marque qu'il inscrit sur ses cartons, valable pour toutes les
- * origines (Chine, Dubaï, Indonésie, Inde). Format : KOTO-QCM ; si ce nom est déjà pris,
- * KOTO2-QCM, KOTO3-QCM…
+ * origines (Chine, Dubaï, Indonésie, Inde). Elle n'est plus générée à l'inscription : l'équipe
+ * commerciale l'attribue depuis le back-office (rubrique Clients), car deux clients peuvent porter
+ * le même nom de famille (un père et son fils « Rakoto ») et des marques existent déjà hors du site.
  */
 
-const LONGUEUR_MAX_NOM = 16;
+export const LONGUEUR_MAX_SHIPPING_MARK = 30;
 
-/** « Rakoto-Andria » → « RAKOTOANDRIA » (majuscules, sans accents, espaces ni ponctuation). */
-export function nomShippingMark(nom: string): string {
-  const base = nom
+/** Lettres et chiffres, groupes séparés par un tiret : RAKOTO-JEAN-QCM, RJ2-QCM… */
+export const FORMAT_SHIPPING_MARK = /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
+
+/**
+ * Saisie → forme enregistrée : majuscules, sans accents ; espaces, points et tirets
+ * deviennent un seul tiret. « rakoto jean - qcm » → « RAKOTO-JEAN-QCM ».
+ */
+export function normaliserShippingMark(saisie: string): string {
+  return saisie
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
-    .slice(0, LONGUEUR_MAX_NOM);
-  return base || 'CLIENT';
+    .trim()
+    .replace(/[\s._/–—-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
-/** n-ième proposition : 1 → KOTO-QCM, 2 → KOTO2-QCM… */
-export const shippingMark = (nom: string, n = 1) => `${nomShippingMark(nom)}${n > 1 ? n : ''}-QCM`;
-
-/** Premier shipping mark libre pour ce nom, d'après ceux déjà attribués. */
-export function premierLibre(nom: string, pris: Iterable<string>): string {
-  const occupes = new Set(pris);
-  for (let n = 1; ; n++) {
-    const candidat = shippingMark(nom, n);
-    if (!occupes.has(candidat)) return candidat;
+/** Message d'erreur si la marque (déjà normalisée) n'est pas valable, sinon null. */
+export function erreurShippingMark(mark: string): string | null {
+  if (mark.length < 2) return 'Le shipping mark doit contenir au moins 2 caractères.';
+  if (mark.length > LONGUEUR_MAX_SHIPPING_MARK) {
+    return `Le shipping mark ne doit pas dépasser ${LONGUEUR_MAX_SHIPPING_MARK} caractères.`;
   }
+  if (!FORMAT_SHIPPING_MARK.test(mark)) {
+    return 'Le shipping mark ne peut contenir que des lettres, des chiffres et des tirets (ex. RAKOTO-JEAN-QCM).';
+  }
+  return null;
 }

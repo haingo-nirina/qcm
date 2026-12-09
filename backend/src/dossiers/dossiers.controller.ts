@@ -8,6 +8,7 @@ import {
   FiltresDossiersDto,
   ImportationDto,
   PartenaireDto,
+  ShippingMarkDto,
   SuiviDto,
 } from './dossiers.dto.js';
 import { DossiersService } from './dossiers.service.js';
@@ -54,6 +55,13 @@ export class AdminDossiersController {
   @Get('clients/:shippingMark')
   client(@Param('shippingMark') shippingMark: string) {
     return this.dossiers.clientParShippingMark(shippingMark);
+  }
+
+  /** PUT /api/admin/clients/:id/shipping-mark  { shipping_mark, notifier } : attribué par l'équipe commerciale. */
+  @Roles(...ROLES_SECTION.commercial)
+  @Put('clients/:id/shipping-mark')
+  shippingMark(@Param('id', ParseIntPipe) id: number, @Body() dto: ShippingMarkDto) {
+    return this.dossiers.attribuerShippingMark(id, dto);
   }
 
   /** POST /api/admin/dossiers */
