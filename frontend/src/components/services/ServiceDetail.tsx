@@ -33,7 +33,6 @@ export function ServiceDetail({ service, inverse }: Props) {
       </div>
 
       <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-4">
-        <span className="eyebrow">Service {service.numero}</span>
         <h2 id={titreId} className="m-0 text-[clamp(1.75rem,3vw,34px)] text-navy">
           {service.titre}
         </h2>
