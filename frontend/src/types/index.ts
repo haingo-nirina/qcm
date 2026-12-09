@@ -352,6 +352,14 @@ export interface Dossier {
 /** Client d'un dossier (back-office), retrouvé par son shipping mark. */
 export type ClientDossier = Pick<Utilisateur, "id" | "nom" | "prenom" | "societe" | "email" | "telephone_whatsapp" | "shipping_mark">;
 
+/** Client inscrit avec le formulaire de l'espace client, vu de la rubrique « Clients » du back-office. */
+export interface ClientAdmin extends ClientDossier {
+  /** Bloqué par la modération (ne peut plus commenter ni partager d'expérience) */
+  bloque: boolean;
+  created_at: DateISO;
+  nombre_dossiers: number;
+}
+
 /** Dossier vu du back-office : toutes les informations, le client et l'envoi des e-mails. */
 export interface DossierAdmin extends Omit<Dossier, "etapes" | "pays"> {
   pays: Pays;

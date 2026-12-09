@@ -27,6 +27,7 @@ export const rubriquesAdmin: RubriqueAdmin[] = [
   { href: "/admin/experiences-clients", libelle: "Expériences clients", description: "Valider les témoignages avant leur affichage sur le site", icone: "★", roles: tous, badge: "experiences_en_attente" },
   { href: "/admin/suivi-dossiers", libelle: "Suivi des dossiers", description: "Où en sont les dossiers et la traçabilité de chaque client, statut par statut", icone: "☑", roles: tousLesRoles },
   { href: "/admin/dossiers", libelle: "Dossiers clients", description: "Du devis à la livraison : chaque équipe remplit sa grande étape, le statut avance tout seul et le client est prévenu par e-mail", icone: "▣", roles: dossiers },
+  { href: "/admin/clients", libelle: "Clients", description: "Clients inscrits avec le formulaire de l’espace client du site", icone: "☺", roles: ["admin", "commercial"] },
   { href: "/admin/departs", libelle: "Départs groupage", description: "Les départs affichés sur l’accueil et la page Publications", icone: "⇄", roles: admin },
   { href: "/admin/abonnes", libelle: "Abonnés", description: "Adresses inscrites pour recevoir les nouveautés par e-mail", icone: "@", roles: admin },
   { href: "/admin/devis", libelle: "Demandes de devis", description: "Demandes reçues depuis le formulaire de contact", icone: "✉", roles: tous, badge: "devis_nouveaux" },

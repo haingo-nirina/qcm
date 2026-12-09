@@ -1,4 +1,5 @@
 import type {
+  ClientAdmin,
   ClientDossier,
   Dossier,
   DossierAdmin,
@@ -37,6 +38,11 @@ export function getDossiersAdmin(f: FiltresDossiers = {}): Promise<DossierAdmin[
 }
 
 /** Client d'un shipping mark, ou null s'il n'existe pas. API : GET /api/admin/clients/:shippingMark */
+/** Clients inscrits avec le formulaire de l'espace client. API : GET /api/admin/clients */
+export function getClients(): Promise<ClientAdmin[]> {
+  return api.get<ClientAdmin[]>("/admin/clients");
+}
+
 export async function getClientParShippingMark(mark: string): Promise<ClientDossier | null> {
   try {
     return await api.get<ClientDossier>(`/admin/clients/${encodeURIComponent(mark.trim())}`);

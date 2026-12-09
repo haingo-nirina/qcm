@@ -108,6 +108,24 @@ export class DossiersService {
     });
   }
 
+  /**
+   * Clients inscrits avec le formulaire de l'espace client (pas les simples connexions Google ou Facebook),
+   * les plus récents d'abord, avec leur nombre de dossiers. Jamais de mot de passe.
+   */
+  async listerClients() {
+    const clients = await this.prisma.utilisateur.findMany({
+      where: { comptes_sociaux: { some: { fournisseur: 'email' } } },
+      orderBy: { created_at: 'desc' },
+      select: {
+        ...CLIENT.select,
+        bloque: true,
+        created_at: true,
+        _count: { select: { dossiers: true } },
+      },
+    });
+    return clients.map(({ _count, ...c }) => ({ ...c, nombre_dossiers: _count.dossiers }));
+  }
+
   /** Client correspondant à un shipping mark (création d'un dossier). */
   async clientParShippingMark(saisie: string) {
     const client = await this.prisma.utilisateur.findUnique({ where: { shipping_mark: normaliserMark(saisie) }, ...CLIENT });

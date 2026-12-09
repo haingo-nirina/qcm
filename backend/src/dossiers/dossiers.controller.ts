@@ -42,6 +42,13 @@ export class AdminDossiersController {
     return this.dossiers.listerAdmin(filtres);
   }
 
+  /** GET /api/admin/clients : les clients inscrits avec le formulaire de l'espace client. */
+  @Roles(...ROLES_SECTION.commercial)
+  @Get('clients')
+  clients() {
+    return this.dossiers.listerClients();
+  }
+
   /** GET /api/admin/clients/KOTO-QCM : le client d'un shipping mark. */
   @Roles(...ROLES_SECTION.commercial)
   @Get('clients/:shippingMark')
