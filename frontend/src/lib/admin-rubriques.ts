@@ -10,7 +10,16 @@ export interface RubriqueAdmin {
   roles: RoleAdmin[];
   /** Compteur affiché en badge dans le menu */
   badge?: keyof CompteursTableauDeBord;
+  /** Rubrique encore en préparation : masquée en production (voir dossiersActifs). */
+  horsProd?: boolean;
 }
+
+/**
+ * Rubriques des dossiers (Suivi des dossiers, Dossiers clients) : visibles en développement,
+ * masquées dans le build de production tant que NEXT_PUBLIC_DOSSIERS_ACTIFS ne vaut pas « true ».
+ */
+const dossiersActifs =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_DOSSIERS_ACTIFS === "true";
 
 const tous: RoleAdmin[] = ["admin", "moderateur"];
 const admin: RoleAdmin[] = ["admin"];
@@ -25,8 +34,8 @@ export const rubriquesAdmin: RubriqueAdmin[] = [
   { href: "/admin/publications", libelle: "Publications", description: "Créer et gérer les publications du site", icone: "✎", roles: admin },
   { href: "/admin/commentaires", libelle: "Commentaires", description: "Valider, refuser ou répondre aux commentaires", icone: "❞", roles: tous, badge: "commentaires_en_attente" },
   { href: "/admin/experiences-clients", libelle: "Expériences clients", description: "Valider les témoignages avant leur affichage sur le site", icone: "★", roles: tous, badge: "experiences_en_attente" },
-  { href: "/admin/suivi-dossiers", libelle: "Suivi des dossiers", description: "Où en sont les dossiers et la traçabilité de chaque client, statut par statut", icone: "☑", roles: tousLesRoles },
-  { href: "/admin/dossiers", libelle: "Dossiers clients", description: "Du devis à la livraison : chaque équipe remplit sa grande étape, le statut avance tout seul et le client est prévenu par e-mail", icone: "▣", roles: dossiers },
+  { href: "/admin/suivi-dossiers", libelle: "Suivi des dossiers", description: "Où en sont les dossiers et la traçabilité de chaque client, statut par statut", icone: "☑", roles: tousLesRoles, horsProd: true },
+  { href: "/admin/dossiers", libelle: "Dossiers clients", description: "Du devis à la livraison : chaque équipe remplit sa grande étape, le statut avance tout seul et le client est prévenu par e-mail", icone: "▣", roles: dossiers, horsProd: true },
   { href: "/admin/clients", libelle: "Clients", description: "Clients inscrits avec le formulaire de l’espace client du site", icone: "☺", roles: ["admin", "commercial"] },
   { href: "/admin/departs", libelle: "Départs groupage", description: "Les départs affichés sur l’accueil et la page Publications", icone: "⇄", roles: admin },
   { href: "/admin/abonnes", libelle: "Abonnés", description: "Adresses inscrites pour recevoir les nouveautés par e-mail", icone: "@", roles: admin },
@@ -46,13 +55,17 @@ export function accueilPour(role: RoleAdmin): string {
   return rubriquesPour(role)[0]?.href ?? "/admin";
 }
 
+function visible(r: RubriqueAdmin): boolean {
+  return !r.horsProd || dossiersActifs;
+}
+
 export function peutAcceder(role: RoleAdmin, pathname: string): boolean {
   const r = rubriqueDe(pathname);
-  return r ? r.roles.includes(role) : role === "admin";
+  return r ? visible(r) && r.roles.includes(role) : role === "admin";
 }
 
 export function rubriquesPour(role: RoleAdmin): RubriqueAdmin[] {
-  return rubriquesAdmin.filter((r) => r.roles.includes(role));
+  return rubriquesAdmin.filter((r) => visible(r) && r.roles.includes(role));
 }
 
 /** Seule adresse de retour acceptée après connexion : une page du back-office (évite les redirections ouvertes). */
