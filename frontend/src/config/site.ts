@@ -38,7 +38,7 @@ export const siteConfig: SiteConfig = {
    * Tous les boutons WhatsApp du site ouvrent une conversation avec ce numéro.
    * L'équipe le partage sur plusieurs téléphones via « Appareils connectés » de WhatsApp Business.
    */
-  whatsapp: "261321124220",
+  whatsapp: "261321124240",
 
   telephones: [
     { affiche: "+261 38 16 242 16", lien: "+261381624216", nom: "M. Bourhan" },
