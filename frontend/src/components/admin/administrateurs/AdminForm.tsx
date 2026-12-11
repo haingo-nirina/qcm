@@ -4,18 +4,20 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { creerAdministrateur, LONGUEUR_MIN_MOT_DE_PASSE } from "@/services/administrateurs";
-import type { RoleAdmin } from "@/types";
+import type { Id, Pays, RoleAdmin } from "@/types";
+import { ChoixPays } from "./ChoixPays";
 import { aidesRole, libellesRole } from "@/lib/libelles";
 
 type Erreurs = Partial<Record<"nom" | "email" | "mdp", string>>;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Ajout d'un compte de l'équipe QCM (mot de passe provisoire à transmettre à la personne). */
-export function AdminForm({ onFermer }: { onFermer: () => void }) {
+export function AdminForm({ pays, onFermer }: { pays: Pays[] | undefined; onFermer: () => void }) {
   const toast = useToast();
   const [nom, setNom] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<RoleAdmin>("moderateur");
+  const [paysIds, setPaysIds] = useState<Id[]>([]);
   const [mdp, setMdp] = useState("");
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [envoi, setEnvoi] = useState(false);
@@ -41,7 +43,7 @@ export function AdminForm({ onFermer }: { onFermer: () => void }) {
 
     setEnvoi(true);
     try {
-      const a = await creerAdministrateur({ nom, email, role, mot_de_passe: mdp });
+      const a = await creerAdministrateur({ nom, email, role, pays_ids: paysIds, mot_de_passe: mdp });
       toast.succes(`Compte créé pour ${a.nom} (${libellesRole[a.role].toLowerCase()}). Transmettez-lui son mot de passe provisoire.`);
       onFermer();
     } catch (err) {
@@ -96,6 +98,12 @@ export function AdminForm({ onFermer }: { onFermer: () => void }) {
             {aidesRole[role]}
           </span>
         </label>
+        {role === "partenaire" && pays && (
+          <div className="bo-label">
+            Pays traités
+            <ChoixPays pays={pays} valeur={paysIds} onChange={setPaysIds} legende="Pays traités par ce partenaire" />
+          </div>
+        )}
         <label className="bo-label">
           <span>
             Mot de passe provisoire <span aria-hidden="true" className="text-[#B42318]">*</span>

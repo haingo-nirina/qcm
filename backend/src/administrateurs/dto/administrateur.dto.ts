@@ -1,4 +1,4 @@
-import { IsBoolean, IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { ArrayMaxSize, ArrayUnique, IsArray, IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { Nettoyer } from '../../commun/transformations.js';
 import { RoleAdmin } from '../../generated/prisma/client.js';
 
@@ -26,9 +26,17 @@ export class CreerAdministrateurDto {
   })
   @MaxLength(256, { message: 'Mot de passe trop long.' })
   mot_de_passe: string;
+
+  /** Partenaire : pays dont il traite les dossiers (vide = tous les pays). */
+  @IsOptional()
+  @IsArray({ message: 'Liste de pays invalide.' })
+  @ArrayMaxSize(50)
+  @ArrayUnique({ message: 'Un pays est en double.' })
+  @IsInt({ each: true, message: 'Pays inconnu.' })
+  pays_ids?: number[];
 }
 
-/** Corps de PATCH /api/admin/administrateurs/:id  ({ role } ou { actif }) */
+/** Corps de PATCH /api/admin/administrateurs/:id  ({ role }, { actif } ou { pays_ids }) */
 export class ModifierAdministrateurDto {
   @IsOptional()
   @IsIn(Object.values(RoleAdmin), { message: 'Rôle inconnu.' })
@@ -37,4 +45,12 @@ export class ModifierAdministrateurDto {
   @IsOptional()
   @IsBoolean({ message: 'Valeur « actif » invalide.' })
   actif?: boolean;
+
+  /** Partenaire : pays dont il traite les dossiers (vide = tous les pays). */
+  @IsOptional()
+  @IsArray({ message: 'Liste de pays invalide.' })
+  @ArrayMaxSize(50)
+  @ArrayUnique({ message: 'Un pays est en double.' })
+  @IsInt({ each: true, message: 'Pays inconnu.' })
+  pays_ids?: number[];
 }

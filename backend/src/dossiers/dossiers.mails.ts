@@ -96,3 +96,73 @@ export function mailEtapeDossier(d: DossierPourMail): MailContent & { to: string
     ),
   };
 }
+
+export interface DossierPourEquipe {
+  id: number;
+  numero: string;
+  contenu: string;
+  poids_kg: number | null;
+  volume_m3: number | null;
+  nombre_cartons: number | null;
+  depart_estime: Date | null;
+  pays: { nom: string };
+  utilisateur: { shipping_mark: string | null };
+}
+
+const A_FAIRE: Record<'partenaire' | 'importation', { titre: string; etapes: string }> = {
+  partenaire: {
+    titre: 'Commande client confirmée : à vous de jouer',
+    etapes: 'paiement du fournisseur, réception de la marchandise, puis mise à FOB',
+  },
+  importation: {
+    titre: 'Marchandise prête à embarquer',
+    etapes: 'transit maritime (connaissement), arrivée au port, dédouanement, entrepôt et livraison',
+  },
+};
+
+/** E-mail interne : un dossier arrive dans l'étape d'un membre de l'équipe (partenaire du pays ou importation). */
+export function mailRelaisEquipe(
+  dest: { email: string; nom: string },
+  role: 'partenaire' | 'importation',
+  d: DossierPourEquipe,
+): MailContent & { to: string } {
+  const { titre, etapes } = A_FAIRE[role];
+  const mesures = [
+    d.nombre_cartons ? `${d.nombre_cartons} carton${d.nombre_cartons > 1 ? 's' : ''}` : null,
+    d.poids_kg ? `${nombre(d.poids_kg)} kg` : null,
+    d.volume_m3 ? `${nombre(d.volume_m3)} m³` : null,
+  ].filter(Boolean);
+  const ligne = (libelle: string, valeur: string | null) =>
+    valeur
+      ? html`<tr>
+          <td style="padding:6px 12px 6px 0;color:#5A6987;white-space:nowrap">${libelle}</td>
+          <td style="padding:6px 0;font-weight:700;color:${NAVY}">${valeur}</td>
+        </tr>`
+      : '';
+
+  return {
+    to: dest.email,
+    subject: `Dossier ${d.numero} (${d.pays.nom}) à traiter · ${titre}`,
+    html: miseEnPage(
+      html`
+        <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${ORANGE}">
+          Back-office · dossier à traiter
+        </p>
+        <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:${NAVY}">${titre}</h1>
+        <p style="margin:0 0 16px">Bonjour ${dest.nom},</p>
+        <p style="margin:0 0 16px">Le dossier ${d.numero} attend maintenant votre étape : ${etapes}.</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">
+          ${ligne('Dossier', d.numero)}
+          ${ligne('Shipping mark', d.utilisateur.shipping_mark)}
+          ${ligne('Pays d’achat', d.pays.nom)}
+          ${ligne('Contenu', d.contenu)}
+          ${ligne('Colisage', mesures.length ? mesures.join(' · ') : null)}
+          ${ligne('Départ estimé', role === 'importation' && d.depart_estime ? dateLongue(d.depart_estime) : null)}
+        </table>
+        ${bouton(`${urlSite()}/admin/dossiers?dossier=${d.id}`, 'Ouvrir le dossier')}
+      `,
+      html`Quick Cargo Madagascar · back-office<br>
+        Vous recevez cet e-mail car votre compte de l’équipe QCM traite cette étape des dossiers.`,
+    ),
+  };
+}

@@ -378,6 +378,8 @@ model Administrateur {
   /// Jamais renvoyé par l'API
   mot_de_passe_hash  String
   role               RoleAdmin @default(moderateur)
+  /// Partenaire : pays dont il traite les dossiers (vide = tous les pays). Sans effet pour les autres rôles.
+  pays_ids           Int[]     @default([])
   actif              Boolean   @default(true)
   derniere_connexion DateTime? @db.Timestamptz(3)
   created_at         DateTime  @default(now()) @db.Timestamptz(3)

@@ -28,10 +28,12 @@ export type AggregateAdministrateur = {
 
 export type AdministrateurAvgAggregateOutputType = {
   id: number | null
+  pays_ids: number | null
 }
 
 export type AdministrateurSumAggregateOutputType = {
   id: number | null
+  pays_ids: number[]
 }
 
 export type AdministrateurMinAggregateOutputType = {
@@ -62,6 +64,7 @@ export type AdministrateurCountAggregateOutputType = {
   email: number
   mot_de_passe_hash: number
   role: number
+  pays_ids: number
   actif: number
   derniere_connexion: number
   created_at: number
@@ -71,10 +74,12 @@ export type AdministrateurCountAggregateOutputType = {
 
 export type AdministrateurAvgAggregateInputType = {
   id?: true
+  pays_ids?: true
 }
 
 export type AdministrateurSumAggregateInputType = {
   id?: true
+  pays_ids?: true
 }
 
 export type AdministrateurMinAggregateInputType = {
@@ -105,6 +110,7 @@ export type AdministrateurCountAggregateInputType = {
   email?: true
   mot_de_passe_hash?: true
   role?: true
+  pays_ids?: true
   actif?: true
   derniere_connexion?: true
   created_at?: true
@@ -203,6 +209,7 @@ export type AdministrateurGroupByOutputType = {
   email: string
   mot_de_passe_hash: string
   role: $Enums.RoleAdmin
+  pays_ids: number[]
   actif: boolean
   derniere_connexion: Date | null
   created_at: Date
@@ -237,6 +244,7 @@ export type AdministrateurWhereInput = {
   email?: Prisma.StringFilter<"Administrateur"> | string
   mot_de_passe_hash?: Prisma.StringFilter<"Administrateur"> | string
   role?: Prisma.EnumRoleAdminFilter<"Administrateur"> | $Enums.RoleAdmin
+  pays_ids?: Prisma.IntNullableListFilter<"Administrateur">
   actif?: Prisma.BoolFilter<"Administrateur"> | boolean
   derniere_connexion?: Prisma.DateTimeNullableFilter<"Administrateur"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"Administrateur"> | Date | string
@@ -249,6 +257,7 @@ export type AdministrateurOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   mot_de_passe_hash?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  pays_ids?: Prisma.SortOrder
   actif?: Prisma.SortOrder
   derniere_connexion?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -264,6 +273,7 @@ export type AdministrateurWhereUniqueInput = Prisma.AtLeast<{
   nom?: Prisma.StringFilter<"Administrateur"> | string
   mot_de_passe_hash?: Prisma.StringFilter<"Administrateur"> | string
   role?: Prisma.EnumRoleAdminFilter<"Administrateur"> | $Enums.RoleAdmin
+  pays_ids?: Prisma.IntNullableListFilter<"Administrateur">
   actif?: Prisma.BoolFilter<"Administrateur"> | boolean
   derniere_connexion?: Prisma.DateTimeNullableFilter<"Administrateur"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"Administrateur"> | Date | string
@@ -276,6 +286,7 @@ export type AdministrateurOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   mot_de_passe_hash?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  pays_ids?: Prisma.SortOrder
   actif?: Prisma.SortOrder
   derniere_connexion?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -295,6 +306,7 @@ export type AdministrateurScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"Administrateur"> | string
   mot_de_passe_hash?: Prisma.StringWithAggregatesFilter<"Administrateur"> | string
   role?: Prisma.EnumRoleAdminWithAggregatesFilter<"Administrateur"> | $Enums.RoleAdmin
+  pays_ids?: Prisma.IntNullableListFilter<"Administrateur">
   actif?: Prisma.BoolWithAggregatesFilter<"Administrateur"> | boolean
   derniere_connexion?: Prisma.DateTimeNullableWithAggregatesFilter<"Administrateur"> | Date | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Administrateur"> | Date | string
@@ -305,6 +317,7 @@ export type AdministrateurCreateInput = {
   email: string
   mot_de_passe_hash: string
   role?: $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurCreatepays_idsInput | number[]
   actif?: boolean
   derniere_connexion?: Date | string | null
   created_at?: Date | string
@@ -317,6 +330,7 @@ export type AdministrateurUncheckedCreateInput = {
   email: string
   mot_de_passe_hash: string
   role?: $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurCreatepays_idsInput | number[]
   actif?: boolean
   derniere_connexion?: Date | string | null
   created_at?: Date | string
@@ -328,6 +342,7 @@ export type AdministrateurUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   mot_de_passe_hash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleAdminFieldUpdateOperationsInput | $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurUpdatepays_idsInput | number[]
   actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -340,6 +355,7 @@ export type AdministrateurUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   mot_de_passe_hash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleAdminFieldUpdateOperationsInput | $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurUpdatepays_idsInput | number[]
   actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -352,6 +368,7 @@ export type AdministrateurCreateManyInput = {
   email: string
   mot_de_passe_hash: string
   role?: $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurCreatepays_idsInput | number[]
   actif?: boolean
   derniere_connexion?: Date | string | null
   created_at?: Date | string
@@ -362,6 +379,7 @@ export type AdministrateurUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   mot_de_passe_hash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleAdminFieldUpdateOperationsInput | $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurUpdatepays_idsInput | number[]
   actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,9 +391,18 @@ export type AdministrateurUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   mot_de_passe_hash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleAdminFieldUpdateOperationsInput | $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurUpdatepays_idsInput | number[]
   actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type IntNullableListFilter<$PrismaModel = never> = {
+  equals?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  has?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  hasEvery?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  hasSome?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type AdministrateurCountOrderByAggregateInput = {
@@ -384,6 +411,7 @@ export type AdministrateurCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   mot_de_passe_hash?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  pays_ids?: Prisma.SortOrder
   actif?: Prisma.SortOrder
   derniere_connexion?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -391,6 +419,7 @@ export type AdministrateurCountOrderByAggregateInput = {
 
 export type AdministrateurAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  pays_ids?: Prisma.SortOrder
 }
 
 export type AdministrateurMaxOrderByAggregateInput = {
@@ -417,6 +446,7 @@ export type AdministrateurMinOrderByAggregateInput = {
 
 export type AdministrateurSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  pays_ids?: Prisma.SortOrder
 }
 
 export type AdministrateurScalarRelationFilter = {
@@ -424,8 +454,17 @@ export type AdministrateurScalarRelationFilter = {
   isNot?: Prisma.AdministrateurWhereInput
 }
 
+export type AdministrateurCreatepays_idsInput = {
+  set: number[]
+}
+
 export type EnumRoleAdminFieldUpdateOperationsInput = {
   set?: $Enums.RoleAdmin
+}
+
+export type AdministrateurUpdatepays_idsInput = {
+  set?: number[]
+  push?: number | number[]
 }
 
 export type AdministrateurCreateNestedOneWithoutSessionsInput = {
@@ -447,6 +486,7 @@ export type AdministrateurCreateWithoutSessionsInput = {
   email: string
   mot_de_passe_hash: string
   role?: $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurCreatepays_idsInput | number[]
   actif?: boolean
   derniere_connexion?: Date | string | null
   created_at?: Date | string
@@ -458,6 +498,7 @@ export type AdministrateurUncheckedCreateWithoutSessionsInput = {
   email: string
   mot_de_passe_hash: string
   role?: $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurCreatepays_idsInput | number[]
   actif?: boolean
   derniere_connexion?: Date | string | null
   created_at?: Date | string
@@ -484,6 +525,7 @@ export type AdministrateurUpdateWithoutSessionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   mot_de_passe_hash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleAdminFieldUpdateOperationsInput | $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurUpdatepays_idsInput | number[]
   actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -495,6 +537,7 @@ export type AdministrateurUncheckedUpdateWithoutSessionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   mot_de_passe_hash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleAdminFieldUpdateOperationsInput | $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurUpdatepays_idsInput | number[]
   actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -537,6 +580,7 @@ export type AdministrateurSelect<ExtArgs extends runtime.Types.Extensions.Intern
   email?: boolean
   mot_de_passe_hash?: boolean
   role?: boolean
+  pays_ids?: boolean
   actif?: boolean
   derniere_connexion?: boolean
   created_at?: boolean
@@ -550,6 +594,7 @@ export type AdministrateurSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   email?: boolean
   mot_de_passe_hash?: boolean
   role?: boolean
+  pays_ids?: boolean
   actif?: boolean
   derniere_connexion?: boolean
   created_at?: boolean
@@ -561,6 +606,7 @@ export type AdministrateurSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   email?: boolean
   mot_de_passe_hash?: boolean
   role?: boolean
+  pays_ids?: boolean
   actif?: boolean
   derniere_connexion?: boolean
   created_at?: boolean
@@ -572,12 +618,13 @@ export type AdministrateurSelectScalar = {
   email?: boolean
   mot_de_passe_hash?: boolean
   role?: boolean
+  pays_ids?: boolean
   actif?: boolean
   derniere_connexion?: boolean
   created_at?: boolean
 }
 
-export type AdministrateurOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nom" | "email" | "mot_de_passe_hash" | "role" | "actif" | "derniere_connexion" | "created_at", ExtArgs["result"]["administrateur"]>
+export type AdministrateurOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nom" | "email" | "mot_de_passe_hash" | "role" | "pays_ids" | "actif" | "derniere_connexion" | "created_at", ExtArgs["result"]["administrateur"]>
 export type AdministrateurInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | Prisma.Administrateur$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.AdministrateurCountOutputTypeDefaultArgs<ExtArgs>
@@ -599,6 +646,10 @@ export type $AdministrateurPayload<ExtArgs extends runtime.Types.Extensions.Inte
      */
     mot_de_passe_hash: string
     role: $Enums.RoleAdmin
+    /**
+     * Partenaire : pays dont il traite les dossiers (vide = tous les pays). Sans effet pour les autres rôles.
+     */
+    pays_ids: number[]
     actif: boolean
     derniere_connexion: Date | null
     created_at: Date
@@ -1031,6 +1082,7 @@ export interface AdministrateurFieldRefs {
   readonly email: Prisma.FieldRef<"Administrateur", 'String'>
   readonly mot_de_passe_hash: Prisma.FieldRef<"Administrateur", 'String'>
   readonly role: Prisma.FieldRef<"Administrateur", 'RoleAdmin'>
+  readonly pays_ids: Prisma.FieldRef<"Administrateur", 'Int[]'>
   readonly actif: Prisma.FieldRef<"Administrateur", 'Boolean'>
   readonly derniere_connexion: Prisma.FieldRef<"Administrateur", 'DateTime'>
   readonly created_at: Prisma.FieldRef<"Administrateur", 'DateTime'>

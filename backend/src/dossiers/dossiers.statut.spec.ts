@@ -1,4 +1,4 @@
-import { calculerStatut, sectionOuverte, sectionTerminee } from './dossiers.statut.js';
+import { calculerStatut, perimetrePays, sectionOuverte, sectionTerminee } from './dossiers.statut.js';
 
 const commercialComplet = { numero_devis: 'D-12', date_devis: '2026-12-01', reference_acceptation: 'BC-7', date_acceptation: '2026-12-02' };
 
@@ -64,5 +64,20 @@ describe('grandes étapes', () => {
     expect(sectionOuverte('partenaire', 'commande_client')).toBe(true);
     expect(sectionOuverte('importation', 'reception_marchandise')).toBe(false);
     expect(sectionOuverte('importation', 'mise_fob')).toBe(true);
+  });
+});
+
+describe('perimetrePays', () => {
+  it('un partenaire avec des pays est limité à ces pays', () => {
+    expect(perimetrePays({ role: 'partenaire', pays_ids: [1, 3] })).toEqual([1, 3]);
+  });
+
+  it('un partenaire sans pays choisi voit tous les dossiers', () => {
+    expect(perimetrePays({ role: 'partenaire', pays_ids: [] })).toBeNull();
+  });
+
+  it('les pays sont sans effet pour les autres rôles', () => {
+    expect(perimetrePays({ role: 'commercial', pays_ids: [1] })).toBeNull();
+    expect(perimetrePays({ role: 'admin', pays_ids: [2] })).toBeNull();
   });
 });

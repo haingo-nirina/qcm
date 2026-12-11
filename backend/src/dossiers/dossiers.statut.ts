@@ -116,3 +116,17 @@ export function calculerStatut(section: Section, actuel: StatutDossier, d: Champ
   // Section incomplète : on revient au dernier statut rempli, ou à la fin de la section précédente
   return atteint ?? ORDRE_STATUTS[rang(statuts[0]) - 1];
 }
+
+/**
+ * Pays dont un compte traite les dossiers : un partenaire peut être limité à certains pays (son agence),
+ * null = tous les dossiers (autres rôles, ou partenaire sans pays choisi).
+ */
+export function perimetrePays(a: { role: RoleAdmin; pays_ids: number[] }): number[] | null {
+  return a.role === 'partenaire' && a.pays_ids.length ? a.pays_ids : null;
+}
+
+/** Statuts qui passent la main à l'équipe suivante : elle est prévenue par e-mail qu'un dossier l'attend. */
+export const RELAIS: Partial<Record<StatutDossier, 'partenaire' | 'importation'>> = {
+  commande_client: 'partenaire',
+  mise_fob: 'importation',
+};

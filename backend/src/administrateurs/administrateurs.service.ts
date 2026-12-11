@@ -28,6 +28,7 @@ export class AdministrateursService {
           nom: dto.nom,
           email,
           role: dto.role,
+          pays_ids: await this.paysValides(dto.pays_ids),
           mot_de_passe_hash: await hacherMotDePasse(dto.mot_de_passe),
         },
       });
@@ -41,7 +42,7 @@ export class AdministrateursService {
   }
 
   /**
-   * Change le rôle ou l'activation d'un compte.
+   * Change le rôle, l'activation ou les pays (partenaire) d'un compte.
    * Règles : on ne modifie ni son propre rôle ni sa propre activation, et il reste
    * toujours au moins un administrateur actif. La transaction « Serializable » empêche
    * deux administrateurs de se rétrograder mutuellement en même temps.
@@ -51,10 +52,10 @@ export class AdministrateursService {
     dto: ModifierAdministrateurDto,
     moi: AdministrateurPublic,
   ): Promise<AdministrateurPublic> {
-    if (dto.role === undefined && dto.actif === undefined) {
+    if (dto.role === undefined && dto.actif === undefined && dto.pays_ids === undefined) {
       throw new BadRequestException('Rien à modifier.');
     }
-    if (id === moi.id) {
+    if (id === moi.id && (dto.role !== undefined || dto.actif !== undefined)) {
       throw new ForbiddenException(
         dto.role !== undefined
           ? 'Vous ne pouvez pas modifier votre propre rôle.'
@@ -62,6 +63,7 @@ export class AdministrateursService {
       );
     }
 
+    const pays_ids = await this.paysValides(dto.pays_ids);
     return this.prisma.$transaction(
       async (tx) => {
         const cible = await tx.administrateur.findUnique({ where: { id } });
@@ -79,12 +81,20 @@ export class AdministrateursService {
           }
         }
 
-        const a = await tx.administrateur.update({ where: { id }, data: apres });
+        const a = await tx.administrateur.update({ where: { id }, data: { ...apres, ...(pays_ids && { pays_ids }) } });
         // Un compte désactivé est déconnecté partout immédiatement
         if (!apres.actif) await tx.sessionAdmin.deleteMany({ where: { administrateur_id: id } });
         return sansMotDePasse(a);
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
+  }
+
+  /** Les pays choisis doivent exister (une liste vide signifie « tous les pays »). */
+  private async paysValides(ids: number[] | undefined): Promise<number[] | undefined> {
+    if (!ids?.length) return ids;
+    const connus = await this.prisma.pays.count({ where: { id: { in: ids } } });
+    if (connus !== ids.length) throw new BadRequestException('Pays inconnu.');
+    return [...ids].sort((a, b) => a - b);
   }
 }

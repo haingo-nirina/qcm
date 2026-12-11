@@ -12,7 +12,7 @@ import { PrismaService } from '../src/prisma/prisma.service.js';
 const ORIGINE = 'http://localhost:3000';
 const MDP = 'mot-de-passe-solide-42';
 
-type Admin = { id: number; nom: string; email: string; role: 'admin' | 'moderateur'; actif: boolean; mot_de_passe_hash: string; derniere_connexion: Date | null; created_at: Date };
+type Admin = { id: number; nom: string; email: string; role: 'admin' | 'moderateur' | 'partenaire'; pays_ids: number[]; actif: boolean; mot_de_passe_hash: string; derniere_connexion: Date | null; created_at: Date };
 type Session = { id: number; administrateur_id: number; jeton_hash: string; expire_le: Date };
 
 let admins: Admin[] = [];
@@ -30,12 +30,12 @@ const prisma = {
     findUnique: async ({ where }: { where: Where }) => admins.find((a) => correspond(a, where)) ?? null,
     findMany: async () => [...admins].sort((a, b) => a.nom.localeCompare(b.nom)),
     count: async ({ where }: { where: Where }) => admins.filter((a) => correspond(a, where)).length,
-    create: async ({ data }: { data: Omit<Admin, 'id' | 'actif' | 'derniere_connexion' | 'created_at'> }) => {
+    create: async ({ data }: { data: Omit<Admin, 'id' | 'actif' | 'derniere_connexion' | 'created_at' | 'pays_ids'> & { pays_ids?: number[] } }) => {
       if (admins.some((a) => a.email === data.email)) {
         const { Prisma } = await import('../src/generated/prisma/client.js');
         throw new Prisma.PrismaClientKnownRequestError('unique', { code: 'P2002', clientVersion: 'test' });
       }
-      const a = { id: admins.length + 1, actif: true, derniere_connexion: null, created_at: new Date(), ...data };
+      const a = { id: admins.length + 1, actif: true, derniere_connexion: null, created_at: new Date(), ...data, pays_ids: data.pays_ids ?? [] };
       admins.push(a);
       return a;
     },
@@ -66,6 +66,10 @@ const prisma = {
       );
     },
   },
+  /** Pays connus : 1 Chine, 2 Dubaï, 3 Inde, 4 Indonésie */
+  pays: {
+    count: async ({ where }: { where: { id: { in: number[] } } }) => where.id.in.filter((id) => id >= 1 && id <= 4).length,
+  },
   $transaction: (arg: unknown): Promise<unknown> =>
     typeof arg === 'function' ? (arg as (tx: unknown) => Promise<unknown>)(prisma) : Promise.all(arg as Promise<unknown>[]),
 };
@@ -91,7 +95,7 @@ describe('Gestion des administrateurs', () => {
 
   beforeEach(() => {
     sessions = [];
-    const base = { mot_de_passe_hash: hash, derniere_connexion: null, created_at: new Date(), actif: true };
+    const base = { mot_de_passe_hash: hash, derniere_connexion: null, created_at: new Date(), actif: true, pays_ids: [] };
     admins = [
       { id: 1, nom: 'Hery', email: 'hery@qcm.mg', role: 'admin', ...base },
       { id: 2, nom: 'Mamy', email: 'mamy@qcm.mg', role: 'moderateur', ...base },
@@ -181,5 +185,25 @@ describe('Gestion des administrateurs', () => {
 
   it('refuse les champs non prévus (ex. changer le mot de passe ou l’e-mail par PATCH)', async () => {
     await req(await connecter('hery@qcm.mg')).patch(2, { email: 'x@x.mg' }).expect(400);
+  });
+
+  it('crée un partenaire limité à ses pays, puis change ses pays', async () => {
+    const cookie = await connecter('hery@qcm.mg');
+    const r = await req(cookie)
+      .post({ nom: 'Li', email: 'li@qcm.mg', role: 'partenaire', mot_de_passe: 'provisoire-1234', pays_ids: [1] })
+      .expect(201);
+    expect(r.body).toMatchObject({ role: 'partenaire', pays_ids: [1] });
+    await req(cookie).patch(r.body.id, { pays_ids: [4, 1] }).expect(200);
+    expect(admins[2].pays_ids).toEqual([1, 4]);
+    await req(cookie).patch(r.body.id, { pays_ids: [] }).expect(200);
+    expect(admins[2].pays_ids).toEqual([]);
+  });
+
+  it('refuse un pays inconnu ou en double', async () => {
+    const cookie = await connecter('hery@qcm.mg');
+    const a = await req(cookie).patch(2, { pays_ids: [99] }).expect(400);
+    expect(a.body.message).toBe('Pays inconnu.');
+    const b = await req(cookie).patch(2, { pays_ids: [1, 1] }).expect(400);
+    expect(b.body.message).toBe('Un pays est en double.');
   });
 });

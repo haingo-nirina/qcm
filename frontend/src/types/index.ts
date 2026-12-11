@@ -242,6 +242,8 @@ export interface Administrateur {
   nom: string;
   email: string;
   role: RoleAdmin;
+  /** Partenaire : pays dont il traite les dossiers (vide = tous les pays) */
+  pays_ids: Id[];
   actif: boolean;
   derniere_connexion: DateISO | null;
   created_at: DateISO;
@@ -251,6 +253,8 @@ export interface AdministrateurSaisie {
   nom: string;
   email: string;
   role: RoleAdmin;
+  /** Partenaire : pays dont il traite les dossiers (vide = tous les pays) */
+  pays_ids?: Id[];
   /** Mot de passe provisoire, à la création seulement */
   mot_de_passe?: string;
 }

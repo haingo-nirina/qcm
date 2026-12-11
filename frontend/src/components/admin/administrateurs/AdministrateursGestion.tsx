@@ -11,9 +11,11 @@ import { useToast } from "@/components/admin/ui/Toaster";
 import { rubriqueDe } from "@/lib/admin-rubriques";
 import { formatDateCourte } from "@/lib/dates";
 import { useDonnees } from "@/lib/useDonnees";
-import { changerActivationAdministrateur, getAdministrateurs, modifierRoleAdministrateur } from "@/services/administrateurs";
+import { changerActivationAdministrateur, getAdministrateurs, modifierPaysAdministrateur, modifierRoleAdministrateur } from "@/services/administrateurs";
+import { getPays } from "@/services/departs";
 import type { Administrateur, Id, RoleAdmin } from "@/types";
 import { AdminForm } from "./AdminForm";
+import { ChoixPays } from "./ChoixPays";
 import { aidesRole, libellesRole } from "@/lib/libelles";
 
 
@@ -26,6 +28,7 @@ export function AdministrateursGestion() {
   const { admin: moi } = useAdminSession();
   const formOuvert = useSearchParams().get("edition") === "nouveau";
   const { donnees, chargement, erreur } = useDonnees("administrateurs", getAdministrateurs);
+  const pays = useDonnees("pays", getPays);
   const [enCours, setEnCours] = useState<Id | null>(null);
   const boutonRef = useRef<HTMLButtonElement>(null);
 
@@ -58,6 +61,15 @@ export function AdministrateursGestion() {
     await agir(a, () => modifierRoleAdministrateur(a.id, role), `${a.nom} est maintenant ${libellesRole[role].toLowerCase()}.`);
   }
 
+  async function changerPays(a: Administrateur, ids: Id[]) {
+    const noms = pays.donnees?.filter((p) => ids.includes(p.id)).map((p) => p.nom) ?? [];
+    await agir(
+      a,
+      () => modifierPaysAdministrateur(a.id, ids),
+      noms.length ? `${a.nom} traite maintenant les dossiers : ${noms.join(", ")}.` : `${a.nom} traite maintenant les dossiers de tous les pays.`,
+    );
+  }
+
   async function basculerActivation(a: Administrateur) {
     if (a.actif) {
       const ok = await confirmer({
@@ -81,7 +93,7 @@ export function AdministrateursGestion() {
           </button>
         </div>
 
-        {formOuvert && <AdminForm onFermer={() => basculerForm(false)} />}
+        {formOuvert && <AdminForm pays={pays.donnees} onFermer={() => basculerForm(false)} />}
 
         {erreur ? (
           <EtatErreur erreur={erreur} />
@@ -96,6 +108,7 @@ export function AdministrateursGestion() {
                 <tr>
                   <th scope="col">Nom</th>
                   <th scope="col">Rôle</th>
+                  <th scope="col">Pays</th>
                   <th scope="col">Statut</th>
                   <th scope="col">Dernière connexion</th>
                   <th scope="col">Actions</th>
@@ -131,6 +144,19 @@ export function AdministrateursGestion() {
                             </option>
                           ))}
                         </select>
+                      </td>
+                      <td className="min-w-[180px]">
+                        {a.role === "partenaire" && pays.donnees ? (
+                          <ChoixPays
+                            pays={pays.donnees}
+                            valeur={a.pays_ids}
+                            disabled={enCours === a.id}
+                            onChange={(ids) => changerPays(a, ids)}
+                            legende={`Pays traités par ${a.nom}`}
+                          />
+                        ) : (
+                          <span className="text-[13px] text-[#5A6987]">{a.role === "partenaire" ? "…" : "Tous"}</span>
+                        )}
                       </td>
                       <td>{a.actif ? <Pill ton="vert">Actif</Pill> : <Pill ton="gris">Désactivé</Pill>}</td>
                       <td className="whitespace-nowrap text-[#5A6987]">{a.derniere_connexion ? formatDateCourte(a.derniere_connexion) : "Jamais"}</td>

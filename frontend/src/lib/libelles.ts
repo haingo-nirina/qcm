@@ -100,7 +100,7 @@ export const aidesRole: Record<RoleAdmin, string> = {
   admin: "Accès complet au back-office.",
   moderateur: "Tableau de bord, commentaires, expériences et demandes de devis.",
   commercial: "Dossiers : création, quotation et commande client.",
-  partenaire: "Dossiers : paiement fournisseur, réception de la marchandise et mise à FOB.",
+  partenaire: "Dossiers de ses pays : paiement fournisseur, réception de la marchandise et mise à FOB.",
   importation: "Dossiers : transit maritime, port, dédouanement, entrepôt et livraison.",
 };
 

@@ -12,19 +12,20 @@ export function getAdministrateurs(): Promise<Administrateur[]> {
   return api.get<Administrateur[]>("/admin/administrateurs");
 }
 
-/** API : POST /api/admin/administrateurs  { nom, email, role, mot_de_passe } */
+/** API : POST /api/admin/administrateurs  { nom, email, role, pays_ids, mot_de_passe } */
 export async function creerAdministrateur(s: AdministrateurSaisie): Promise<Administrateur> {
   const a = await api.post<Administrateur>("/admin/administrateurs", {
     nom: s.nom.trim(),
     email: s.email.trim(),
     role: s.role,
+    pays_ids: s.role === "partenaire" ? (s.pays_ids ?? []) : [],
     mot_de_passe: s.mot_de_passe ?? "",
   });
   signalerChangement();
   return a;
 }
 
-async function modifier(id: Id, corps: { role: RoleAdmin } | { actif: boolean }): Promise<void> {
+async function modifier(id: Id, corps: { role: RoleAdmin } | { actif: boolean } | { pays_ids: Id[] }): Promise<void> {
   try {
     await api.patch(`/admin/administrateurs/${id}`, corps);
   } catch (e) {
@@ -39,3 +40,6 @@ export const modifierRoleAdministrateur = (id: Id, role: RoleAdmin) => modifier(
 
 /** Un compte désactivé ne peut plus se connecter. API : PATCH /api/admin/administrateurs/:id  { actif } */
 export const changerActivationAdministrateur = (id: Id, actif: boolean) => modifier(id, { actif });
+
+/** Pays traités par un partenaire (liste vide = tous les pays). API : PATCH /api/admin/administrateurs/:id  { pays_ids } */
+export const modifierPaysAdministrateur = (id: Id, pays_ids: Id[]) => modifier(id, { pays_ids });

@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { Roles, TOUS_LES_ROLES } from '../auth-admin/decorateurs.js';
+import type { AdministrateurPublic } from '../auth-admin/auth-admin.service.js';
+import { AdminConnecte, Roles, TOUS_LES_ROLES } from '../auth-admin/decorateurs.js';
 import type { SessionVisiteur } from '../auth-visiteur/auth-visiteur.service.js';
 import { GardeVisiteur, VisiteurConnecte } from '../auth-visiteur/garde-visiteur.js';
 import {
@@ -39,8 +40,8 @@ export class AdminDossiersController {
   /** GET /api/admin/dossiers?recherche=&statut=&pays_id= (lecture : tous les rôles, pour le suivi des dossiers) */
   @Roles(...TOUS_LES_ROLES)
   @Get('dossiers')
-  lister(@Query() filtres: FiltresDossiersDto) {
-    return this.dossiers.listerAdmin(filtres);
+  lister(@Query() filtres: FiltresDossiersDto, @AdminConnecte() moi: AdministrateurPublic) {
+    return this.dossiers.listerAdmin(filtres, moi);
   }
 
   /** GET /api/admin/clients : les clients inscrits avec le formulaire de l'espace client. */
@@ -78,11 +79,11 @@ export class AdminDossiersController {
     return this.dossiers.enregistrerCommercial(id, dto);
   }
 
-  /** PUT /api/admin/dossiers/:id/partenaire */
+  /** PUT /api/admin/dossiers/:id/partenaire (partenaire : dossiers de ses pays seulement) */
   @Roles(...ROLES_SECTION.partenaire)
   @Put('dossiers/:id/partenaire')
-  partenaire(@Param('id', ParseIntPipe) id: number, @Body() dto: PartenaireDto) {
-    return this.dossiers.enregistrerPartenaire(id, dto);
+  partenaire(@Param('id', ParseIntPipe) id: number, @Body() dto: PartenaireDto, @AdminConnecte() moi: AdministrateurPublic) {
+    return this.dossiers.enregistrerPartenaire(id, dto, moi);
   }
 
   /** PUT /api/admin/dossiers/:id/importation */
@@ -94,8 +95,8 @@ export class AdminDossiersController {
 
   /** PUT /api/admin/dossiers/:id/suivi  { arrivee_estimee, information } */
   @Put('dossiers/:id/suivi')
-  suivi(@Param('id', ParseIntPipe) id: number, @Body() dto: SuiviDto) {
-    return this.dossiers.enregistrerSuivi(id, dto);
+  suivi(@Param('id', ParseIntPipe) id: number, @Body() dto: SuiviDto, @AdminConnecte() moi: AdministrateurPublic) {
+    return this.dossiers.enregistrerSuivi(id, dto, moi);
   }
 
   /** DELETE /api/admin/dossiers/:id */

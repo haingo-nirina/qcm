@@ -273,6 +273,7 @@ export const AdministrateurScalarFieldEnum = {
   email: 'email',
   mot_de_passe_hash: 'mot_de_passe_hash',
   role: 'role',
+  pays_ids: 'pays_ids',
   actif: 'actif',
   derniere_connexion: 'derniere_connexion',
   created_at: 'created_at'

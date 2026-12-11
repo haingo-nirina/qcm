@@ -49,6 +49,8 @@ export function DossiersGestion() {
 
   const q = useDeferredValue(recherche.trim());
   const pays = useDonnees("pays", getPays);
+  // Partenaire limité à certains pays : le filtre ne propose que ses pays (l'API ne renvoie que leurs dossiers)
+  const mesPays = admin.role === "partenaire" && admin.pays_ids.length ? pays.donnees?.filter((p) => admin.pays_ids.includes(p.id)) : pays.donnees;
   const { donnees: dossiers, chargement, erreur } = useDonnees(`dossiers-admin:${q}:${statut}:${paysId}`, () =>
     getDossiersAdmin({ recherche: q, statut: statut || undefined, pays_id: paysId || undefined }),
   );
@@ -115,7 +117,7 @@ export function DossiersGestion() {
             Destination
             <select className="bo-field" value={paysId} onChange={(e) => setPaysId(e.target.value ? Number(e.target.value) : "")}>
               <option value="">Toutes</option>
-              {pays.donnees?.map((p) => (
+              {mesPays?.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.nom}
                 </option>

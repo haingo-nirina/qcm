@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import { mailShippingMarkAttribue } from '../auth-visiteur/auth-client.mails.js';
 import { erreurShippingMark, normaliserShippingMark } from '../auth-visiteur/shipping-mark.js';
-import { Prisma } from '../generated/prisma/client.js';
+import type { AdministrateurPublic } from '../auth-admin/auth-admin.service.js';
+import { Prisma, type StatutDossier } from '../generated/prisma/client.js';
 import { ImagesService } from '../images/images.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
@@ -15,8 +16,17 @@ import type {
   ShippingMarkDto,
   SuiviDto,
 } from './dossiers.dto.js';
-import { mailEtapeDossier } from './dossiers.mails.js';
-import { calculerStatut, LIBELLES_STATUT, ORDRE_STATUTS, rang, type Section, sectionOuverte } from './dossiers.statut.js';
+import { mailEtapeDossier, mailRelaisEquipe } from './dossiers.mails.js';
+import {
+  calculerStatut,
+  LIBELLES_STATUT,
+  ORDRE_STATUTS,
+  perimetrePays,
+  rang,
+  RELAIS,
+  type Section,
+  sectionOuverte,
+} from './dossiers.statut.js';
 
 /**
  * Ce que le client voit de son dossier : jamais l'identifiant d'un autre client, ni les références
@@ -84,13 +94,15 @@ export class DossiersService {
 
   /* ---------- Back-office ---------- */
 
-  listerAdmin(f: FiltresDossiersDto) {
+  /** Liste du back-office : un partenaire limité à certains pays ne voit que leurs dossiers. */
+  listerAdmin(f: FiltresDossiersDto, moi: AdministrateurPublic) {
     const r = f.recherche;
     const contient = { contains: r, mode: 'insensitive' } as const;
+    const perimetre = perimetrePays(moi);
     return this.prisma.dossier.findMany({
       where: {
         statut: f.statut,
-        pays_id: f.pays_id,
+        AND: [{ pays_id: f.pays_id }, perimetre ? { pays_id: { in: perimetre } } : {}],
         ...(r
           ? {
               OR: [
@@ -217,6 +229,7 @@ export class DossiersService {
       throw this.doublon(e);
     }
     if (dto.notifier) await this.notifier(cree.id, cree.etapes.find((e) => e.statut === statut)?.id);
+    await this.prevenirEquipe(cree.id, cree.etapes.map((e) => e.statut));
     return this.lire(cree.id);
   }
 
@@ -224,8 +237,9 @@ export class DossiersService {
     return this.enregistrer(id, 'commercial', this.donneesCommercial(dto), dto.notifier);
   }
 
-  async enregistrerPartenaire(id: number, dto: PartenaireDto) {
+  async enregistrerPartenaire(id: number, dto: PartenaireDto, moi: AdministrateurPublic) {
     const avant = await this.lire(id);
+    this.verifierPerimetre(avant, moi);
     this.verifierPhoto(dto.photo_url);
     const r = await this.enregistrer(id, 'partenaire', {
       reference_paiement: dto.reference_paiement,
@@ -254,8 +268,8 @@ export class DossiersService {
   }
 
   /** Arrivée estimée et message au client : sans effet sur le statut. */
-  async enregistrerSuivi(id: number, dto: SuiviDto) {
-    await this.lire(id);
+  async enregistrerSuivi(id: number, dto: SuiviDto, moi: AdministrateurPublic) {
+    this.verifierPerimetre(await this.lire(id), moi);
     await this.prisma.dossier.update({
       where: { id },
       data: { arrivee_estimee: jour(dto.arrivee_estimee), information: dto.information },
@@ -297,6 +311,7 @@ export class DossiersService {
       throw this.doublon(e);
     }
     if (notifier && derniere) await this.notifier(id, derniere);
+    await this.prevenirEquipe(id, nouveaux);
     return this.lire(id);
   }
 
@@ -316,6 +331,14 @@ export class DossiersService {
     const d = await this.prisma.dossier.findUnique({ where: { id }, include: VUE_ADMIN });
     if (!d) throw new NotFoundException('Ce dossier n’existe plus.');
     return d;
+  }
+
+  /** Un partenaire limité à certains pays ne touche pas aux dossiers des autres pays. */
+  private verifierPerimetre(d: { pays_id: number; pays: { nom: string } }, moi: AdministrateurPublic) {
+    const perimetre = perimetrePays(moi);
+    if (perimetre && !perimetre.includes(d.pays_id)) {
+      throw new ForbiddenException(`Ce dossier (${d.pays.nom}) ne fait pas partie des pays de votre compte.`);
+    }
   }
 
   private doublon(e: unknown) {
@@ -346,6 +369,38 @@ export class DossiersService {
       await this.prisma.etapeDossier.update({ where: { id: etape_id }, data: { notifie_le: new Date() } });
     } catch (e) {
       this.logger.warn(`E-mail de suivi du dossier ${dossier_id} non remis : ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  /**
+   * Passage de relais : quand un dossier atteint « Commande client », les partenaires de son pays
+   * (et ceux sans pays choisi) sont prévenus ; à « Mise à FOB », l'équipe importation. Un échec d'envoi
+   * n'annule pas l'enregistrement : il est signalé dans le journal.
+   */
+  private async prevenirEquipe(dossier_id: number, atteints: StatutDossier[]) {
+    for (const statut of atteints) {
+      const role = RELAIS[statut];
+      if (!role) continue;
+      const d = await this.prisma.dossier.findUnique({ where: { id: dossier_id }, include: { pays: true, utilisateur: true } });
+      if (!d) return;
+      const destinataires = await this.prisma.administrateur.findMany({
+        where: {
+          role,
+          actif: true,
+          ...(role === 'partenaire' && { OR: [{ pays_ids: { has: d.pays_id } }, { pays_ids: { isEmpty: true } }] }),
+        },
+        select: { email: true, nom: true },
+      });
+      if (!destinataires.length) {
+        this.logger.warn(`Dossier ${d.numero} (${d.pays.nom}) à « ${LIBELLES_STATUT[statut]} » : aucun compte ${role} actif à prévenir.`);
+      }
+      for (const dest of destinataires) {
+        try {
+          await this.mailer.send(mailRelaisEquipe(dest, role, d));
+        } catch (e) {
+          this.logger.warn(`E-mail de relais du dossier ${d.numero} non remis à ${dest.email} : ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
     }
   }
 }

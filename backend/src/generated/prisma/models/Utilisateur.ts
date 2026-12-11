@@ -1141,7 +1141,7 @@ export type $UtilisateurPayload<ExtArgs extends runtime.Types.Extensions.Interna
     prenom: string | null
     societe: string | null
     /**
-     * Marque inscrite sur les cartons, valable pour toutes les origines (ex. KOTO-QCM, KOTO2-QCM si doublon)
+     * Marque inscrite sur les cartons, valable pour toutes les origines (ex. RAKOTO-JEAN-QCM). Attribuée par le commercial dans le back-office (null : en attente)
      */
     shipping_mark: string | null
     /**
