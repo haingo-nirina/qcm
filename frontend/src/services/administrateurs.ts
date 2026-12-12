@@ -41,5 +41,5 @@ export const modifierRoleAdministrateur = (id: Id, role: RoleAdmin) => modifier(
 /** Un compte désactivé ne peut plus se connecter. API : PATCH /api/admin/administrateurs/:id  { actif } */
 export const changerActivationAdministrateur = (id: Id, actif: boolean) => modifier(id, { actif });
 
-/** Pays traités par un partenaire (liste vide = tous les pays). API : PATCH /api/admin/administrateurs/:id  { pays_ids } */
+/** Pays traités par un partenaire (au moins un). API : PATCH /api/admin/administrateurs/:id  { pays_ids } */
 export const modifierPaysAdministrateur = (id: Id, pays_ids: Id[]) => modifier(id, { pays_ids });

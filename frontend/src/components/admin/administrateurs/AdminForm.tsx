@@ -8,7 +8,7 @@ import type { Id, Pays, RoleAdmin } from "@/types";
 import { ChoixPays } from "./ChoixPays";
 import { aidesRole, libellesRole } from "@/lib/libelles";
 
-type Erreurs = Partial<Record<"nom" | "email" | "mdp", string>>;
+type Erreurs = Partial<Record<"nom" | "email" | "mdp" | "pays", string>>;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Ajout d'un compte de l'équipe QCM (mot de passe provisoire à transmettre à la personne). */
@@ -37,9 +37,11 @@ export function AdminForm({ pays, onFermer }: { pays: Pays[] | undefined; onFerm
     if (nom.trim().length < 2) e.nom = "Le nom est obligatoire.";
     if (!EMAIL.test(email.trim())) e.email = "Saisissez une adresse e-mail valide.";
     if (mdp.length < LONGUEUR_MIN_MOT_DE_PASSE) e.mdp = `${LONGUEUR_MIN_MOT_DE_PASSE} caractères minimum.`;
+    if (role === "partenaire" && !paysIds.length) e.pays = "Cochez au moins un pays.";
     setErreurs(e);
     const premier = (["nom", "email", "mdp"] as const).find((k) => e[k]);
     if (premier) return { nom: nomRef, email: emailRef, mdp: mdpRef }[premier].current?.focus();
+    if (e.pays) return;
 
     setEnvoi(true);
     try {
@@ -101,7 +103,7 @@ export function AdminForm({ pays, onFermer }: { pays: Pays[] | undefined; onFerm
         {role === "partenaire" && pays && (
           <div className="bo-label">
             Pays traités
-            <ChoixPays pays={pays} valeur={paysIds} onChange={setPaysIds} legende="Pays traités par ce partenaire" />
+            <ChoixPays pays={pays} valeur={paysIds} onChange={(ids) => (setPaysIds(ids), effacer("pays"))} legende="Pays traités par ce partenaire" erreur={erreurs.pays} />
           </div>
         )}
         <label className="bo-label">

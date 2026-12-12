@@ -66,7 +66,7 @@ export function AdministrateursGestion() {
     await agir(
       a,
       () => modifierPaysAdministrateur(a.id, ids),
-      noms.length ? `${a.nom} traite maintenant les dossiers : ${noms.join(", ")}.` : `${a.nom} traite maintenant les dossiers de tous les pays.`,
+      `${a.nom} traite maintenant les dossiers : ${noms.join(", ")}.`,
     );
   }
 

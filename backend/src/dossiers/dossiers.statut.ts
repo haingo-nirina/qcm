@@ -118,11 +118,11 @@ export function calculerStatut(section: Section, actuel: StatutDossier, d: Champ
 }
 
 /**
- * Pays dont un compte traite les dossiers : un partenaire peut être limité à certains pays (son agence),
- * null = tous les dossiers (autres rôles, ou partenaire sans pays choisi).
+ * Pays dont un compte traite les dossiers : un partenaire est limité aux pays cochés sur son compte
+ * (aucun pays = aucun dossier, fermé par défaut) ; null = tous les dossiers (autres rôles).
  */
 export function perimetrePays(a: { role: RoleAdmin; pays_ids: number[] }): number[] | null {
-  return a.role === 'partenaire' && a.pays_ids.length ? a.pays_ids : null;
+  return a.role === 'partenaire' ? a.pays_ids : null;
 }
 
 /** Statuts qui passent la main à l'équipe suivante : elle est prévenue par e-mail qu'un dossier l'attend. */

@@ -557,7 +557,7 @@ export class DossiersService {
 
   /**
    * Passage de relais : quand un dossier atteint « Commande client », les partenaires de son pays
-   * (et ceux sans pays choisi) sont prévenus ; à « Mise à FOB », l'équipe importation. Un échec d'envoi
+   * sont prévenus ; à « Mise à FOB », l'équipe importation. Un échec d'envoi
    * n'annule pas l'enregistrement : il est signalé dans le journal.
    */
   private async prevenirEquipe(dossier_id: number, atteints: StatutDossier[]) {
@@ -570,7 +570,7 @@ export class DossiersService {
         where: {
           role,
           actif: true,
-          ...(role === 'partenaire' && { OR: [{ pays_ids: { has: d.pays_id } }, { pays_ids: { isEmpty: true } }] }),
+          ...(role === 'partenaire' && { pays_ids: { has: d.pays_id } }),
         },
         select: { email: true, nom: true },
       });

@@ -27,7 +27,7 @@ export class CreerAdministrateurDto {
   @MaxLength(256, { message: 'Mot de passe trop long.' })
   mot_de_passe: string;
 
-  /** Partenaire : pays dont il traite les dossiers (vide = tous les pays). */
+  /** Partenaire : pays dont il traite les dossiers (au moins un). Ignoré pour les autres rôles. */
   @IsOptional()
   @IsArray({ message: 'Liste de pays invalide.' })
   @ArrayMaxSize(50)
@@ -46,7 +46,7 @@ export class ModifierAdministrateurDto {
   @IsBoolean({ message: 'Valeur « actif » invalide.' })
   actif?: boolean;
 
-  /** Partenaire : pays dont il traite les dossiers (vide = tous les pays). */
+  /** Partenaire : pays dont il traite les dossiers (au moins un). */
   @IsOptional()
   @IsArray({ message: 'Liste de pays invalide.' })
   @ArrayMaxSize(50)

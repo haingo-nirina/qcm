@@ -69,6 +69,7 @@ const prisma = {
   /** Pays connus : 1 Chine, 2 Dubaï, 3 Inde, 4 Indonésie */
   pays: {
     count: async ({ where }: { where: { id: { in: number[] } } }) => where.id.in.filter((id) => id >= 1 && id <= 4).length,
+    findMany: async () => [1, 2, 3, 4].map((id) => ({ id })),
   },
   $transaction: (arg: unknown): Promise<unknown> =>
     typeof arg === 'function' ? (arg as (tx: unknown) => Promise<unknown>)(prisma) : Promise.all(arg as Promise<unknown>[]),
@@ -195,8 +196,27 @@ describe('Gestion des administrateurs', () => {
     expect(r.body).toMatchObject({ role: 'partenaire', pays_ids: [1] });
     await req(cookie).patch(r.body.id, { pays_ids: [4, 1] }).expect(200);
     expect(admins[2].pays_ids).toEqual([1, 4]);
-    await req(cookie).patch(r.body.id, { pays_ids: [] }).expect(200);
-    expect(admins[2].pays_ids).toEqual([]);
+    const vide = await req(cookie).patch(r.body.id, { pays_ids: [] }).expect(400);
+    expect(vide.body.message).toBe('Cochez au moins un pays pour un partenaire.');
+    expect(admins[2].pays_ids).toEqual([1, 4]);
+  });
+
+  it('refuse de créer un partenaire sans pays ; les autres rôles n’ont pas de pays', async () => {
+    const cookie = await connecter('hery@qcm.mg');
+    const r = await req(cookie)
+      .post({ nom: 'Li', email: 'li@qcm.mg', role: 'partenaire', mot_de_passe: 'provisoire-1234' })
+      .expect(400);
+    expect(r.body.message).toBe('Cochez au moins un pays pour un partenaire.');
+    const m = await req(cookie)
+      .post({ nom: 'Tiana', email: 'tiana@qcm.mg', role: 'moderateur', mot_de_passe: 'provisoire-1234', pays_ids: [2] })
+      .expect(201);
+    expect(m.body.pays_ids).toEqual([]);
+  });
+
+  it('un compte qui devient partenaire reçoit tous les pays', async () => {
+    const cookie = await connecter('hery@qcm.mg');
+    await req(cookie).patch(2, { role: 'partenaire' }).expect(200);
+    expect(admins[1]).toMatchObject({ role: 'partenaire', pays_ids: [1, 2, 3, 4] });
   });
 
   it('refuse un pays inconnu ou en double', async () => {

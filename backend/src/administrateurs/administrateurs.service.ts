@@ -11,6 +11,8 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreerAdministrateurDto, ModifierAdministrateurDto } from './dto/administrateur.dto.js';
 
+const AU_MOINS_UN_PAYS = 'Cochez au moins un pays pour un partenaire.';
+
 @Injectable()
 export class AdministrateursService {
   constructor(private readonly prisma: PrismaService) {}
@@ -28,7 +30,7 @@ export class AdministrateursService {
           nom: dto.nom,
           email,
           role: dto.role,
-          pays_ids: await this.paysValides(dto.pays_ids),
+          pays_ids: dto.role === 'partenaire' ? await this.paysPartenaire(dto.pays_ids) : [],
           mot_de_passe_hash: await hacherMotDePasse(dto.mot_de_passe),
         },
       });
@@ -81,7 +83,17 @@ export class AdministrateursService {
           }
         }
 
-        const a = await tx.administrateur.update({ where: { id }, data: { ...apres, ...(pays_ids && { pays_ids }) } });
+        // Un partenaire traite toujours au moins un pays : s'il le devient sans pays, il reçoit tous les pays
+        // (cases toutes cochées, à affiner ensuite) ; une liste vide est refusée.
+        let nouveauxPays = pays_ids;
+        if (apres.role === 'partenaire') {
+          if (pays_ids?.length === 0) throw new BadRequestException(AU_MOINS_UN_PAYS);
+          if (!pays_ids && !cible.pays_ids.length) {
+            nouveauxPays = (await tx.pays.findMany({ select: { id: true }, orderBy: { id: 'asc' } })).map((p) => p.id);
+          }
+        }
+
+        const a = await tx.administrateur.update({ where: { id }, data: { ...apres, ...(nouveauxPays && { pays_ids: nouveauxPays }) } });
         // Un compte désactivé est déconnecté partout immédiatement
         if (!apres.actif) await tx.sessionAdmin.deleteMany({ where: { administrateur_id: id } });
         return sansMotDePasse(a);
@@ -90,7 +102,13 @@ export class AdministrateursService {
     );
   }
 
-  /** Les pays choisis doivent exister (une liste vide signifie « tous les pays »). */
+  /** Pays d'un nouveau partenaire : au moins un, tous connus. */
+  private async paysPartenaire(ids: number[] | undefined): Promise<number[]> {
+    if (!ids?.length) throw new BadRequestException(AU_MOINS_UN_PAYS);
+    return (await this.paysValides(ids))!;
+  }
+
+  /** Les pays choisis doivent exister. */
   private async paysValides(ids: number[] | undefined): Promise<number[] | undefined> {
     if (!ids?.length) return ids;
     const connus = await this.prisma.pays.count({ where: { id: { in: ids } } });

@@ -72,8 +72,8 @@ describe('perimetrePays', () => {
     expect(perimetrePays({ role: 'partenaire', pays_ids: [1, 3] })).toEqual([1, 3]);
   });
 
-  it('un partenaire sans pays choisi voit tous les dossiers', () => {
-    expect(perimetrePays({ role: 'partenaire', pays_ids: [] })).toBeNull();
+  it('un partenaire sans pays ne voit aucun dossier (fermé par défaut)', () => {
+    expect(perimetrePays({ role: 'partenaire', pays_ids: [] })).toEqual([]);
   });
 
   it('les pays sont sans effet pour les autres rôles', () => {
