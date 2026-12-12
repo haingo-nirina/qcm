@@ -69,6 +69,23 @@ export async function attribuerShippingMark(id: Id, shipping_mark: string, notif
   return r;
 }
 
+/** Renvoie le lien « Créez votre mot de passe » (client pas encore activé). API : POST /api/admin/clients/:id/invitation */
+export async function renvoyerInvitation(id: Id): Promise<ClientAdmin> {
+  const r = await api.post<ClientAdmin>(`/admin/clients/${id}/invitation`, {});
+  signalerChangement();
+  return r;
+}
+
+/**
+ * Corrige l'e-mail d'un client pas encore activé ; le lien part à la nouvelle adresse.
+ * API : PUT /api/admin/clients/:id/email
+ */
+export async function modifierEmailClient(id: Id, email: string): Promise<ClientAdmin & { invitation: "envoyee" | "echec" | null }> {
+  const r = await api.put<ClientAdmin & { invitation: "envoyee" | "echec" | null }>(`/admin/clients/${id}/email`, { email });
+  signalerChangement();
+  return r;
+}
+
 /** Nouveau client : son compte est créé avec le dossier (ignoré si l'e-mail correspond à un client existant). */
 export interface NouveauClient {
   nom: string | null;

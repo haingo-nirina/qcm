@@ -14,7 +14,7 @@ import { useToast } from "@/components/admin/ui/Toaster";
 import { rubriqueDe } from "@/lib/admin-rubriques";
 import { formatDateCourte } from "@/lib/dates";
 import { useDonnees } from "@/lib/useDonnees";
-import { attribuerShippingMark, getClients } from "@/services/dossiers";
+import { attribuerShippingMark, getClients, modifierEmailClient, renvoyerInvitation } from "@/services/dossiers";
 import type { ClientAdmin } from "@/types";
 
 const nomComplet = (c: ClientAdmin) =>
@@ -61,6 +61,8 @@ export function ClientsListe() {
   const [recherche, setRecherche] = useState("");
   const q = useDeferredValue(recherche.trim().toLowerCase());
   const [edition, setEdition] = useState<ClientAdmin["id"] | null>(null);
+  const [editionEmail, setEditionEmail] = useState<ClientAdmin["id"] | null>(null);
+  const enAttenteMdp = donnees?.filter((c) => !c.compte_active).length ?? 0;
   const enAttente = donnees?.filter((c) => !c.shipping_mark).length ?? 0;
   const marksPris = useMemo(
     () => new Set((donnees ?? []).flatMap((c) => (c.shipping_mark ? [c.shipping_mark] : []))),
@@ -100,8 +102,8 @@ export function ClientsListe() {
           />
         ) : donnees.length === 0 ? (
           <EtatVide icone="☺">
-            Aucun client pour l’instant. Les visiteurs s’inscrivent depuis
-            l’espace client du site.
+            Aucun client pour l’instant. Le compte d’un client est créé à
+            l’ouverture de son premier dossier.
           </EtatVide>
         ) : (
           <>
@@ -124,6 +126,14 @@ export function ClientsListe() {
                   {" · "}
                   <Pill ton="orange">
                     {enAttente} shipping mark{enAttente > 1 ? "s" : ""} à attribuer
+                  </Pill>
+                </>
+              )}
+              {enAttenteMdp > 0 && (
+                <>
+                  {" · "}
+                  <Pill ton="bleu">
+                    {enAttenteMdp} invitation{enAttenteMdp > 1 ? "s" : ""} en attente
                   </Pill>
                 </>
               )}
@@ -161,21 +171,30 @@ export function ClientsListe() {
                             </div>
                           )}
                         </td>
-                        <td>
-                          {c.email ? (
-                            <a
-                              className="text-[#1E4FB8] underline"
-                              href={`mailto:${c.email}`}
-                            >
-                              {c.email}
-                            </a>
+                        <td className="min-w-[220px]">
+                          {editionEmail === c.id ? (
+                            <SaisieEmail client={c} fermer={() => setEditionEmail(null)} />
                           ) : (
-                            <span className="text-[#5A6987]">Pas d’e-mail</span>
-                          )}
-                          {c.telephone_whatsapp && (
-                            <div className="text-[13px] text-[#5A6987]">
-                              {c.telephone_whatsapp}
-                            </div>
+                            <>
+                              {c.email ? (
+                                <a
+                                  className="text-[#1E4FB8] underline"
+                                  href={`mailto:${c.email}`}
+                                >
+                                  {c.email}
+                                </a>
+                              ) : (
+                                <span className="text-[#5A6987]">Pas d’e-mail</span>
+                              )}
+                              {c.telephone_whatsapp && (
+                                <div className="text-[13px] text-[#5A6987]">
+                                  {c.telephone_whatsapp}
+                                </div>
+                              )}
+                              {!c.compte_active && (
+                                <ActionsInvitation client={c} corriger={() => setEditionEmail(c.id)} />
+                              )}
+                            </>
                           )}
                         </td>
                         <td className="min-w-[220px]">
@@ -337,6 +356,108 @@ function SaisieShippingMark({
           onClick={fermer}
           disabled={enCours}
         >
+          Annuler
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Client qui n'a pas encore créé son mot de passe : renvoyer le lien (perdu ou expiré)
+ * ou corriger l'e-mail (faute de frappe à la création du dossier).
+ */
+function ActionsInvitation({ client, corriger }: { client: ClientAdmin; corriger: () => void }) {
+  const toast = useToast();
+  const [enCours, setEnCours] = useState(false);
+
+  async function renvoyer() {
+    setEnCours(true);
+    try {
+      await renvoyerInvitation(client.id);
+      toast.succes(`Invitation renvoyée à ${client.email} : le nouveau lien remplace l’ancien.`);
+    } catch (e) {
+      toast.erreur(e);
+    } finally {
+      setEnCours(false);
+    }
+  }
+
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1.5">
+      <button type="button" className="bo-b bo-b-o !min-h-7 !px-2 !text-[12px]" onClick={renvoyer} disabled={enCours}>
+        {enCours ? "Envoi…" : "Renvoyer l’invitation"}
+        <span className="sr-only"> à {nomComplet(client)}</span>
+      </button>
+      <button type="button" className="bo-b bo-b-l !min-h-7 !px-2 !text-[12px]" onClick={corriger} disabled={enCours}>
+        Corriger l’e-mail
+        <span className="sr-only"> de {nomComplet(client)}</span>
+      </button>
+    </div>
+  );
+}
+
+/** Correction de l'e-mail dans la ligne du client : le lien d'invitation part à la nouvelle adresse. */
+function SaisieEmail({ client, fermer }: { client: ClientAdmin; fermer: () => void }) {
+  const id = useId();
+  const toast = useToast();
+  const [valeur, setValeur] = useState(client.email ?? "");
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const email = valeur.trim().toLowerCase();
+
+  async function enregistrer(e: FormEvent) {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErreur("Indiquez une adresse e-mail valide.");
+    if (email === client.email) return fermer();
+    setEnCours(true);
+    setErreur(null);
+    try {
+      const r = await modifierEmailClient(client.id, email);
+      if (r.invitation === "echec") {
+        toast.erreur(`E-mail corrigé (${r.email}), mais l’invitation n’a pas pu être envoyée : utilisez « Renvoyer l’invitation ».`);
+      } else {
+        toast.succes(`E-mail corrigé : l’invitation est envoyée à ${r.email}.`);
+      }
+      fermer();
+    } catch (err) {
+      setErreur(err instanceof Error ? err.message : String(err));
+      setEnCours(false);
+    }
+  }
+
+  return (
+    <form onSubmit={enregistrer} className="flex flex-col gap-2" noValidate>
+      <label htmlFor={`${id}-email`} className="sr-only">
+        E-mail de {nomComplet(client)}
+      </label>
+      <input
+        id={`${id}-email`}
+        className="bo-field"
+        type="email"
+        value={valeur}
+        onChange={(e) => setValeur(e.target.value)}
+        maxLength={254}
+        autoFocus
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={erreur ? true : undefined}
+        aria-describedby={`${id}-aide`}
+        onKeyDown={(e) => e.key === "Escape" && fermer()}
+      />
+      <p id={`${id}-aide`} className="m-0 text-[12px] text-[#5A6987]">
+        L’ancien lien ne fonctionnera plus ; un nouveau lien est envoyé à cette adresse.
+      </p>
+      {erreur && (
+        <p role="alert" className="m-0 text-[13px] font-semibold text-[#B42318]">
+          {erreur}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button type="submit" className="bo-b bo-b-n !min-h-8 !px-3 !text-[13px]" disabled={enCours}>
+          {enCours ? "Enregistrement…" : "Enregistrer et envoyer"}
+        </button>
+        <button type="button" className="bo-b bo-b-l !min-h-8 !px-3 !text-[13px]" onClick={fermer} disabled={enCours}>
           Annuler
         </button>
       </div>

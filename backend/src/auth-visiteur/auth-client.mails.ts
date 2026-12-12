@@ -50,7 +50,8 @@ function blocShippingMark(mark: string) {
 export function mailInvitationClient(c: {
   email: string;
   prenom: string | null;
-  numero_dossier: string;
+  /** Dernier dossier du client (null : renvoi sans dossier à citer) */
+  numero_dossier: string | null;
   lien: string;
   jours: number;
 }): MailContent & { to: string } {
@@ -61,7 +62,9 @@ export function mailInvitationClient(c: {
       html`
         <h1 style="margin:0 0 12px;font-size:22px;color:${NAVY}">${c.prenom ? html`Bonjour ${c.prenom},` : 'Bonjour,'}</h1>
         <p style="margin:0 0 12px">
-          Notre équipe commerciale a ouvert votre dossier <strong>${c.numero_dossier}</strong>.
+          ${c.numero_dossier
+            ? html`Notre équipe commerciale a ouvert votre dossier <strong>${c.numero_dossier}</strong>.`
+            : 'Notre équipe commerciale a ouvert votre espace client.'}
           Votre compte client a été initié avec cette adresse e-mail : <strong>${c.email}</strong>.
         </p>
         <p style="margin:0 0 12px">

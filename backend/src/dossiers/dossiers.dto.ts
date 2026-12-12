@@ -118,6 +118,14 @@ export class ShippingMarkDto {
   notifier = true;
 }
 
+/** PUT /api/admin/clients/:id/email : correction de l'e-mail d'un client qui n'a pas encore créé son mot de passe. */
+export class EmailClientDto {
+  @Nettoyer()
+  @IsEmail({}, { message: 'Indiquez une adresse e-mail valide.' })
+  @MaxLength(254)
+  email: string;
+}
+
 /** 2. Partenaire : PUT /api/admin/dossiers/:id/partenaire */
 export class PartenaireDto extends AvecNotification {
   @Texte(60) reference_paiement: string | null = null;

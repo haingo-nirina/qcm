@@ -1,5 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import { mailInvitationClient, mailShippingMarkAttribue } from '../auth-visiteur/auth-client.mails.js';
 import { DUREE_INVITATION_JOURS, lienInvitation, nouvelleInvitation } from '../auth-visiteur/invitation.js';
@@ -11,6 +21,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type {
   CommercialDto,
   CreationDossierDto,
+  EmailClientDto,
   FiltresDossiersDto,
   ImportationDto,
   PartenaireDto,
@@ -212,6 +223,87 @@ export class DossiersService {
     return this.clientAdmin(id);
   }
 
+  /* ---------- Invitation : clients qui n'ont pas encore créé leur mot de passe ---------- */
+
+  /**
+   * Renvoie le lien « Créez votre mot de passe » (lien perdu ou expiré). Le nouveau lien remplace l'ancien.
+   * Pas plus d'un envoi par minute, pour éviter les doubles clics.
+   */
+  async renvoyerInvitation(id: number) {
+    const c = await this.clientInvite(id);
+    const precedente = await this.prisma.codeOtp.findUnique({ where: { email_objet: { email: c.email, objet: 'invitation' } } });
+    if (precedente && Date.now() - precedente.envoye_le.getTime() < 60_000) {
+      throw new HttpException('L’invitation vient d’être envoyée. Patientez une minute avant de la renvoyer.', HttpStatus.TOO_MANY_REQUESTS);
+    }
+    const invitation = nouvelleInvitation(c.email);
+    await this.prisma.codeOtp.upsert({
+      where: { email_objet: { email: c.email, objet: 'invitation' } },
+      create: { email: c.email, objet: 'invitation', ...invitation.ligne },
+      update: invitation.ligne,
+    });
+    if ((await this.inviter(c.email, c.prenom, c.dossiers[0]?.numero ?? null, invitation.jeton)) === 'echec') {
+      throw new ServiceUnavailableException('L’e-mail n’a pas pu être envoyé. Réessayez dans un instant.');
+    }
+    return this.clientAdmin(id);
+  }
+
+  /**
+   * Corrige l'e-mail (faute de frappe à la création du dossier), dans une transaction : e-mail du client,
+   * identifiant de son compte, ancien lien supprimé, nouveau lien enregistré. Le lien part ensuite à la nouvelle
+   * adresse. Refusé si le client a déjà créé son mot de passe (l'e-mail est alors son identifiant de connexion).
+   */
+  async modifierEmail(id: number, dto: EmailClientDto) {
+    const c = await this.clientInvite(id);
+    const email = dto.email.trim().toLowerCase();
+    if (email === c.email) return { ...(await this.clientAdmin(id)), invitation: null };
+
+    const titulaire = await this.prisma.utilisateur.findUnique({ where: { email }, select: { nom: true, prenom: true } });
+    if (titulaire) throw this.emailPris(email, titulaire);
+    const invitation = nouvelleInvitation(email);
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.utilisateur.update({ where: { id }, data: { email } });
+        await tx.compteSocial.update({ where: { id: c.compte.id }, data: { identifiant_externe: email } });
+        await tx.codeOtp.deleteMany({ where: { email: c.email } });
+        await tx.codeOtp.upsert({
+          where: { email_objet: { email, objet: 'invitation' } },
+          create: { email, objet: 'invitation', ...invitation.ligne },
+          update: invitation.ligne,
+        });
+      });
+    } catch (e) {
+      // Même adresse enregistrée au même moment pour un autre client : la contrainte unique tranche
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw this.emailPris(email);
+      throw e;
+    }
+    const envoi = await this.inviter(email, c.prenom, c.dossiers[0]?.numero ?? null, invitation.jeton);
+    return { ...(await this.clientAdmin(id)), invitation: envoi };
+  }
+
+  /** Client dont le compte « email » attend encore son mot de passe (sinon 404 ou 409). */
+  private async clientInvite(id: number) {
+    const c = await this.prisma.utilisateur.findFirst({
+      where: { id, comptes_sociaux: { some: { fournisseur: 'email' } } },
+      select: {
+        email: true,
+        prenom: true,
+        comptes_sociaux: { where: { fournisseur: 'email' }, select: { id: true, mot_de_passe_hash: true } },
+        dossiers: { select: { numero: true }, orderBy: { created_at: 'desc' }, take: 1 },
+      },
+    });
+    const compte = c?.comptes_sociaux[0];
+    if (!c?.email || !compte) throw new NotFoundException('Ce client n’existe plus.');
+    if (compte.mot_de_passe_hash) {
+      throw new ConflictException('Ce client a déjà créé son mot de passe : il se connecte avec son e-mail (ou « Mot de passe oublié »).');
+    }
+    return { email: c.email, prenom: c.prenom, dossiers: c.dossiers, compte };
+  }
+
+  private emailPris(email: string, titulaire?: { nom: string; prenom: string | null }) {
+    const qui = titulaire ? ` par ${[titulaire.prenom, titulaire.nom].filter(Boolean).join(' ')}` : '';
+    return new ConflictException(`L’e-mail ${email} est déjà utilisé${qui}.`);
+  }
+
   private markPris(mark: string, titulaire?: { nom: string; prenom: string | null }) {
     const qui = titulaire ? ` à ${[titulaire.prenom, titulaire.nom].filter(Boolean).join(' ')}` : '';
     return new ConflictException(`Le shipping mark ${mark} est déjà attribué${qui}. Choisissez-en un autre (ex. avec le prénom).`);
@@ -306,14 +398,14 @@ export class DossiersService {
    * Lien « Créez votre mot de passe ». Un échec d'envoi n'annule pas le dossier : il est signalé au commercial,
    * et le client peut toujours passer par « Mot de passe oublié » (son compte existe).
    */
-  private async inviter(email: string, prenom: string | null, numero_dossier: string, jeton: string) {
+  private async inviter(email: string, prenom: string | null, numero_dossier: string | null, jeton: string) {
     try {
       await this.mailer.send(
         mailInvitationClient({ email, prenom, numero_dossier, lien: lienInvitation(email, jeton), jours: DUREE_INVITATION_JOURS }),
       );
       return 'envoyee' as const;
     } catch (e) {
-      this.logger.warn(`E-mail d’invitation du dossier ${numero_dossier} non remis : ${e instanceof Error ? e.message : String(e)}`);
+      this.logger.warn(`E-mail d’invitation${numero_dossier ? ` du dossier ${numero_dossier}` : ''} non remis : ${e instanceof Error ? e.message : String(e)}`);
       return 'echec' as const;
     }
   }

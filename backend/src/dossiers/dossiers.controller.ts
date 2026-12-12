@@ -6,6 +6,7 @@ import { GardeVisiteur, VisiteurConnecte } from '../auth-visiteur/garde-visiteur
 import {
   CommercialDto,
   CreationDossierDto,
+  EmailClientDto,
   FiltresDossiersDto,
   ImportationDto,
   PartenaireDto,
@@ -70,6 +71,21 @@ export class AdminDossiersController {
   @Put('clients/:id/shipping-mark')
   shippingMark(@Param('id', ParseIntPipe) id: number, @Body() dto: ShippingMarkDto) {
     return this.dossiers.attribuerShippingMark(id, dto);
+  }
+
+  /** POST /api/admin/clients/:id/invitation : renvoie le lien « Créez votre mot de passe » (client pas encore activé). */
+  @Roles(...ROLES_SECTION.commercial)
+  @Post('clients/:id/invitation')
+  @HttpCode(HttpStatus.OK)
+  renvoyerInvitation(@Param('id', ParseIntPipe) id: number) {
+    return this.dossiers.renvoyerInvitation(id);
+  }
+
+  /** PUT /api/admin/clients/:id/email  { email } : corrige l'e-mail (client pas encore activé) et lui envoie le lien. */
+  @Roles(...ROLES_SECTION.commercial)
+  @Put('clients/:id/email')
+  modifierEmail(@Param('id', ParseIntPipe) id: number, @Body() dto: EmailClientDto) {
+    return this.dossiers.modifierEmail(id, dto);
   }
 
   /** POST /api/admin/dossiers : crée le client s'il n'existe pas (même transaction) et lui envoie le lien d'invitation. */
