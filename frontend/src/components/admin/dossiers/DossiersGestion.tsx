@@ -41,6 +41,7 @@ export function DossiersGestion() {
   const peutCreer = rolesSection.commercial.includes(admin.role);
   const [recherche, setRecherche] = useState("");
   const [statut, setStatut] = useState<StatutDossier | "">("");
+  // Filtre de colonne Destination : appliqué sur la liste chargée, sans rechargement
   const [paysId, setPaysId] = useState<Id | "">("");
   // Commercial, partenaire, importation : par défaut, seulement les dossiers qui attendent leur saisie
   const [aCompleter, setACompleter] = useState(maSection !== null);
@@ -51,12 +52,17 @@ export function DossiersGestion() {
   const pays = useDonnees("pays", getPays);
   // Partenaire : le filtre ne propose que ses pays (l'API ne renvoie que leurs dossiers)
   const mesPays = admin.role === "partenaire" ? pays.donnees?.filter((p) => admin.pays_ids.includes(p.id)) : pays.donnees;
-  const { donnees: dossiers, chargement, erreur } = useDonnees(`dossiers-admin:${q}:${statut}:${paysId}`, () =>
-    getDossiersAdmin({ recherche: q, statut: statut || undefined, pays_id: paysId || undefined }),
+  const { donnees: dossiers, chargement, erreur } = useDonnees(`dossiers-admin:${q}:${statut}`, () =>
+    getDossiersAdmin({ recherche: q, statut: statut || undefined }),
   );
 
   const attendMoi = (d: DossierAdmin) => maSection !== null && sectionOuverte(maSection, d.statut) && !sectionTerminee(maSection, d.statut);
-  const visibles = dossiers?.filter((d) => !aCompleter || attendMoi(d));
+  const filtreColonne = paysId !== "";
+  const visibles = dossiers?.filter(
+    (d) =>
+      (!aCompleter || attendMoi(d)) &&
+      (paysId === "" || d.pays.id === paysId),
+  );
   const enFiche = ouvert && ouvert !== "nouveau" ? dossiers?.find((d) => String(d.id) === ouvert) : undefined;
 
   function ouvrir(v: string | null) {
@@ -113,17 +119,6 @@ export function DossiersGestion() {
               ))}
             </select>
           </label>
-          <label className="bo-label">
-            Destination
-            <select className="bo-field" value={paysId} onChange={(e) => setPaysId(e.target.value ? Number(e.target.value) : "")}>
-              <option value="">Toutes</option>
-              {mesPays?.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nom}
-                </option>
-              ))}
-            </select>
-          </label>
           {peutCreer && (
             <button
               ref={boutonRef}
@@ -151,11 +146,11 @@ export function DossiersGestion() {
           <EtatErreur erreur={erreur} />
         ) : chargement || !visibles ? (
           <ChargementListe lignes={5} hauteur="h-12" libelle="Chargement des dossiers…" />
-        ) : visibles.length === 0 ? (
+        ) : visibles.length === 0 && !filtreColonne ? (
           <EtatVide icone="▣">
             {aCompleter
               ? "Aucun dossier n’attend votre saisie. Décochez le filtre pour voir tous les dossiers."
-              : q || statut || paysId
+              : q || statut
                 ? "Aucun dossier ne correspond à ces critères."
                 : "Aucun dossier. Le commercial en ouvre un avec « + Nouveau dossier »."}
           </EtatVide>
@@ -163,10 +158,25 @@ export function DossiersGestion() {
           <div className="bo-card overflow-x-auto" role="region" aria-label="Tableau des dossiers" tabIndex={0}>
             <table className="bo-tb">
               <thead>
-                <tr>
+                <tr className="[&>th]:align-top">
                   <th scope="col">Dossier</th>
                   <th scope="col">Client</th>
-                  <th scope="col">Destination</th>
+                  <th scope="col">
+                    Destination
+                    <select
+                      className="bo-field mt-1 !min-h-9 min-w-[130px] !py-1 text-[13px] font-normal normal-case tracking-normal"
+                      aria-label="Filtrer par destination"
+                      value={paysId}
+                      onChange={(e) => setPaysId(e.target.value ? Number(e.target.value) : "")}
+                    >
+                      <option value="">Toutes</option>
+                      {mesPays?.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.nom}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
                   <th scope="col">Contenu</th>
                   <th scope="col">Grandes étapes</th>
                   <th scope="col">Statut</th>
@@ -174,6 +184,16 @@ export function DossiersGestion() {
                 </tr>
               </thead>
               <tbody>
+                {visibles.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center text-[#5A6987]">
+                      Aucun dossier pour cette destination.{" "}
+                      <button type="button" className="font-semibold text-[#0A2463] underline" onClick={() => setPaysId("")}>
+                        Voir toutes les destinations
+                      </button>
+                    </td>
+                  </tr>
+                )}
                 {visibles.map((d) => {
                   const derniere = d.etapes.at(-1);
                   return (
