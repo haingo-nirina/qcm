@@ -6,9 +6,3 @@ export function cheminRetour(valeur: string | null | undefined, defaut = "/espac
   if (!valeur || !valeur.startsWith("/") || valeur.startsWith("//") || valeur.includes("\\")) return defaut;
   return valeur;
 }
-
-/** Ajoute ?retour=… à un lien de l'espace client, s'il y a une page où revenir. */
-export function avecRetour(chemin: string, retour: string | null | undefined): string {
-  const r = cheminRetour(retour, "");
-  return r ? `${chemin}?retour=${encodeURIComponent(r)}` : chemin;
-}

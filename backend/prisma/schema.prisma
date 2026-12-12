@@ -103,11 +103,13 @@ model Utilisateur {
 enum ObjetCodeOtp {
   inscription
   mot_de_passe
+  /// Lien « Créez votre mot de passe » envoyé au client dont le compte est ouvert par le commercial
+  invitation
 
   @@map("objet_code_otp")
 }
 
-/// Code à 6 chiffres envoyé par e-mail (inscription, mot de passe oublié). Seule son empreinte est stockée.
+/// Code envoyé par e-mail (inscription, mot de passe oublié) ou jeton du lien d'invitation. Seule son empreinte est stockée.
 model CodeOtp {
   id          Int          @id @default(autoincrement())
   email       String

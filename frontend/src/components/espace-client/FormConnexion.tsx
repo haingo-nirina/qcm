@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ChampMotDePasse } from "@/components/ui/ChampMotDePasse";
-import { avecRetour, cheminRetour } from "@/lib/retour";
+import { cheminRetour } from "@/lib/retour";
 import { connexionClient } from "@/services/compte-client";
 import { Erreur, labelCls } from "./ui";
 
@@ -50,9 +50,12 @@ export function FormConnexion() {
         {enCours ? "Connexion…" : "Se connecter"}
       </button>
       <div className="mt-2 flex flex-col items-center gap-3 border-t border-line pt-5 text-center">
-        <p className="m-0 text-sm text-muted">Nouveau client&nbsp;? Créez votre compte pour obtenir votre shipping mark.</p>
-        <Link href={avecRetour("/espace-client/inscription", retour)} className="btn btn-l w-full">
-          S’inscrire
+        <p className="m-0 text-sm text-muted">
+          Nouveau client&nbsp;? Votre espace client est créé par notre équipe commerciale à l’ouverture de votre premier
+          dossier : vous recevez alors un e-mail pour créer votre mot de passe.
+        </p>
+        <Link href="/contact" className="btn btn-l w-full">
+          Contacter notre équipe
         </Link>
       </div>
     </form>

@@ -2,7 +2,6 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { RetourHaut } from "@/components/layout/RetourHaut";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
-import { SuggestionEspaceClient } from "@/components/layout/SuggestionEspaceClient";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
 /** Habillage du site public : en-tête, pied de page, boutons flottants (retour en haut, WhatsApp). */
@@ -22,7 +21,6 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteFooter />
       <RetourHaut />
       <WhatsAppFloat />
-      <SuggestionEspaceClient />
       <RevealOnScroll />
     </>
   );

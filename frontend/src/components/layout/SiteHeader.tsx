@@ -29,7 +29,7 @@ export function SiteHeader() {
   // Au défilement : en-tête plus compact, sur fond bleu nuit avec une ombre.
   const compact = useDefile(40);
   const plein = compact || ouvert;
-  // Client connecté : le bouton du menu mène à son espace ; sinon, à la connexion / inscription.
+  // Client connecté : le bouton du menu mène à son espace ; sinon, à la connexion.
   // Initiale du client connecté (null : pas connecté), affichée dans un rond orange à la place de l'icône.
   const [initiale, setInitiale] = useState<string | null>(null);
   const connecte = initiale !== null;

@@ -1,7 +1,6 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import {
   BadRequestException,
-  ConflictException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -10,12 +9,13 @@ import {
 } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import * as argon2 from 'argon2';
-import { ObjetCodeOtp, Prisma, Utilisateur } from '../generated/prisma/client.js';
+import type { ObjetCodeOtp } from '../generated/prisma/client.js';
 import { hacherMotDePasse } from '../auth-admin/auth-admin.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { ConnexionClientDto, InscriptionDto, ReinitialisationDto } from './auth-client.dto.js';
-import { mailBienvenueClient, mailCode } from './auth-client.mails.js';
+import type { ActivationDto, ConnexionClientDto, ReinitialisationDto } from './auth-client.dto.js';
+import { mailCode } from './auth-client.mails.js';
 import { AuthVisiteurService, SessionVisiteur } from './auth-visiteur.service.js';
+import { jetonValide } from './invitation.js';
 
 /** Code OTP : 8 chiffres */
 export const LONGUEUR_CODE = 8;
@@ -28,15 +28,11 @@ export const MAX_TENTATIVES = 5;
 
 const MESSAGE_IDENTIFIANTS = 'E-mail ou mot de passe incorrect.';
 const MESSAGE_CODE_EXPIRE = 'Ce code a expiré ou n’est plus valable : demandez-en un nouveau.';
+const MESSAGE_LIEN_EXPIRE =
+  'Ce lien a expiré ou a déjà été utilisé. Utilisez « Mot de passe oublié » pour recevoir un code et choisir votre mot de passe.';
 
-/** Inscription en attente du code, conservée dans codes_otp.inscription */
-interface InscriptionEnAttente {
-  nom: string;
-  prenom: string;
-  societe: string;
-  telephone: string;
-  mot_de_passe_hash: string;
-}
+/** Seul objet d'un code à 8 chiffres : le mot de passe oublié (l'invitation est un lien, pas un code) */
+type ObjetCode = 'mot_de_passe';
 
 type SessionOuverte = { jeton: string; expire_le: Date } & SessionVisiteur;
 
@@ -46,9 +42,9 @@ const empreinteCode = (email: string, objet: ObjetCodeOtp, code: string) =>
   createHash('sha256').update(`${objet}:${email}:${code}`).digest('hex');
 
 /**
- * Espace client : inscription par e-mail validée par un code à 8 chiffres (OTP), attribution
- * du shipping mark, connexion par mot de passe et mot de passe oublié (également par code).
- * La session ouverte est la même que celle des visiteurs connectés avec Google.
+ * Espace client : pas d'inscription libre. Le compte est ouvert par le commercial avec le premier dossier ;
+ * le client choisit son mot de passe depuis le lien d'invitation. Connexion par mot de passe et mot de passe
+ * oublié (code à 8 chiffres). La session ouverte est la même que celle des visiteurs connectés avec Google.
  */
 @Injectable()
 export class AuthClientService {
@@ -61,75 +57,6 @@ export class AuthClientService {
     private readonly mailer: Mailer,
     private readonly sessions: AuthVisiteurService,
   ) {}
-
-  /* ---------- Inscription ---------- */
-
-  /** Enregistre l'inscription en attente et envoie le code. Le compte n'existe qu'après confirmation. */
-  async inscrire(dto: InscriptionDto): Promise<{ email: string; expire_le: Date }> {
-    const email = normaliser(dto.email);
-    if (await this.compteEmail(email)) {
-      throw new ConflictException(
-        'Un compte existe déjà avec cet e-mail : connectez-vous, ou utilisez « Mot de passe oublié ».',
-      );
-    }
-    const inscription: InscriptionEnAttente = {
-      nom: dto.nom,
-      prenom: dto.prenom,
-      societe: dto.societe,
-      telephone: dto.telephone,
-      mot_de_passe_hash: await hacherMotDePasse(dto.mot_de_passe),
-    };
-    const expire_le = await this.envoyerCode(email, 'inscription', inscription);
-    return { email, expire_le };
-  }
-
-  /** Vérifie le code, crée le compte et ouvre la session. Le shipping mark sera attribué par l'équipe commerciale. */
-  async confirmerInscription(saisie: string, code: string): Promise<SessionOuverte> {
-    const email = normaliser(saisie);
-    const ligne = await this.verifierCode(email, 'inscription', code);
-    const i = ligne.inscription as unknown as InscriptionEnAttente | null;
-    if (!i) throw new BadRequestException(MESSAGE_CODE_EXPIRE);
-
-    const utilisateur = await this.creerCompte(email, i);
-    await this.prisma.codeOtp.delete({ where: { id: ligne.id } }).catch(() => {});
-
-    void this.mailer
-      .send(mailBienvenueClient({ email, prenom: i.prenom, shipping_mark: utilisateur.shipping_mark }))
-      .catch((e: unknown) => this.logger.warn(`E-mail de bienvenue non remis : ${String(e)}`));
-
-    return { ...(await this.sessions.ouvrirSession(utilisateur.id, 'email')), utilisateur, methode: 'email' };
-  }
-
-  /**
-   * Crée l'utilisateur (ou complète celui qui s'était déjà connecté avec Google pour commenter)
-   * avec son compte « email ». Pas de shipping mark ici : l'équipe commerciale l'attribue depuis
-   * le back-office (un éventuel shipping mark déjà attribué est conservé).
-   */
-  private async creerCompte(email: string, i: InscriptionEnAttente): Promise<Utilisateur> {
-    try {
-      return await this.prisma.$transaction(async (tx) => {
-        const existant = await tx.utilisateur.findUnique({ where: { email } });
-        const donnees = { nom: i.nom, prenom: i.prenom, societe: i.societe, telephone_whatsapp: i.telephone };
-        const utilisateur = existant
-          ? await tx.utilisateur.update({ where: { id: existant.id }, data: donnees })
-          : await tx.utilisateur.create({ data: { ...donnees, email } });
-        await tx.compteSocial.create({
-          data: {
-            utilisateur_id: utilisateur.id,
-            fournisseur: 'email',
-            identifiant_externe: email,
-            mot_de_passe_hash: i.mot_de_passe_hash,
-          },
-        });
-        return utilisateur;
-      });
-    } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-        throw new ConflictException('Un compte existe déjà avec cet e-mail : connectez-vous.');
-      }
-      throw e;
-    }
-  }
 
   /* ---------- Connexion ---------- */
 
@@ -173,6 +100,37 @@ export class AuthClientService {
       }),
       this.prisma.sessionUtilisateur.deleteMany({ where: { utilisateur_id: compte.utilisateur.id } }),
       this.prisma.codeOtp.delete({ where: { id: ligne.id } }),
+      // Client invité qui passe par « Mot de passe oublié » : le lien d'invitation n'a plus lieu d'être
+      this.prisma.codeOtp.deleteMany({ where: { email, objet: 'invitation' } }),
+    ]);
+    return {
+      ...(await this.sessions.ouvrirSession(compte.utilisateur.id, 'email')),
+      utilisateur: compte.utilisateur,
+      methode: 'email',
+    };
+  }
+
+  /* ---------- Invitation (compte ouvert par le commercial) ---------- */
+
+  /**
+   * Lien « Créez votre mot de passe » : vérifie le jeton, enregistre le mot de passe, supprime
+   * l'invitation (le lien ne sert qu'une fois) et connecte le client.
+   */
+  async activerInvitation(dto: ActivationDto): Promise<SessionOuverte> {
+    const email = normaliser(dto.email);
+    const ligne = await this.prisma.codeOtp.findUnique({ where: { email_objet: { email, objet: 'invitation' } } });
+    if (!ligne || ligne.expire_le.getTime() < Date.now() || !jetonValide(email, dto.jeton, ligne.code_hash)) {
+      throw new BadRequestException(MESSAGE_LIEN_EXPIRE);
+    }
+    const compte = await this.compteEmail(email);
+    if (!compte) throw new BadRequestException(MESSAGE_LIEN_EXPIRE);
+
+    await this.prisma.$transaction([
+      this.prisma.compteSocial.update({
+        where: { id: compte.id },
+        data: { mot_de_passe_hash: await hacherMotDePasse(dto.mot_de_passe) },
+      }),
+      this.prisma.codeOtp.delete({ where: { id: ligne.id } }),
     ]);
     return {
       ...(await this.sessions.ouvrirSession(compte.utilisateur.id, 'email')),
@@ -184,19 +142,16 @@ export class AuthClientService {
   /* ---------- Codes ---------- */
 
   /** « Renvoyer le code » : même délai d'une minute entre deux envois. */
-  async renvoyerCode(saisie: string, objet: ObjetCodeOtp): Promise<{ expire_le: Date | null }> {
+  async renvoyerCode(saisie: string, objet: ObjetCode): Promise<{ expire_le: Date | null }> {
     const email = normaliser(saisie);
     const ligne = await this.prisma.codeOtp.findUnique({ where: { email_objet: { email, objet } } });
-    if (!ligne) {
-      if (objet === 'mot_de_passe') return { expire_le: null };
-      throw new BadRequestException('Aucune inscription en cours pour cet e-mail : remplissez à nouveau le formulaire.');
-    }
-    const inscription = (ligne.inscription ?? undefined) as InscriptionEnAttente | undefined;
-    return { expire_le: await this.envoyerCode(email, objet, inscription) };
+    // Pas de code en cours : même réponse, sans e-mail (ne révèle pas qui a un compte)
+    if (!ligne) return { expire_le: null };
+    return { expire_le: await this.envoyerCode(email, objet) };
   }
 
   /** Crée (ou remplace) le code de cette adresse et l'envoie par e-mail. */
-  private async envoyerCode(email: string, objet: ObjetCodeOtp, inscription?: InscriptionEnAttente): Promise<Date> {
+  private async envoyerCode(email: string, objet: ObjetCode): Promise<Date> {
     const maintenant = Date.now();
     const precedent = await this.prisma.codeOtp.findUnique({ where: { email_objet: { email, objet } } });
     if (precedent && maintenant - precedent.envoye_le.getTime() < DELAI_RENVOI_MS) {
@@ -214,7 +169,6 @@ export class AuthClientService {
       tentatives: 0,
       expire_le,
       envoye_le: new Date(maintenant),
-      inscription: inscription ? (inscription as unknown as Prisma.InputJsonObject) : Prisma.DbNull,
     };
     await this.prisma.$transaction([
       this.prisma.codeOtp.deleteMany({ where: { expire_le: { lt: new Date(maintenant) } } }),
@@ -226,7 +180,7 @@ export class AuthClientService {
     ]);
 
     try {
-      await this.mailer.send(mailCode(email, code, objet, DUREE_CODE_MIN));
+      await this.mailer.send(mailCode(email, code, DUREE_CODE_MIN));
     } catch (e) {
       this.logger.error(`Code ${objet} non remis à l’adresse demandée`, e instanceof Error ? e.stack : String(e));
       // Permet de redemander un code tout de suite

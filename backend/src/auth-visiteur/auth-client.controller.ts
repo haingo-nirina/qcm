@@ -2,10 +2,9 @@ import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import {
-  ConfirmationDto,
+  ActivationDto,
   ConnexionClientDto,
   EmailDto,
-  InscriptionDto,
   ReinitialisationDto,
   RenvoiCodeDto,
 } from './auth-client.dto.js';
@@ -18,7 +17,7 @@ import type { RequeteVisiteur } from './garde-visiteur.js';
 /** Limite anti force brute : 5 requêtes par minute et par adresse IP. */
 const LIMITE = { default: { limit: 5, ttl: 60_000 } };
 
-/** Espace client : inscription par e-mail avec code OTP, connexion, mot de passe oublié. */
+/** Espace client : création du mot de passe (lien d'invitation), connexion, mot de passe oublié. Pas d'inscription libre. */
 @Controller('auth')
 export class AuthClientController {
   constructor(
@@ -26,30 +25,7 @@ export class AuthClientController {
     private readonly sessions: AuthVisiteurService,
   ) {}
 
-  /** POST /api/auth/inscription : envoie le code de confirmation par e-mail. */
-  @Post('inscription')
-  @HttpCode(HttpStatus.OK)
-  @Throttle(LIMITE)
-  inscription(@Body() dto: InscriptionDto, @Req() req: RequeteVisiteur) {
-    verifierOrigine(req.headers.origin);
-    return this.clients.inscrire(dto);
-  }
-
-  /** POST /api/auth/inscription/confirmer : crée le compte, attribue le shipping mark, connecte. */
-  @Post('inscription/confirmer')
-  @HttpCode(HttpStatus.OK)
-  @Throttle(LIMITE)
-  async confirmer(
-    @Body() dto: ConfirmationDto,
-    @Req() req: RequeteVisiteur,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    verifierOrigine(req.headers.origin);
-    const s = await this.clients.confirmerInscription(dto.email, dto.code);
-    return this.poserSession(req, res, s);
-  }
-
-  /** POST /api/auth/code/renvoyer  { email, objet } */
+  /** POST /api/auth/code/renvoyer  { email, objet: 'mot_de_passe' } */
   @Post('code/renvoyer')
   @HttpCode(HttpStatus.OK)
   @Throttle(LIMITE)
@@ -92,6 +68,20 @@ export class AuthClientController {
   ) {
     verifierOrigine(req.headers.origin);
     const s = await this.clients.reinitialiser(dto);
+    return this.poserSession(req, res, s);
+  }
+
+  /** POST /api/auth/invitation/activer  { email, jeton, mot_de_passe } : compte ouvert par le commercial. */
+  @Post('invitation/activer')
+  @HttpCode(HttpStatus.OK)
+  @Throttle(LIMITE)
+  async activer(
+    @Body() dto: ActivationDto,
+    @Req() req: RequeteVisiteur,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    verifierOrigine(req.headers.origin);
+    const s = await this.clients.activerInvitation(dto);
     return this.poserSession(req, res, s);
   }
 

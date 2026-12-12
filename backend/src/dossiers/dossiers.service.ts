@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
-import { mailShippingMarkAttribue } from '../auth-visiteur/auth-client.mails.js';
+import { mailInvitationClient, mailShippingMarkAttribue } from '../auth-visiteur/auth-client.mails.js';
+import { DUREE_INVITATION_JOURS, lienInvitation, nouvelleInvitation } from '../auth-visiteur/invitation.js';
 import { erreurShippingMark, normaliserShippingMark } from '../auth-visiteur/shipping-mark.js';
 import type { AdministrateurPublic } from '../auth-admin/auth-admin.service.js';
 import { Prisma, type StatutDossier } from '../generated/prisma/client.js';
@@ -63,6 +64,21 @@ const CLIENT = {
   select: { id: true, nom: true, prenom: true, societe: true, email: true, telephone_whatsapp: true, shipping_mark: true },
 } as const;
 
+/** Liste « Clients » : compte_active = le client a choisi son mot de passe (sinon invitation en attente). Jamais le hash. */
+const CLIENT_ADMIN = {
+  ...CLIENT.select,
+  bloque: true,
+  created_at: true,
+  _count: { select: { dossiers: true } },
+  comptes_sociaux: { where: { fournisseur: 'email' }, select: { mot_de_passe_hash: true } },
+} satisfies Prisma.UtilisateurSelect;
+
+const versClientAdmin = ({ _count, comptes_sociaux, ...c }: Prisma.UtilisateurGetPayload<{ select: typeof CLIENT_ADMIN }>) => ({
+  ...c,
+  nombre_dossiers: _count.dossiers,
+  compte_active: comptes_sociaux.some((x) => x.mot_de_passe_hash !== null),
+});
+
 const VUE_ADMIN = {
   pays: true,
   utilisateur: CLIENT,
@@ -123,7 +139,7 @@ export class DossiersService {
   }
 
   /**
-   * Clients inscrits avec le formulaire de l'espace client (pas les simples connexions Google ou Facebook),
+   * Clients de l'espace client (compte « email », ouvert par le commercial ; pas les simples connexions Google ou Facebook),
    * avec leur nombre de dossiers : d'abord ceux qui attendent leur shipping mark, puis les plus récents.
    * Jamais de mot de passe.
    */
@@ -131,19 +147,24 @@ export class DossiersService {
     const clients = await this.prisma.utilisateur.findMany({
       where: { comptes_sociaux: { some: { fournisseur: 'email' } } },
       orderBy: { created_at: 'desc' },
-      select: {
-        ...CLIENT.select,
-        bloque: true,
-        created_at: true,
-        _count: { select: { dossiers: true } },
-      },
+      select: CLIENT_ADMIN,
     });
     return clients
-      .map(({ _count, ...c }) => ({ ...c, nombre_dossiers: _count.dossiers }))
+      .map(versClientAdmin)
       .sort((a, b) => Number(a.shipping_mark !== null) - Number(b.shipping_mark !== null));
   }
 
-  /** Client correspondant à un shipping mark (création d'un dossier). */
+  /**
+   * Client correspondant à un e-mail (création d'un dossier). 404 : nouveau client, son compte sera créé avec le dossier.
+   * compte_active = false : il n'a pas encore choisi son mot de passe (il recevra à nouveau le lien d'invitation).
+   */
+  async clientParEmail(saisie: string) {
+    const client = await this.prisma.utilisateur.findUnique({ where: { email: saisie.trim().toLowerCase() }, select: CLIENT_ADMIN });
+    if (!client) throw new NotFoundException('Aucun client avec cet e-mail : son compte sera créé avec le dossier.');
+    return versClientAdmin(client);
+  }
+
+  /** Client correspondant à un shipping mark. */
   async clientParShippingMark(saisie: string) {
     const client = await this.prisma.utilisateur.findUnique({ where: { shipping_mark: normaliserShippingMark(saisie) }, ...CLIENT });
     if (!client) throw new NotFoundException('Aucun client avec ce shipping mark. Vérifiez l’orthographe (ex. KOTO-QCM).');
@@ -197,21 +218,60 @@ export class DossiersService {
   }
 
   private async clientAdmin(id: number) {
-    const { _count, ...c } = await this.prisma.utilisateur.findUniqueOrThrow({
-      where: { id },
-      select: { ...CLIENT.select, bloque: true, created_at: true, _count: { select: { dossiers: true } } },
-    });
-    return { ...c, nombre_dossiers: _count.dossiers };
+    return versClientAdmin(await this.prisma.utilisateur.findUniqueOrThrow({ where: { id }, select: CLIENT_ADMIN }));
   }
 
-  /** Ouvre un dossier (commercial). Le numéro est généré s'il n'est pas saisi. */
+  /**
+   * Ouvre un dossier (commercial), en une seule transaction (tout ou rien) :
+   * 1. le client : retrouvé par son e-mail, sinon inséré, et on récupère son id ;
+   * 2. s'il n'a pas encore de mot de passe : son compte « email » (sans mot de passe) et le jeton d'invitation ;
+   * 3. le dossier, rattaché à l'id du client, avec son historique. Le numéro est généré s'il n'est pas saisi.
+   * Si une étape échoue, rien n'est enregistré. Les e-mails partent après la validation : lien « Créez votre
+   * mot de passe » pour un client qui n'en a pas encore, sinon l'e-mail de suivi habituel.
+   */
   async creer(dto: CreationDossierDto) {
-    const client = await this.clientParShippingMark(dto.shipping_mark);
+    const email = dto.email.trim().toLowerCase();
+    const mark = dto.shipping_mark ? normaliserShippingMark(dto.shipping_mark) : null;
+    const invalide = mark && erreurShippingMark(mark);
+    if (invalide) throw new BadRequestException(invalide);
     const statut = calculerStatut('commercial', 'creation_dossier', this.donneesCommercial(dto));
+
     let cree;
     try {
       cree = await this.prisma.$transaction(async (tx) => {
-        const d = await tx.dossier.create({
+        // 1. Le client : existant, ou inséré (son id sert au rattachement du dossier)
+        const choix = { id: true, prenom: true, comptes_sociaux: { where: { fournisseur: 'email' }, select: { mot_de_passe_hash: true } } } as const;
+        let client = await tx.utilisateur.findUnique({ where: { email }, select: choix });
+        if (!client) {
+          if (!dto.nom) throw new BadRequestException('Nouveau client : indiquez au moins son nom.');
+          if (mark) {
+            const titulaire = await tx.utilisateur.findUnique({ where: { shipping_mark: mark }, select: { nom: true, prenom: true } });
+            if (titulaire) throw this.markPris(mark, titulaire);
+          }
+          client = await tx.utilisateur.create({
+            data: { email, nom: dto.nom, prenom: dto.prenom, societe: dto.societe, telephone_whatsapp: dto.telephone, shipping_mark: mark },
+            select: choix,
+          });
+        }
+
+        // 2. Compte « email » sans mot de passe + jeton d'invitation (remplace un lien précédent)
+        let jeton: string | null = null;
+        const compte = client.comptes_sociaux[0];
+        if (!compte) {
+          await tx.compteSocial.create({ data: { utilisateur_id: client.id, fournisseur: 'email', identifiant_externe: email } });
+        }
+        if (!compte?.mot_de_passe_hash) {
+          const invitation = nouvelleInvitation(email);
+          await tx.codeOtp.upsert({
+            where: { email_objet: { email, objet: 'invitation' } },
+            create: { email, objet: 'invitation', ...invitation.ligne },
+            update: invitation.ligne,
+          });
+          jeton = invitation.jeton;
+        }
+
+        // 3. Le dossier, rattaché au client
+        let d = await tx.dossier.create({
           data: {
             ...this.donneesCommercial(dto),
             numero: dto.numero ?? `tmp-${randomUUID()}`,
@@ -221,16 +281,41 @@ export class DossiersService {
           },
           include: { etapes: true },
         });
-        if (dto.numero) return d;
-        const numero = `QCM-${String(d.created_at.getUTCFullYear()).slice(2)}-${String(d.id).padStart(4, '0')}`;
-        return tx.dossier.update({ where: { id: d.id }, data: { numero }, include: { etapes: true } });
+        if (!dto.numero) {
+          const numero = `QCM-${String(d.created_at.getUTCFullYear()).slice(2)}-${String(d.id).padStart(4, '0')}`;
+          d = await tx.dossier.update({ where: { id: d.id }, data: { numero }, include: { etapes: true } });
+        }
+        return { dossier: d, jeton, prenom: client.prenom };
       });
     } catch (e) {
-      throw this.doublon(e);
+      throw this.doublon(e, mark);
     }
-    if (dto.notifier) await this.notifier(cree.id, cree.etapes.find((e) => e.statut === statut)?.id);
-    await this.prevenirEquipe(cree.id, cree.etapes.map((e) => e.statut));
-    return this.lire(cree.id);
+
+    const { dossier, jeton } = cree;
+    let invitation: 'envoyee' | 'echec' | null = null;
+    if (jeton) {
+      invitation = await this.inviter(email, cree.prenom, dossier.numero, jeton);
+    } else if (dto.notifier) {
+      await this.notifier(dossier.id, dossier.etapes.find((e) => e.statut === statut)?.id);
+    }
+    await this.prevenirEquipe(dossier.id, dossier.etapes.map((e) => e.statut));
+    return { ...(await this.lire(dossier.id)), invitation };
+  }
+
+  /**
+   * Lien « Créez votre mot de passe ». Un échec d'envoi n'annule pas le dossier : il est signalé au commercial,
+   * et le client peut toujours passer par « Mot de passe oublié » (son compte existe).
+   */
+  private async inviter(email: string, prenom: string | null, numero_dossier: string, jeton: string) {
+    try {
+      await this.mailer.send(
+        mailInvitationClient({ email, prenom, numero_dossier, lien: lienInvitation(email, jeton), jours: DUREE_INVITATION_JOURS }),
+      );
+      return 'envoyee' as const;
+    } catch (e) {
+      this.logger.warn(`E-mail d’invitation du dossier ${numero_dossier} non remis : ${e instanceof Error ? e.message : String(e)}`);
+      return 'echec' as const;
+    }
   }
 
   enregistrerCommercial(id: number, dto: CommercialDto) {
@@ -341,8 +426,14 @@ export class DossiersService {
     }
   }
 
-  private doublon(e: unknown) {
+  /** Contrainte unique violée (y compris par deux enregistrements simultanés) : message selon le champ. */
+  private doublon(e: unknown, mark?: string | null) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+      const champ = JSON.stringify(e.meta ?? {});
+      if (mark && champ.includes('shipping_mark')) return this.markPris(mark);
+      if (champ.includes('email') || champ.includes('identifiant_externe')) {
+        return new ConflictException('Ce client vient d’être créé par ailleurs : vérifiez son e-mail et réessayez.');
+      }
       return new ConflictException('Ce numéro de dossier est déjà utilisé.');
     }
     return e;

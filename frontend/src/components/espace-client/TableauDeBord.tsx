@@ -98,11 +98,12 @@ export function TableauDeBord() {
           <section className="pop flex flex-col items-center gap-4 rounded-3xl bg-white px-5 py-7 text-center" style={delai(80)}>
             <h3 className="m-0 text-lg text-navy">Votre shipping mark</h3>
             <p className="m-0 max-w-[520px] text-sm text-subtle">
-              Vous êtes connecté avec Google. Pour obtenir votre shipping mark et suivre vos dossiers, créez votre compte
-              client avec la même adresse e-mail.
+              Vous êtes connecté avec Google. Votre compte client (shipping mark et suivi de vos dossiers) est créé par
+              notre équipe commerciale à l’ouverture de votre premier dossier : vous recevrez alors un e-mail pour créer
+              votre mot de passe.
             </p>
-            <Link href="/espace-client/inscription" className="btn btn-n btn-sm">
-              Créer mon compte client
+            <Link href="/contact" className="btn btn-n btn-sm">
+              Contacter notre équipe
             </Link>
           </section>
         )

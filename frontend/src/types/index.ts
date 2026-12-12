@@ -364,6 +364,8 @@ export interface ClientAdmin extends ClientDossier {
   bloque: boolean;
   created_at: DateISO;
   nombre_dossiers: number;
+  /** false : compte ouvert par le commercial, le client n'a pas encore choisi son mot de passe (invitation envoyée) */
+  compte_active: boolean;
 }
 
 /** Dossier vu du back-office : toutes les informations, le client et l'envoi des e-mails. */

@@ -63,7 +63,7 @@ export type DepartGroupage = Prisma.DepartGroupageModel
 export type Utilisateur = Prisma.UtilisateurModel
 /**
  * Model CodeOtp
- * Code à 6 chiffres envoyé par e-mail (inscription, mot de passe oublié). Seule son empreinte est stockée.
+ * Code envoyé par e-mail (inscription, mot de passe oublié) ou jeton du lien d'invitation. Seule son empreinte est stockée.
  */
 export type CodeOtp = Prisma.CodeOtpModel
 /**

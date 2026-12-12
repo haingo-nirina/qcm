@@ -49,8 +49,8 @@ function proposerMark(c: Pick<ClientAdmin, "nom" | "prenom">, pris: ReadonlySet<
 }
 
 /**
- * Rubrique Clients : les clients inscrits avec le formulaire de l'espace client.
- * Le shipping mark n'est pas généré à l'inscription : le commercial l'attribue ici (unique, vérifié par l'API).
+ * Rubrique Clients : les clients de l'espace client (comptes ouverts par le commercial avec un dossier).
+ * Le shipping mark est attribué par le commercial, à la création du dossier ou ici (unique, vérifié par l'API).
  */
 export function ClientsListe() {
   const pathname = usePathname();
@@ -143,7 +143,7 @@ export function ClientsListe() {
                       <th scope="col">Client</th>
                       <th scope="col">Contact</th>
                       <th scope="col">Shipping mark</th>
-                      <th scope="col">Inscription</th>
+                      <th scope="col">Création</th>
                       <th scope="col">Dossiers</th>
                       <th scope="col">Statut</th>
                     </tr>
@@ -215,8 +215,10 @@ export function ClientsListe() {
                         <td>
                           {c.bloque ? (
                             <Pill ton="rouge">Bloqué</Pill>
-                          ) : (
+                          ) : c.compte_active ? (
                             <Pill ton="vert">Actif</Pill>
+                          ) : (
+                            <Pill ton="bleu">Invitation envoyée</Pill>
                           )}
                         </td>
                       </tr>

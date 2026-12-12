@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Icon } from "@/components/ui/Icon";
 import type { Service } from "@/content/services";
 import { cn } from "@/lib/cn";
@@ -24,12 +25,28 @@ export function ServiceDetail({ service, inverse }: Props) {
         aria-hidden="true"
         className="card relative flex h-[260px] min-w-0 flex-[1_1_380px] items-center justify-center overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,#0A2463,#1E56C8)] text-white sm:h-[320px]"
       >
-        <span className="absolute left-7 top-[18px] font-display text-[90px] font-extrabold text-white/12">
-          {service.numero}
-        </span>
-        <span className="ico float flex h-[120px] w-[120px] items-center justify-center rounded-[34px] bg-orange text-navy-deep">
-          <Icon name={service.icone} size={60} strokeWidth={1.6} />
-        </span>
+        {service.image && (
+          <>
+            <Image
+              src={service.image.src}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+              style={{ objectPosition: service.image.position }}
+            />
+          </>
+        )}
+        {!service.image && (
+          <span className="absolute left-7 top-[18px] font-display text-[90px] font-extrabold text-white/12">
+            {service.numero}
+          </span>
+        )}
+        {!service.image && (
+          <span className="ico float flex h-[120px] w-[120px] items-center justify-center rounded-[34px] bg-orange text-navy-deep">
+            <Icon name={service.icone} size={60} strokeWidth={1.6} />
+          </span>
+        )}
       </div>
 
       <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-4">

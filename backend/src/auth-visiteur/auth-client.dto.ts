@@ -19,52 +19,12 @@ const NouveauMotDePasse = () => (cible: object, cle: string) => {
   MaxLength(128, { message: 'Mot de passe trop long (128 caractères maximum).' })(cible, cle);
 };
 
-export class InscriptionDto {
-  @Nettoyer()
-  @IsString({ message: 'Indiquez votre nom.' })
-  @MinLength(1, { message: 'Indiquez votre nom.' })
-  @MaxLength(60)
-  nom: string;
-
-  @Nettoyer()
-  @IsString({ message: 'Indiquez votre prénom.' })
-  @MinLength(1, { message: 'Indiquez votre prénom.' })
-  @MaxLength(60)
-  prenom: string;
-
-  @Email()
-  email: string;
-
-  @Nettoyer()
-  @IsString({ message: 'Indiquez le nom de votre société.' })
-  @MinLength(1, { message: 'Indiquez le nom de votre société.' })
-  @MaxLength(100)
-  societe: string;
-
-  @Nettoyer()
-  @IsString({ message: 'Indiquez votre numéro de téléphone.' })
-  // Chiffres, espaces, +, tirets, points et parenthèses ; 8 à 20 caractères (ex. +261 34 12 345 67)
-  @Matches(/^\+?[\d\s().-]{8,20}$/, { message: 'Indiquez un numéro de téléphone valide (ex. +261 34 12 345 67).' })
-  telephone: string;
-
-  @NouveauMotDePasse()
-  mot_de_passe: string;
-}
-
-export class ConfirmationDto {
-  @Email()
-  email: string;
-
-  @Code()
-  code: string;
-}
-
 export class RenvoiCodeDto {
   @Email()
   email: string;
 
-  @IsIn(['inscription', 'mot_de_passe'])
-  objet: 'inscription' | 'mot_de_passe';
+  @IsIn(['mot_de_passe'])
+  objet: 'mot_de_passe';
 }
 
 export class ConnexionClientDto {
@@ -88,6 +48,19 @@ export class ReinitialisationDto {
 
   @Code()
   code: string;
+
+  @NouveauMotDePasse()
+  mot_de_passe: string;
+}
+
+/** Lien d'invitation : jeton reçu par e-mail + mot de passe choisi. */
+export class ActivationDto {
+  @Email()
+  email: string;
+
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{43}$/, { message: 'Lien invalide : ouvrez-le à nouveau depuis l’e-mail reçu.' })
+  jeton: string;
 
   @NouveauMotDePasse()
   mot_de_passe: string;

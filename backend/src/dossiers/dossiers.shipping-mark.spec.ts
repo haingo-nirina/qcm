@@ -17,7 +17,7 @@ const prisma = {
       clients.find((c) => c.shipping_mark === where.shipping_mark) ?? null,
     findUniqueOrThrow: async ({ where }: { where: { id: number } }) => {
       const { client: _, ...c } = clients.find((x) => x.id === where.id)!;
-      return { ...c, _count: { dossiers: 0 } };
+      return { ...c, _count: { dossiers: 0 }, comptes_sociaux: [{ mot_de_passe_hash: 'h' }] };
     },
     update: async ({ where, data }: { where: { id: number }; data: Partial<Client> }) =>
       Object.assign(clients.find((c) => c.id === where.id)!, data),

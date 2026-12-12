@@ -4,14 +4,9 @@ import { bouton, miseEnPage, NAVY, ORANGE, urlSite } from '../abonnes/abonnes.ma
 const pied = html`Quick Cargo Madagascar · Antananarivo<br>
   Cet e-mail concerne votre espace client : il n’est pas publicitaire.`;
 
-/** Code à 8 chiffres (inscription ou mot de passe oublié). */
-export function mailCode(
-  email: string,
-  code: string,
-  objet: 'inscription' | 'mot_de_passe',
-  minutes: number,
-): MailContent & { to: string } {
-  const titre = objet === 'inscription' ? 'Confirmez votre inscription' : 'Réinitialisez votre mot de passe';
+/** Code à 8 chiffres (mot de passe oublié). */
+export function mailCode(email: string, code: string, minutes: number): MailContent & { to: string } {
+  const titre = 'Réinitialisez votre mot de passe';
   return {
     to: email,
     subject: `${code} : votre code Quick Cargo Madagascar`,
@@ -49,30 +44,35 @@ function blocShippingMark(mark: string) {
 }
 
 /**
- * Bienvenue après l'inscription. Le shipping mark est attribué ensuite par l'équipe commerciale :
- * l'e-mail l'annonce (sauf s'il était déjà attribué, auquel cas il le rappelle).
+ * Compte ouvert par le commercial à la création d'un dossier : le client termine la configuration
+ * en choisissant son mot de passe depuis le lien.
  */
-export function mailBienvenueClient(c: { email: string; prenom: string; shipping_mark: string | null }): MailContent & {
-  to: string;
-} {
+export function mailInvitationClient(c: {
+  email: string;
+  prenom: string | null;
+  numero_dossier: string;
+  lien: string;
+  jours: number;
+}): MailContent & { to: string } {
   return {
     to: c.email,
-    subject: c.shipping_mark
-      ? `Bienvenue ${c.prenom} : votre shipping mark est ${c.shipping_mark}`
-      : `Bienvenue ${c.prenom} : votre espace client est prêt`,
+    subject: `Votre espace client Quick Cargo Madagascar : créez votre mot de passe`,
     html: miseEnPage(
       html`
-        <h1 style="margin:0 0 12px;font-size:22px;color:${NAVY}">Bienvenue ${c.prenom} !</h1>
-        ${c.shipping_mark
-          ? html`<p style="margin:0 0 12px">Votre espace client Quick Cargo Madagascar est prêt. Voici votre shipping mark :</p>
-              ${blocShippingMark(c.shipping_mark)}`
-          : html`<p style="margin:0 0 12px">Votre espace client Quick Cargo Madagascar est prêt.</p>
-              <p style="margin:0 0 12px">
-                <strong>Votre shipping mark va vous être attribué par notre équipe commerciale.</strong>
-                Vous le recevrez par e-mail et il apparaîtra dans votre espace client. N’envoyez pas de cartons
-                à notre entrepôt avant de l’avoir reçu.
-              </p>`}
-        ${bouton(`${urlSite()}/espace-client`, 'Ouvrir mon espace client')}
+        <h1 style="margin:0 0 12px;font-size:22px;color:${NAVY}">${c.prenom ? html`Bonjour ${c.prenom},` : 'Bonjour,'}</h1>
+        <p style="margin:0 0 12px">
+          Notre équipe commerciale a ouvert votre dossier <strong>${c.numero_dossier}</strong>.
+          Votre compte client a été initié avec cette adresse e-mail : <strong>${c.email}</strong>.
+        </p>
+        <p style="margin:0 0 12px">
+          Veuillez terminer la configuration de votre compte en créant votre mot de passe. Vous pourrez ensuite
+          suivre vos dossiers depuis votre espace client.
+        </p>
+        ${bouton(c.lien, 'Créer mon mot de passe')}
+        <p style="margin:16px 0 0;font-size:13px;color:#5A6987">
+          Ce lien est valable ${c.jours} jours et ne sert qu’une fois. Passé ce délai, utilisez « Mot de passe oublié »
+          sur la page de connexion de l’espace client.
+        </p>
       `,
       pied,
     ),

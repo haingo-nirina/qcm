@@ -1,6 +1,5 @@
 import type {
   ClientAdmin,
-  ClientDossier,
   Dossier,
   DossierAdmin,
   FiltresDossiers,
@@ -42,10 +41,10 @@ export function getClients(): Promise<ClientAdmin[]> {
   return api.get<ClientAdmin[]>("/admin/clients");
 }
 
-/** Client d'un shipping mark, ou null s'il n'existe pas. API : GET /api/admin/clients/:shippingMark */
-export async function getClientParShippingMark(mark: string): Promise<ClientDossier | null> {
+/** Client d'un e-mail, ou null s'il n'existe pas (nouveau client). API : GET /api/admin/clients/par-email/:email */
+export async function getClientParEmail(email: string): Promise<ClientAdmin | null> {
   try {
-    return await api.get<ClientDossier>(`/admin/clients/${encodeURIComponent(mark.trim())}`);
+    return await api.get<ClientAdmin>(`/admin/clients/par-email/${encodeURIComponent(email.trim())}`);
   } catch (e) {
     if (e instanceof ErreurApi && e.statut === 404) return null;
     throw e;
@@ -70,9 +69,24 @@ export async function attribuerShippingMark(id: Id, shipping_mark: string, notif
   return r;
 }
 
-/** Ouvre un dossier (numéro généré si vide). API : POST /api/admin/dossiers */
-export function creerDossier(s: SaisieCommercial & { shipping_mark: string; numero: string | null; notifier: boolean }): Promise<DossierAdmin> {
-  return ecrire(() => api.post<DossierAdmin>("/admin/dossiers", s));
+/** Nouveau client : son compte est créé avec le dossier (ignoré si l'e-mail correspond à un client existant). */
+export interface NouveauClient {
+  nom: string | null;
+  prenom: string | null;
+  societe: string | null;
+  telephone: string | null;
+  shipping_mark: string | null;
+}
+
+/** invitation : lien « Créez votre mot de passe » envoyé (ou en échec) au client qui n'a pas encore de mot de passe. */
+export type DossierCree = DossierAdmin & { invitation: "envoyee" | "echec" | null };
+
+/**
+ * Ouvre un dossier (numéro généré si vide). Le client est retrouvé par son e-mail ; s'il n'existe pas, l'API le crée
+ * dans la même transaction que le dossier (tout ou rien). API : POST /api/admin/dossiers
+ */
+export function creerDossier(s: SaisieCommercial & NouveauClient & { email: string; numero: string | null; notifier: boolean }): Promise<DossierCree> {
+  return ecrire(() => api.post<DossierCree>("/admin/dossiers", s));
 }
 
 type SaisieSection = { commercial: SaisieCommercial; partenaire: SaisiePartenaire; importation: SaisieImportation };

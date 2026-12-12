@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsEmail,
   IsIn,
   IsInt,
   IsNumber,
@@ -71,13 +72,15 @@ export class CommercialDto extends AvecNotification {
   @Jour('Date d’acceptation') date_acceptation: string | null = null;
 }
 
-/** POST /api/admin/dossiers : le client est retrouvé par son shipping mark. */
+/**
+ * POST /api/admin/dossiers : le client est retrouvé par son e-mail. S'il n'existe pas, son compte est
+ * créé dans la même transaction que le dossier (nom obligatoire) et il reçoit le lien pour choisir son mot de passe.
+ */
 export class CreationDossierDto extends CommercialDto {
   @Nettoyer()
-  @IsString({ message: 'Indiquez le shipping mark du client.' })
-  @MinLength(1, { message: 'Indiquez le shipping mark du client.' })
-  @MaxLength(40)
-  shipping_mark: string;
+  @IsEmail({}, { message: 'Indiquez l’e-mail du client.' })
+  @MaxLength(254)
+  email: string;
 
   /** Vide : numéro généré (QCM-26-0012) */
   @NettoyerOuNull()
@@ -85,6 +88,20 @@ export class CreationDossierDto extends CommercialDto {
   @IsString()
   @MaxLength(40, { message: 'Numéro de dossier trop long (40 caractères maximum).' })
   numero: string | null = null;
+
+  // --- Nouveau client uniquement (ignorés si l'e-mail correspond à un client existant)
+  @Texte(60) nom: string | null = null;
+  @Texte(60) prenom: string | null = null;
+  @Texte(100) societe: string | null = null;
+
+  @NettoyerOuNull()
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @Matches(/^\+?[\d\s().-]{8,20}$/, { message: 'Indiquez un numéro de téléphone valide (ex. +261 34 12 345 67).' })
+  telephone: string | null = null;
+
+  /** Facultatif : peut aussi être attribué plus tard depuis la rubrique « Clients » */
+  @Texte(60) shipping_mark: string | null = null;
 }
 
 /** PUT /api/admin/clients/:id/shipping-mark : le commercial attribue (ou modifie) le shipping mark du client. */

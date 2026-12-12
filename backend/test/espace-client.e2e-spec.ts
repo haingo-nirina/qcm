@@ -5,6 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { AuthClientModule } from '../src/auth-visiteur/auth-client.module.js';
 import { AuthVisiteurModule } from '../src/auth-visiteur/auth-visiteur.module.js';
+import { nouvelleInvitation } from '../src/auth-visiteur/invitation.js';
 import { EspaceClientModule } from '../src/espace-client/espace-client.module.js';
 import { configurerApp } from '../src/commun/configurer-app.js';
 import { Prisma } from '../src/generated/prisma/client.js';
@@ -102,7 +103,7 @@ const prisma: Record<string, unknown> = {
 prisma.$transaction = async (arg: unknown) =>
   typeof arg === 'function' ? (arg as (tx: unknown) => Promise<unknown>)(prisma) : Promise.all(arg as Promise<unknown>[]);
 
-describe('Espace client : inscription avec code OTP, shipping mark, connexion', () => {
+describe('Espace client : invitation du commercial, connexion, mot de passe oublié', () => {
   let app: NestExpressApplication;
   const boite = new InMemoryMailTransport();
 
@@ -134,146 +135,139 @@ describe('Espace client : inscription avec code OTP, shipping mark, connexion', 
   });
 
   const post = (url: string, corps: object) => request(app.getHttpServer()).post(`/api/auth/${url}`).set('Origin', ORIGINE).send(corps);
-  const rakoto = { nom: 'Rakoto', prenom: 'Hery', email: 'Hery@Exemple.MG', societe: 'Socimex', telephone: '+261 34 12 345 67', mot_de_passe: 'motdepasse123' };
+  const MDP = 'motdepasse123';
   /** Code à 8 chiffres du dernier e-mail reçu par cette adresse (il est en tête du sujet). */
   const dernierCode = (email: string) => {
     return /^(\d{8})/.exec(String(boite.find({ to: email })?.subject))?.[1] ?? '';
   };
   /** Simule le temps qui passe : le code a été envoyé il y a plus d'une minute. */
   const vieillir = () => codes.forEach((o) => (o.envoye_le = new Date(Date.now() - 61_000)));
-  /** Inscription complète (formulaire puis code reçu par e-mail) ; renvoie la réponse de la confirmation. */
-  async function inscrire(donnees = rakoto) {
-    await post('inscription', donnees).expect(200);
-    return post('inscription/confirmer', { email: donnees.email, code: dernierCode(donnees.email.toLowerCase()) }).expect(200);
+
+  /** Compte ouvert par le commercial avec un dossier : utilisateur, compte « email » sans mot de passe, lien d'invitation. */
+  function compteInvite(email = 'hery@exemple.mg') {
+    const u: U = { id: ++seq, nom: 'Rakoto', prenom: 'Hery', societe: null, telephone_whatsapp: null, shipping_mark: null, email, photo_url: null, bloque: false };
+    users.push(u);
+    comptes.push({ id: ++seq, utilisateur_id: u.id, fournisseur: 'email', identifiant_externe: email, mot_de_passe_hash: null });
+    const { jeton, ligne } = nouvelleInvitation(email);
+    codes.push({ id: ++seq, email, objet: 'invitation', inscription: null, ...ligne });
+    return { u, jeton };
+  }
+  /** Le client invité choisit son mot de passe depuis le lien ; renvoie la réponse (session ouverte). */
+  async function activer(email = 'hery@exemple.mg') {
+    const { jeton } = compteInvite(email);
+    return post('invitation/activer', { email, jeton, mot_de_passe: MDP }).expect(200);
   }
 
-  it('envoie un code, puis crée le compte (sans shipping mark : attribué par le commercial) et connecte le client', async () => {
-    const r = await post('inscription', rakoto).expect(200);
-    expect(r.body.email).toBe('hery@exemple.mg');
-    expect(users).toHaveLength(0); // aucun compte tant que le code n'est pas saisi
-    const code = dernierCode('hery@exemple.mg');
-    expect(code).toMatch(/^\d{8}$/);
-    expect(codes[0].code_hash).not.toContain(code);
+  it('l’inscription libre n’existe plus : le compte est ouvert par le commercial', async () => {
+    await post('inscription', { email: 'hery@exemple.mg' }).expect(404);
+    await post('inscription/confirmer', { email: 'hery@exemple.mg', code: '12345678' }).expect(404);
+    await post('code/renvoyer', { email: 'hery@exemple.mg', objet: 'inscription' }).expect(400);
+  });
 
-    const c = await post('inscription/confirmer', { email: rakoto.email, code }).expect(200);
-    expect(c.body.utilisateur).toMatchObject({ nom: 'Rakoto', prenom: 'Hery', societe: 'Socimex', telephone_whatsapp: '+261 34 12 345 67', shipping_mark: null });
-    expect(c.headers['set-cookie']?.[0]).toMatch(/^qcm_session=.+HttpOnly/);
+  it('lien d’invitation : le client choisit son mot de passe et il est connecté ; le lien ne sert qu’une fois', async () => {
+    const { u, jeton } = compteInvite();
+    // Sans mot de passe, la connexion échoue (message générique)
+    await post('connexion', { email: 'hery@exemple.mg', mot_de_passe: MDP }).expect(401);
+
+    const r = await post('invitation/activer', { email: ' Hery@Exemple.MG', jeton, mot_de_passe: MDP }).expect(200);
+    expect(r.body.utilisateur).toMatchObject({ id: u.id, email: 'hery@exemple.mg' });
+    expect(r.headers['set-cookie']?.[0]).toMatch(/^qcm_session=.+HttpOnly/);
     expect(comptes[0].mot_de_passe_hash).toMatch(/^\$argon2id\$/);
     expect(codes).toHaveLength(0);
-    await vi.waitFor(() => expect(boite.mails.some((m) => String(m.subject).includes('votre espace client est prêt'))).toBe(true));
+
+    const encore = await post('invitation/activer', { email: 'hery@exemple.mg', jeton, mot_de_passe: 'autre-mdp-789' }).expect(400);
+    expect(encore.body.message).toContain('Mot de passe oublié');
+    await post('connexion', { email: 'hery@exemple.mg', mot_de_passe: MDP }).expect(200);
   });
 
-  it('n’attribue aucun shipping mark, même à deux clients du même nom (père et fils Rakoto)', async () => {
-    await inscrire();
-    const r = await inscrire({ ...rakoto, email: 'fils@exemple.mg', prenom: 'Fidy' });
-    expect(r.body.utilisateur.shipping_mark).toBeNull();
-    expect(users.map((u) => u.shipping_mark)).toEqual([null, null]);
-  });
+  it('lien d’invitation refusé : jeton faux, lien expiré, mot de passe trop court, requête hors du site', async () => {
+    const { jeton } = compteInvite();
+    const faux = jeton.startsWith('A') ? `B${jeton.slice(1)}` : `A${jeton.slice(1)}`;
+    await post('invitation/activer', { email: 'hery@exemple.mg', jeton: faux, mot_de_passe: MDP }).expect(400);
+    await post('invitation/activer', { email: 'autre@exemple.mg', jeton, mot_de_passe: MDP }).expect(400);
+    const court = await post('invitation/activer', { email: 'hery@exemple.mg', jeton, mot_de_passe: 'court' }).expect(400);
+    expect(JSON.stringify(court.body)).toContain('8 caractères');
+    await request(app.getHttpServer()).post('/api/auth/invitation/activer').send({ email: 'hery@exemple.mg', jeton, mot_de_passe: MDP }).expect(403);
 
-  it('conserve le shipping mark déjà attribué', async () => {
-    users.push({ id: ++seq, nom: 'Rakoto', prenom: null, societe: null, telephone_whatsapp: null, shipping_mark: 'RAKOTO-HERY-QCM', email: 'hery@exemple.mg', photo_url: null, bloque: false });
-    const r = await inscrire();
-    expect(r.body.utilisateur.shipping_mark).toBe('RAKOTO-HERY-QCM');
-    await vi.waitFor(() => expect(boite.mails.some((m) => String(m.subject).includes('RAKOTO-HERY-QCM'))).toBe(true));
-  });
-
-  it('refuse un e-mail qui a déjà un compte', async () => {
-    await inscrire();
-    const r = await post('inscription', rakoto).expect(409);
-    expect(r.body.message).toContain('existe déjà');
-  });
-
-  it('compte les codes faux et invalide le code après 5 essais', async () => {
-    await post('inscription', rakoto).expect(200);
-    const bon = dernierCode('hery@exemple.mg');
-    const faux = bon === '00000000' ? '11111111' : '00000000';
-    const r = await post('inscription/confirmer', { email: rakoto.email, code: faux }).expect(400);
-    expect(r.body.message).toBe('Code incorrect. Il vous reste 4 essais.');
-    for (let i = 0; i < 4; i++) await post('inscription/confirmer', { email: rakoto.email, code: faux }).expect(400);
-    const fin = await post('inscription/confirmer', { email: rakoto.email, code: bon }).expect(400);
-    expect(fin.body.message).toContain('expiré');
-    expect(users).toHaveLength(0);
-  });
-
-  it('refuse un code expiré', async () => {
-    await post('inscription', rakoto).expect(200);
     codes[0].expire_le = new Date(Date.now() - 1000);
-    await post('inscription/confirmer', { email: rakoto.email, code: dernierCode('hery@exemple.mg') }).expect(400);
-  });
-
-  it('renvoie un nouveau code, pas plus d’une fois par minute', async () => {
-    await post('inscription', rakoto).expect(200);
-    const premier = dernierCode('hery@exemple.mg');
-    const trop = await post('code/renvoyer', { email: rakoto.email, objet: 'inscription' }).expect(429);
-    expect(trop.body.message).toContain('Patientez');
-    vieillir();
-    await post('code/renvoyer', { email: rakoto.email, objet: 'inscription' }).expect(200);
-    expect(boite.mails).toHaveLength(2);
-    const second = dernierCode('hery@exemple.mg');
-    if (second !== premier) {
-      await post('inscription/confirmer', { email: rakoto.email, code: premier }).expect(400);
-    }
-    await post('inscription/confirmer', { email: rakoto.email, code: second }).expect(200);
-  });
-
-  it('valide les champs du formulaire', async () => {
-    const r = await post('inscription', { ...rakoto, societe: ' ', telephone: 'abc', mot_de_passe: 'court' }).expect(400);
-    expect(JSON.stringify(r.body)).toContain('société');
-    expect(JSON.stringify(r.body)).toContain('téléphone valide');
-    expect(JSON.stringify(r.body)).toContain('8 caractères');
-    await post('inscription/confirmer', { email: rakoto.email, code: '12ab5678' }).expect(400);
-  });
-
-  it('refuse une requête qui ne vient pas du site (CSRF)', async () => {
-    await request(app.getHttpServer()).post('/api/auth/inscription').send(rakoto).expect(403);
+    await post('invitation/activer', { email: 'hery@exemple.mg', jeton, mot_de_passe: MDP }).expect(400);
+    expect(comptes[0].mot_de_passe_hash).toBeNull();
   });
 
   it('connexion par e-mail et mot de passe', async () => {
-    await inscrire();
-    const ok = await post('connexion', { email: ' HERY@exemple.mg', mot_de_passe: rakoto.mot_de_passe }).expect(200);
+    await activer();
+    const ok = await post('connexion', { email: ' HERY@exemple.mg', mot_de_passe: MDP }).expect(200);
     expect(ok.body.utilisateur.shipping_mark).toBeNull();
     const cookie = ok.headers['set-cookie']![0].split(';')[0];
     const s = await request(app.getHttpServer()).get('/api/auth/session').set('Cookie', cookie).expect(200);
     expect(s.body).toMatchObject({ methode: 'email', compte_client: true, utilisateur: { email: 'hery@exemple.mg' } });
 
-    const ko = await post('connexion', { email: rakoto.email, mot_de_passe: 'mauvais-mdp' }).expect(401);
+    const ko = await post('connexion', { email: 'hery@exemple.mg', mot_de_passe: 'mauvais-mdp' }).expect(401);
     expect(ko.body.message).toBe('E-mail ou mot de passe incorrect.');
     await post('connexion', { email: 'inconnu@exemple.mg', mot_de_passe: 'peu-importe' }).expect(401);
+    await request(app.getHttpServer()).post('/api/auth/connexion').send({ email: 'hery@exemple.mg', mot_de_passe: MDP }).expect(403);
   });
 
   it('mot de passe oublié : code par e-mail, nouveau mot de passe, anciennes sessions fermées', async () => {
-    await inscrire();
+    await activer();
     expect(sessions).toHaveLength(1);
     boite.clear();
 
     await post('mot-de-passe-oublie', { email: 'inconnu@exemple.mg' }).expect(204);
     expect(boite.mails).toHaveLength(0); // même réponse, mais aucun e-mail
 
-    await post('mot-de-passe-oublie', { email: rakoto.email }).expect(204);
-    await post('mot-de-passe-oublie', { email: rakoto.email }).expect(204); // trop rapproché : ignoré sans erreur
+    await post('mot-de-passe-oublie', { email: 'hery@exemple.mg' }).expect(204);
+    await post('mot-de-passe-oublie', { email: 'hery@exemple.mg' }).expect(204); // trop rapproché : ignoré sans erreur
     expect(boite.mails).toHaveLength(1);
     const code = dernierCode('hery@exemple.mg');
 
-    await post('mot-de-passe/reinitialiser', { email: rakoto.email, code, mot_de_passe: 'nouveau-mdp-456' }).expect(200);
+    await post('mot-de-passe/reinitialiser', { email: 'hery@exemple.mg', code, mot_de_passe: 'nouveau-mdp-456' }).expect(200);
     expect(sessions).toHaveLength(1); // l'ancienne session est fermée, la nouvelle ouverte
-    await post('connexion', { email: rakoto.email, mot_de_passe: rakoto.mot_de_passe }).expect(401);
-    await post('connexion', { email: rakoto.email, mot_de_passe: 'nouveau-mdp-456' }).expect(200);
+    await post('connexion', { email: 'hery@exemple.mg', mot_de_passe: MDP }).expect(401);
+    await post('connexion', { email: 'hery@exemple.mg', mot_de_passe: 'nouveau-mdp-456' }).expect(200);
     // Le code ne sert qu'une fois
-    await post('mot-de-passe/reinitialiser', { email: rakoto.email, code, mot_de_passe: 'encore-un-autre' }).expect(400);
+    await post('mot-de-passe/reinitialiser', { email: 'hery@exemple.mg', code, mot_de_passe: 'encore-un-autre' }).expect(400);
   });
 
-  it('complète le compte d’un visiteur déjà connecté avec Google (même e-mail)', async () => {
-    users.push({ id: ++seq, nom: 'Hery Rakoto', prenom: null, societe: null, telephone_whatsapp: null, shipping_mark: null, email: 'hery@exemple.mg', photo_url: 'https://lh3/p', bloque: false });
-    comptes.push({ id: ++seq, utilisateur_id: users[0].id, fournisseur: 'google', identifiant_externe: 'g-1', mot_de_passe_hash: null });
-    const r = await inscrire();
-    expect(users).toHaveLength(1);
-    expect(r.body.utilisateur).toMatchObject({ id: users[0].id, shipping_mark: null, photo_url: 'https://lh3/p' });
-    expect(comptes.map((c) => c.fournisseur).sort()).toEqual(['email', 'google']);
+  it('mot de passe oublié avant d’avoir ouvert le lien d’invitation : le compte est activé, le lien supprimé', async () => {
+    compteInvite();
+    await post('mot-de-passe-oublie', { email: 'hery@exemple.mg' }).expect(204);
+    await post('mot-de-passe/reinitialiser', { email: 'hery@exemple.mg', code: dernierCode('hery@exemple.mg'), mot_de_passe: MDP }).expect(200);
+    expect(comptes[0].mot_de_passe_hash).toMatch(/^\$argon2id\$/);
+    expect(codes).toHaveLength(0);
+  });
+
+  it('compte les codes faux et invalide le code après 5 essais', async () => {
+    await activer();
+    await post('mot-de-passe-oublie', { email: 'hery@exemple.mg' }).expect(204);
+    const bon = dernierCode('hery@exemple.mg');
+    const faux = bon === '00000000' ? '11111111' : '00000000';
+    const corps = (code: string) => ({ email: 'hery@exemple.mg', code, mot_de_passe: 'nouveau-mdp-456' });
+    const r = await post('mot-de-passe/reinitialiser', corps(faux)).expect(400);
+    expect(r.body.message).toBe('Code incorrect. Il vous reste 4 essais.');
+    for (let i = 0; i < 4; i++) await post('mot-de-passe/reinitialiser', corps(faux)).expect(400);
+    const fin = await post('mot-de-passe/reinitialiser', corps(bon)).expect(400);
+    expect(fin.body.message).toContain('expiré');
+    await post('mot-de-passe/reinitialiser', corps('12ab5678')).expect(400);
+  });
+
+  it('renvoie un nouveau code, pas plus d’une fois par minute', async () => {
+    await activer();
+    await post('mot-de-passe-oublie', { email: 'hery@exemple.mg' }).expect(204);
+    const premier = dernierCode('hery@exemple.mg');
+    const trop = await post('code/renvoyer', { email: 'hery@exemple.mg', objet: 'mot_de_passe' }).expect(429);
+    expect(trop.body.message).toContain('Patientez');
+    vieillir();
+    await post('code/renvoyer', { email: 'hery@exemple.mg', objet: 'mot_de_passe' }).expect(200);
+    const second = dernierCode('hery@exemple.mg');
+    const corps = (code: string) => ({ email: 'hery@exemple.mg', code, mot_de_passe: 'nouveau-mdp-456' });
+    if (second !== premier) await post('mot-de-passe/reinitialiser', corps(premier)).expect(400);
+    await post('mot-de-passe/reinitialiser', corps(second)).expect(200);
   });
 
   it('étiquette PDF : réservée au client connecté, une fois son shipping mark attribué', async () => {
     await request(app.getHttpServer()).get('/api/espace-client/etiquette.pdf').expect(401);
-    const c = await inscrire();
+    const c = await activer();
     const cookie = c.headers['set-cookie']![0].split(';')[0];
     const attente = await request(app.getHttpServer()).get('/api/espace-client/etiquette.pdf').set('Cookie', cookie).expect(404);
     expect(attente.body.message).toContain('pas encore été attribué');

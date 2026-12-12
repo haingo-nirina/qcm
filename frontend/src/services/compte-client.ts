@@ -5,30 +5,12 @@ import { api, urlApi } from "./api";
 export const URL_ETIQUETTE = urlApi("/espace-client/etiquette.pdf");
 
 /**
- * Espace client : inscription par e-mail validée par un code à 8 chiffres (OTP), connexion,
- * mot de passe oublié. La session est le même cookie httpOnly que pour les visiteurs Google.
+ * Espace client : pas d'inscription libre. Le compte est ouvert par le commercial avec le premier dossier,
+ * le client crée son mot de passe depuis le lien reçu par e-mail. Connexion, mot de passe oublié (code à 8 chiffres).
+ * La session est le même cookie httpOnly que pour les visiteurs Google.
  */
 
-export interface DonneesInscription {
-  nom: string;
-  prenom: string;
-  email: string;
-  societe: string;
-  telephone: string;
-  mot_de_passe: string;
-}
-
-export type ObjetCode = "inscription" | "mot_de_passe";
-
-/** Envoie le code de confirmation par e-mail. API : POST /api/auth/inscription */
-export function inscrire(d: DonneesInscription) {
-  return api.post<{ email: string; expire_le: string }>("/auth/inscription", d);
-}
-
-/** Crée le compte (shipping mark attribué) et connecte. API : POST /api/auth/inscription/confirmer */
-export function confirmerInscription(email: string, code: string) {
-  return api.post<Session>("/auth/inscription/confirmer", { email, code });
-}
+export type ObjetCode = "mot_de_passe";
 
 /** API : POST /api/auth/code/renvoyer */
 export function renvoyerCode(email: string, objet: ObjetCode) {
@@ -43,6 +25,11 @@ export function connexionClient(email: string, mot_de_passe: string) {
 /** Envoie un code si un compte existe (réponse identique sinon). API : POST /api/auth/mot-de-passe-oublie */
 export function motDePasseOublie(email: string) {
   return api.post<void>("/auth/mot-de-passe-oublie", { email });
+}
+
+/** Compte ouvert par le commercial : mot de passe choisi depuis le lien de l'e-mail, puis connecté. API : POST /api/auth/invitation/activer */
+export function activerCompte(email: string, jeton: string, mot_de_passe: string) {
+  return api.post<Session>("/auth/invitation/activer", { email, jeton, mot_de_passe });
 }
 
 /** API : POST /api/auth/mot-de-passe/reinitialiser */

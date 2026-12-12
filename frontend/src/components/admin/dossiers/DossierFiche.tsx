@@ -36,7 +36,7 @@ export function DossierFiche({ dossier: d, pays, onFermer }: { dossier: DossierA
             Dossier {d.numero}
           </h2>
           <p className="m-0 mt-1 text-sm text-[#5A6987]">
-            <strong className="text-[#0A2463]">{d.utilisateur.shipping_mark}</strong> · {client}
+            <strong className="text-[#0A2463]">{d.utilisateur.shipping_mark ?? "Shipping mark à attribuer"}</strong> · {client}
             {d.utilisateur.societe && <> · {d.utilisateur.societe}</>} · {d.pays.nom} · {d.contenu}
           </p>
           <p className="m-0 mt-1 text-sm text-[#5A6987]">

@@ -51,6 +51,13 @@ export class AdminDossiersController {
     return this.dossiers.listerClients();
   }
 
+  /** GET /api/admin/clients/par-email/:email : le client d'un e-mail (404 : nouveau client). */
+  @Roles(...ROLES_SECTION.commercial)
+  @Get('clients/par-email/:email')
+  clientParEmail(@Param('email') email: string) {
+    return this.dossiers.clientParEmail(email);
+  }
+
   /** GET /api/admin/clients/KOTO-QCM : le client d'un shipping mark. */
   @Roles(...ROLES_SECTION.commercial)
   @Get('clients/:shippingMark')
@@ -65,7 +72,7 @@ export class AdminDossiersController {
     return this.dossiers.attribuerShippingMark(id, dto);
   }
 
-  /** POST /api/admin/dossiers */
+  /** POST /api/admin/dossiers : crée le client s'il n'existe pas (même transaction) et lui envoie le lien d'invitation. */
   @Roles(...ROLES_SECTION.commercial)
   @Post('dossiers')
   creer(@Body() dto: CreationDossierDto) {

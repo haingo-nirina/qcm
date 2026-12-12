@@ -27,9 +27,13 @@ const nextConfig: NextConfig = {
     ],
   },
   partialPrefetching: true,
-  // Ancienne page « Avis & FAQ » scindée en /experience-client et /faq.
   async redirects() {
-    return [{ source: "/avis-faq", destination: "/experience-client", permanent: true }];
+    return [
+      // Ancienne page « Avis & FAQ » scindée en /experience-client et /faq.
+      { source: "/avis-faq", destination: "/experience-client", permanent: true },
+      // Plus d'inscription libre : le compte client est ouvert par le commercial (lien d'invitation par e-mail).
+      { source: "/espace-client/inscription", destination: "/espace-client/connexion", permanent: true },
+    ];
   },
   turbopack: {
     rules: {

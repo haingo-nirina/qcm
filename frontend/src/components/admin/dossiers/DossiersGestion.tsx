@@ -70,7 +70,7 @@ export function DossiersGestion() {
   async function supprimer(d: DossierAdmin) {
     const ok = await confirmer({
       titre: `Supprimer le dossier ${d.numero} ?`,
-      message: `Le dossier de ${d.utilisateur.shipping_mark} (${d.pays.nom}, ${d.contenu}) disparaîtra aussi de son espace client. Cette action est définitive.`,
+      message: `Le dossier de ${d.utilisateur.shipping_mark ?? d.utilisateur.email} (${d.pays.nom}, ${d.contenu}) disparaîtra aussi de son espace client. Cette action est définitive.`,
       confirmer: "Supprimer",
       danger: true,
     });
@@ -183,7 +183,7 @@ export function DossiersGestion() {
                         <span className="block text-xs text-[#5A6987]">{formatDateCourte(d.created_at)}</span>
                       </td>
                       <td>
-                        <strong className="whitespace-nowrap text-[#0A2463]">{d.utilisateur.shipping_mark}</strong>
+                        <strong className="whitespace-nowrap text-[#0A2463]">{d.utilisateur.shipping_mark ?? d.utilisateur.email}</strong>
                         <span className="block text-xs text-[#5A6987]">
                           {[d.utilisateur.prenom, d.utilisateur.nom].filter(Boolean).join(" ")}
                           {d.utilisateur.societe && <> · {d.utilisateur.societe}</>}

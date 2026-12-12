@@ -20,7 +20,8 @@ export type StatutDepart = (typeof StatutDepart)[keyof typeof StatutDepart]
 
 export const ObjetCodeOtp = {
   inscription: 'inscription',
-  mot_de_passe: 'mot_de_passe'
+  mot_de_passe: 'mot_de_passe',
+  invitation: 'invitation'
 } as const
 
 export type ObjetCodeOtp = (typeof ObjetCodeOtp)[keyof typeof ObjetCodeOtp]

@@ -1,4 +1,5 @@
 import type { NomIcone } from "@/components/ui/Icon";
+import { images } from "@/lib/images";
 
 export interface Service {
   numero: string;
@@ -10,6 +11,8 @@ export interface Service {
   /** Phrase de conclusion facultative, sous les points */
   conclusion?: string;
   icone: NomIcone;
+  /** Illustration facultative de la vignette (page Services) ; sinon dégradé + icône */
+  image?: { src: string; position?: string };
 }
 
 export const services: Service[] = [
@@ -27,6 +30,7 @@ export const services: Service[] = [
     conclusion:
       "Vous gagnez du temps, simplifiez vos transactions et évitez les complications liées aux paiements internationaux.",
     icone: "sourcing",
+    image: { src: images.sourcingAchat.src, position: "85% 50%" },
   },
   {
     numero: "02",
@@ -39,6 +43,7 @@ export const services: Service[] = [
       "Plus besoin de vous soucier des démarches de paiement à l’international : nous facilitons vos transactions pour vous permettre de vous concentrer sur votre activité.",
     ],
     icone: "paiement",
+    image: { src: images.paiementFournisseurs.src, position: "70% 50%" },
   },
   {
     numero: "03",
