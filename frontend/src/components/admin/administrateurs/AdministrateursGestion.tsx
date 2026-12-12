@@ -6,6 +6,7 @@ import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { useAdminSession } from "@/components/admin/layout/AdminSession";
 import { useConfirmation } from "@/components/admin/ui/ConfirmDialog";
 import { ChargementListe, EtatErreur, EtatVide } from "@/components/admin/ui/etats";
+import { Onglets } from "@/components/admin/ui/Onglets";
 import { Pill } from "@/components/admin/ui/Pill";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { rubriqueDe } from "@/lib/admin-rubriques";
@@ -19,23 +20,42 @@ import { ChoixPays } from "./ChoixPays";
 import { aidesRole, libellesRole } from "@/lib/libelles";
 
 
-/** Rubrique Administrateurs (rôle admin) : comptes de l'équipe, rôle, activation. Formulaire : ?edition=nouveau */
+type FiltreRole = RoleAdmin | "tous";
+const roles = Object.keys(libellesRole) as RoleAdmin[];
+const lireRole = (v: string | null): FiltreRole => (roles.includes(v as RoleAdmin) ? (v as RoleAdmin) : "tous");
+
+/**
+ * Rubrique Administrateurs (rôle admin) : comptes de l'équipe, rôle, activation.
+ * URL : ?role=partenaire (filtre, côté client : la liste est courte) et ?edition=nouveau (formulaire).
+ */
 export function AdministrateursGestion() {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
   const confirmer = useConfirmation();
   const { admin: moi } = useAdminSession();
-  const formOuvert = useSearchParams().get("edition") === "nouveau";
+  const params = useSearchParams();
+  const formOuvert = params.get("edition") === "nouveau";
+  const filtre = lireRole(params.get("role"));
   const { donnees, chargement, erreur } = useDonnees("administrateurs", getAdministrateurs);
   const pays = useDonnees("pays", getPays);
   const [enCours, setEnCours] = useState<Id | null>(null);
   const boutonRef = useRef<HTMLButtonElement>(null);
 
+  function naviguer(role: FiltreRole, ouvrir: boolean) {
+    const p = new URLSearchParams();
+    if (role !== "tous") p.set("role", role);
+    if (ouvrir) p.set("edition", "nouveau");
+    const s = p.toString();
+    router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
+  }
+
   function basculerForm(ouvrir: boolean) {
-    router.replace(ouvrir ? `${pathname}?edition=nouveau` : pathname, { scroll: false });
+    naviguer(filtre, ouvrir);
     if (!ouvrir) requestAnimationFrame(() => boutonRef.current?.focus());
   }
+
+  const affiches = donnees?.filter((a) => filtre === "tous" || a.role === filtre);
 
   async function agir(a: Administrateur, action: () => Promise<void>, message: string) {
     setEnCours(a.id);
@@ -87,7 +107,16 @@ export function AdministrateursGestion() {
     <>
       <AdminPageHeader titre="Administrateurs" description={rubriqueDe(pathname)?.description} />
       <div className="bo-fade flex flex-col gap-4">
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Onglets
+            libelle="Filtrer par rôle"
+            onglets={[
+              { valeur: "tous" as FiltreRole, libelle: "Tous", compteur: donnees?.length },
+              ...roles.map((r) => ({ valeur: r, libelle: libellesRole[r], compteur: donnees?.filter((a) => a.role === r).length })),
+            ]}
+            actif={filtre}
+            onChange={(r) => naviguer(r, formOuvert)}
+          />
           <button ref={boutonRef} type="button" className="bo-b bo-b-o" aria-expanded={formOuvert} onClick={() => basculerForm(!formOuvert)}>
             + Ajouter un compte
           </button>
@@ -97,10 +126,10 @@ export function AdministrateursGestion() {
 
         {erreur ? (
           <EtatErreur erreur={erreur} />
-        ) : chargement || !donnees ? (
+        ) : chargement || !donnees || !affiches ? (
           <ChargementListe lignes={2} hauteur="h-14" libelle="Chargement des comptes…" />
-        ) : donnees.length === 0 ? (
-          <EtatVide icone="◉">Aucun compte.</EtatVide>
+        ) : affiches.length === 0 ? (
+          <EtatVide icone="◉">{filtre === "tous" ? "Aucun compte." : `Aucun compte ${libellesRole[filtre].toLowerCase()}.`}</EtatVide>
         ) : (
           <div className="bo-card overflow-x-auto" role="region" aria-label="Tableau des administrateurs" tabIndex={0}>
             <table className="bo-tb">
@@ -115,7 +144,7 @@ export function AdministrateursGestion() {
                 </tr>
               </thead>
               <tbody>
-                {donnees.map((a) => {
+                {affiches.map((a) => {
                   const estMoi = a.id === moi.id;
                   return (
                     <tr key={a.id}>
