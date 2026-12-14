@@ -8,7 +8,8 @@ export const images = {
   process: { src: "/assets/process-etapes.jpg", width: 1600, height: 800 },
   services: { src: "/assets/services.jpg", width: 1535, height: 1024 },
   sourcingAchat: { src: "/assets/sourcing-recherche.jpg", width: 1600, height: 900 },
-  paiementFournisseurs: { src: "/assets/paiement-fournisseurs.jpg", width: 1600, height: 900 },
+  paiementFournisseurs: { src: "/assets/paiement-fournisseurs-carte.jpg", width: 2688, height: 1512 },
   fretDedouanement: { src: "/assets/fret-cartons.jpg", width: 1600, height: 900 },
-  livraisonDomicile: { src: "/assets/livraison-domicile.jpg", width: 1600, height: 900 },
+  destinationIndonesie: { src: "/assets/destination-indonesie.png", width: 1672, height: 941 },
+  livraisonDomicile: { src: "/assets/livraison-domicile-camion.jpg", width: 1672, height: 941 },
 } as const;

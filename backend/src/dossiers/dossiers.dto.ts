@@ -16,7 +16,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { Nettoyer, NettoyerOuNull } from '../commun/transformations.js';
-import { StatutDossier } from '../generated/prisma/client.js';
+import { ModeExpedition, StatutDossier, TypePiece } from '../generated/prisma/client.js';
 
 const DATE_JOUR = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -52,31 +52,42 @@ class AvecNotification {
   notifier = true;
 }
 
-/** 1. Commercial : PUT /api/admin/dossiers/:id/commercial */
+/**
+ * 1. Commercial : PUT /api/admin/dossiers/:id/commercial
+ * Demande client (destination, contenu, groupage / conteneur plein, CBM), quotation (n° et date du devis),
+ * commande client (référence et date d'acceptation). Les pièces justificatives sont envoyées à part (multipart).
+ */
 export class CommercialDto extends AvecNotification {
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
   @Type(() => Number)
-  @IsInt({ message: 'Choisissez la destination.' })
-  @Min(1, { message: 'Choisissez la destination.' })
-  pays_id: number;
+  @IsInt({ message: 'Destination invalide.' })
+  @Min(1, { message: 'Destination invalide.' })
+  pays_id: number | null = null;
 
-  @Nettoyer()
-  @IsString({ message: 'Indiquez le contenu / la marchandise.' })
-  @MinLength(2, { message: 'Indiquez le contenu / la marchandise.' })
-  @MaxLength(300, { message: 'Contenu trop long (300 caractères maximum).' })
-  contenu: string;
+  @Texte(300) contenu: string | null = null;
 
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsIn(Object.values(ModeExpedition), { message: 'Choisissez « Groupage » ou « Conteneur plein ».' })
+  mode_expedition: ModeExpedition | null = null;
+
+  @Mesure('CBM') cbm: number | null = null;
   @Texte(60) numero_devis: string | null = null;
   @Jour('Date du devis') date_devis: string | null = null;
-  @Texte(120) groupage: string | null = null;
   @Texte(60) reference_acceptation: string | null = null;
   @Jour('Date d’acceptation') date_acceptation: string | null = null;
 }
 
+/** Envoi d'une pièce justificative : POST /api/admin/dossiers/:id/pieces/:type (multipart, champ « fichier »). */
+export const TYPES_PIECE = Object.values(TypePiece);
+
 /**
- * POST /api/admin/dossiers : le client est retrouvé par son e-mail. S'il n'existe pas, son compte est
- * créé dans la même transaction que le dossier (nom obligatoire) et il reçoit le lien pour choisir son mot de passe.
+ * POST /api/admin/dossiers : e-mail du client et n° de dossier (statut « Dossier créé ») ; la demande client est saisie
+ * ensuite sur la fiche. Le client est retrouvé par son e-mail. S'il n'existe pas, son compte est créé dans la même
+ * transaction que le dossier (nom obligatoire) et il reçoit le lien pour choisir son mot de passe.
  */
-export class CreationDossierDto extends CommercialDto {
+export class CreationDossierDto extends AvecNotification {
   @Nettoyer()
   @IsEmail({}, { message: 'Indiquez l’e-mail du client.' })
   @MaxLength(254)
@@ -145,7 +156,9 @@ export class PartenaireDto extends AvecNotification {
   @Mesure('Volume') volume_m3: number | null = null;
   @Texte(500) photo_url: string | null = null;
   @Jour('Date de départ estimée') depart_estime: string | null = null;
-  @Texte(60) numero_dossier_posteur: string | null = null;
+  @Jour('Date de remise de la marchandise') date_remise_marchandise: string | null = null;
+  @Jour('Date d’arrivée estimée au port') arrivee_port_estimee: string | null = null;
+  @Jour('Date réelle d’arrivée au port') arrivee_port_reelle: string | null = null;
 }
 
 /** 3. Importation : PUT /api/admin/dossiers/:id/importation */

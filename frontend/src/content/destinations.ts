@@ -1,3 +1,5 @@
+import { images } from "@/lib/images";
+
 export interface Destination {
   /** Ancre d'URL : /destinations#chine */
   slug: string;
@@ -6,6 +8,8 @@ export interface Destination {
   villes: string;
   description: string;
   services: string;
+  /** Illustration affichée dans la fiche à la place du code pays. */
+  image?: { src: string; width: number; height: number };
 }
 
 export const destinations: Destination[] = [
@@ -44,5 +48,6 @@ export const destinations: Destination[] = [
     description:
       "Depuis Jakarta, nous vous mettons en relation avec des fournisseurs indonésiens fiables (mobilier, matières premières, produits alimentaires) et gérons tout le transport.",
     services: "Sourcing · Paiement · Fret · Douane",
+    image: images.destinationIndonesie,
   },
 ];

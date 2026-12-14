@@ -1,11 +1,17 @@
-import type { DossierAdmin, SectionDossier, StatutDossier } from "@/types";
+import { libellesModeExpedition } from "@/lib/libelles";
+import type { DossierAdmin, ModeExpedition, SectionDossier, StatutDossier, TypePiece } from "@/types";
 
-export type TypeChamp = "texte" | "date" | "nombre" | "entier";
+/** « pays » : liste des destinations ; « liste » : choix parmi des options fixes. */
+export type TypeChamp = "texte" | "date" | "nombre" | "entier" | "pays" | "liste";
 
 export interface Champ {
-  cle: keyof DossierAdmin & string;
+  cle: (keyof DossierAdmin & string) | "pays_id";
   libelle: string;
   type: TypeChamp;
+  /** Options d'une liste */
+  options?: { valeur: string; libelle: string }[];
+  /** Longueur maximale d'un texte (120 par défaut) */
+  max?: number;
   /** Obligatoire pour atteindre le statut du groupe */
   requis?: boolean;
   placeholder?: string;
@@ -16,22 +22,41 @@ export interface Champ {
 /** Champs d'une grande étape, groupés par statut : quand les champs requis d'un groupe sont remplis, le statut est atteint. */
 export interface Groupe {
   statut: StatutDossier;
+  /** Titre du bloc (par défaut : le libellé du statut) */
+  titre?: string;
   champs: Champ[];
+  /** Pièce justificative obligatoire du groupe (PDF, JPG ou PNG) */
+  piece?: TypePiece;
 }
+
+const MODES = (Object.keys(libellesModeExpedition) as ModeExpedition[]).map((m) => ({ valeur: m, libelle: libellesModeExpedition[m] }));
 
 /** Même règle que l'API (backend/src/dossiers/dossiers.statut.ts, CHAMPS_REQUIS). */
 export const GROUPES: Record<SectionDossier, Groupe[]> = {
   commercial: [
     {
-      statut: "quotation",
+      statut: "attente_devis",
+      titre: "Demande client",
       champs: [
-        { cle: "numero_devis", libelle: "N° devis", type: "texte", requis: true, placeholder: "Ex. DV-2026-118", client: true },
-        { cle: "date_devis", libelle: "Date du devis", type: "date", requis: true, client: true },
-        { cle: "groupage", libelle: "Groupage", type: "texte", placeholder: "Ex. Groupage Guangzhou janvier", client: true },
+        { cle: "pays_id", libelle: "Destination", type: "pays", requis: true, client: true },
+        { cle: "contenu", libelle: "Contenu / marchandise", type: "texte", requis: true, max: 300, placeholder: "Ex. Vêtements, pièces détachées…", client: true },
+        { cle: "mode_expedition", libelle: "Groupage / conteneur plein", type: "liste", options: MODES, requis: true, client: true },
+        { cle: "cbm", libelle: "CBM (m³)", type: "nombre", requis: true, placeholder: "Ex. 2,5", client: true },
       ],
     },
     {
+      statut: "attente_approbation",
+      titre: "Quotation",
+      piece: "devis",
+      champs: [
+        { cle: "numero_devis", libelle: "N° devis", type: "texte", requis: true, placeholder: "Ex. DV-2026-118", client: true },
+        { cle: "date_devis", libelle: "Date du devis", type: "date", requis: true, client: true },
+      ],
+    },
+    { statut: "approuve_client", titre: "Validation du devis", piece: "validation_client", champs: [] },
+    {
       statut: "commande_client",
+      titre: "Commande client",
       champs: [
         { cle: "reference_acceptation", libelle: "Référence d’acceptation", type: "texte", requis: true, placeholder: "Ex. BC-0457" },
         { cle: "date_acceptation", libelle: "Date d’acceptation", type: "date", requis: true, client: true },
@@ -60,7 +85,9 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
       statut: "mise_fob",
       champs: [
         { cle: "depart_estime", libelle: "Date de départ estimée", type: "date", requis: true, client: true },
-        { cle: "numero_dossier_posteur", libelle: "N° dossier posteur", type: "texte" },
+        { cle: "date_remise_marchandise", libelle: "Date de remise de la marchandise", type: "date" },
+        { cle: "arrivee_port_estimee", libelle: "Date d’arrivée estimée au port", type: "date" },
+        { cle: "arrivee_port_reelle", libelle: "Date réelle d’arrivée au port", type: "date" },
       ],
     },
   ],
@@ -86,13 +113,15 @@ export function versChamp(v: unknown, type: TypeChamp): string {
 export function depuisChamp(v: string, type: TypeChamp): string | number | null {
   const t = v.trim();
   if (t === "") return null;
-  if (type === "nombre" || type === "entier") return Number(t.replace(",", "."));
+  if (type === "nombre" || type === "entier" || type === "pays") return Number(t.replace(",", "."));
   return t;
 }
 
 export function valeursDe(d: Partial<DossierAdmin> | null, section: SectionDossier): Valeurs {
   const v: Valeurs = {};
-  for (const g of GROUPES[section]) for (const c of g.champs) v[c.cle] = versChamp(d?.[c.cle], c.type);
+  for (const g of GROUPES[section]) {
+    for (const c of g.champs) v[c.cle] = versChamp(c.cle === "pays_id" ? d?.pays?.id : d?.[c.cle], c.type);
+  }
   return v;
 }
 
@@ -117,5 +146,13 @@ export function erreurMesures(v: Valeurs, section: SectionDossier): string | nul
   return null;
 }
 
-/** Groupe rempli : ses champs requis sont renseignés (aperçu avant enregistrement). */
-export const groupeRempli = (g: Groupe, v: Valeurs) => g.champs.filter((c) => c.requis).every((c) => (v[c.cle] ?? "").trim() !== "");
+/** Groupe rempli : ses champs requis sont renseignés et sa pièce déposée (aperçu avant enregistrement). */
+export const groupeRempli = (g: Groupe, v: Valeurs, pieces: ReadonlySet<TypePiece> = new Set()) =>
+  g.champs.filter((c) => c.requis).every((c) => (v[c.cle] ?? "").trim() !== "") && (!g.piece || pieces.has(g.piece));
+
+/** Pièce justificative : PDF, JPG ou PNG de 5 Mo maximum (vérifié aussi par l'API, d'après le contenu du fichier). */
+export function validerPiece(f: File): string | null {
+  if (!["application/pdf", "image/jpeg", "image/png"].includes(f.type)) return "Format non accepté : choisissez un PDF, un JPG ou un PNG.";
+  if (f.size > 5 * 1024 * 1024) return `Fichier trop lourd (${(f.size / 1024 / 1024).toFixed(1).replace(".", ",")} Mo) : 5 Mo maximum.`;
+  return null;
+}

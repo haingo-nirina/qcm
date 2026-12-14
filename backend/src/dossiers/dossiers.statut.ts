@@ -6,7 +6,9 @@ export type Section = 'commercial' | 'partenaire' | 'importation';
 /** Statuts dans l'ordre, avec leur grande étape. */
 export const ORDRE_STATUTS: StatutDossier[] = [
   'creation_dossier',
-  'quotation',
+  'attente_devis',
+  'attente_approbation',
+  'approuve_client',
   'commande_client',
   'paiement_fournisseur',
   'reception_marchandise',
@@ -20,7 +22,9 @@ export const ORDRE_STATUTS: StatutDossier[] = [
 
 export const SECTION_DU_STATUT: Record<StatutDossier, Section> = {
   creation_dossier: 'commercial',
-  quotation: 'commercial',
+  attente_devis: 'commercial',
+  attente_approbation: 'commercial',
+  approuve_client: 'commercial',
   commande_client: 'commercial',
   paiement_fournisseur: 'partenaire',
   reception_marchandise: 'partenaire',
@@ -43,8 +47,10 @@ export const ROLES_SECTION: Record<Section, RoleAdmin[]> = {
 export const ROLES_DOSSIERS: RoleAdmin[] = ['admin', 'commercial', 'partenaire', 'importation'];
 
 export const LIBELLES_STATUT: Record<StatutDossier, string> = {
-  creation_dossier: 'Création du dossier',
-  quotation: 'Quotation',
+  creation_dossier: 'Dossier créé',
+  attente_devis: 'Attente devis',
+  attente_approbation: 'Attente d’approbation client',
+  approuve_client: 'Approuvée client',
   commande_client: 'Commande client',
   paiement_fournisseur: 'Paiement fournisseur',
   reception_marchandise: 'Réception de la marchandise',
@@ -60,12 +66,14 @@ export const LIBELLES_STATUT: Record<StatutDossier, string> = {
 export type ChampsStatut = Partial<Record<(typeof CHAMPS_REQUIS)[StatutDossier][number], unknown>>;
 
 /**
- * Informations à compléter pour atteindre chaque statut. « Création du dossier » est atteint dès la création
- * (numéro, client, contenu et destination sont obligatoires).
+ * Informations à compléter pour atteindre chaque statut. « Dossier créé » est atteint dès la création
+ * (e-mail du client et numéro). piece_devis / piece_validation_client : pièce justificative déposée.
  */
 export const CHAMPS_REQUIS = {
   creation_dossier: [],
-  quotation: ['numero_devis', 'date_devis'],
+  attente_devis: ['pays_id', 'contenu', 'mode_expedition', 'cbm'],
+  attente_approbation: ['numero_devis', 'date_devis', 'piece_devis'],
+  approuve_client: ['piece_validation_client'],
   commande_client: ['reference_acceptation', 'date_acceptation'],
   paiement_fournisseur: ['reference_paiement', 'date_paiement'],
   reception_marchandise: ['numero_bon_reception', 'date_reception'],
@@ -82,9 +90,16 @@ const statutsDe = (section: Section) => ORDRE_STATUTS.filter((s) => SECTION_DU_S
 export const premierStatut = (section: Section) => statutsDe(section)[0];
 export const dernierStatut = (section: Section) => statutsDe(section).at(-1) as StatutDossier;
 
-const rempli = (v: unknown) => v !== null && v !== undefined && !(typeof v === 'string' && v.trim() === '');
+const rempli = (v: unknown) => v !== null && v !== undefined && v !== false && !(typeof v === 'string' && v.trim() === '');
 export const statutRempli = (s: StatutDossier, d: ChampsStatut) =>
   CHAMPS_REQUIS[s].every((c) => rempli(d[c as keyof ChampsStatut]));
+
+/**
+ * Statut déjà atteint : il reste acquis tant qu'aucune de ses informations n'est effacée. Un dossier ouvert avant
+ * l'ajout d'un champ obligatoire (ex. CBM, pièce du devis) ne recule donc pas quand on le réenregistre.
+ */
+const statutConserve = (s: StatutDossier, d: ChampsStatut, avant: ChampsStatut) =>
+  CHAMPS_REQUIS[s].every((c) => rempli(d[c as keyof ChampsStatut]) || !rempli(avant[c as keyof ChampsStatut]));
 
 /** Grande étape terminée (coche verte) : son dernier statut est atteint. */
 export const sectionTerminee = (section: Section, statut: StatutDossier) => rang(statut) >= rang(dernierStatut(section));
@@ -98,17 +113,19 @@ export function sectionOuverte(section: Section, statut: StatutDossier): boolean
 /**
  * Nouveau statut après l'enregistrement d'une grande étape.
  * Les statuts de la section se valident dans l'ordre, tant que leurs informations sont remplies.
- * - section incomplète : le statut s'arrête au dernier statut rempli (il peut reculer si on efface une information) ;
+ * - section incomplète : le statut s'arrête au dernier statut rempli (il recule si on efface une information) ;
+ * - un statut déjà atteint reste acquis si ses informations manquaient déjà avant (avant = valeurs enregistrées) ;
  * - section complète : le dossier garde un statut plus avancé (étapes suivantes déjà commencées).
  * Les autres sections ne sont pas recalculées : un dossier repris de l'ancien suivi ne recule pas.
  */
-export function calculerStatut(section: Section, actuel: StatutDossier, d: ChampsStatut): StatutDossier {
+export function calculerStatut(section: Section, actuel: StatutDossier, d: ChampsStatut, avant?: ChampsStatut): StatutDossier {
   const statuts = statutsDe(section);
   // Le premier statut d'une section suivante n'est atteint qu'avec ses informations ; celui du commercial est acquis
   let atteint: StatutDossier | null = section === 'commercial' ? statuts[0] : null;
   for (const s of statuts) {
     if (s === 'creation_dossier') continue;
-    if (!statutRempli(s, d)) break;
+    const acquis = avant !== undefined && rang(s) <= rang(actuel) && statutConserve(s, d, avant);
+    if (!acquis && !statutRempli(s, d)) break;
     atteint = s;
   }
   const fin = statuts.at(-1) as StatutDossier;

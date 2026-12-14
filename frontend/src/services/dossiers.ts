@@ -9,8 +9,9 @@ import type {
   SaisiePartenaire,
   SaisieSuivi,
   SectionDossier,
+  TypePiece,
 } from "@/types";
-import { api, ErreurApi } from "./api";
+import { api, ErreurApi, urlApi } from "./api";
 import { signalerChangement } from "./evenements";
 
 function requete(f: FiltresDossiers): string {
@@ -99,10 +100,11 @@ export interface NouveauClient {
 export type DossierCree = DossierAdmin & { invitation: "envoyee" | "echec" | null };
 
 /**
- * Ouvre un dossier (numéro généré si vide). Le client est retrouvé par son e-mail ; s'il n'existe pas, l'API le crée
- * dans la même transaction que le dossier (tout ou rien). API : POST /api/admin/dossiers
+ * Ouvre un dossier (statut « Dossier créé », numéro généré si vide) ; la demande client se saisit ensuite sur la fiche.
+ * Le client est retrouvé par son e-mail ; s'il n'existe pas, l'API le crée dans la même transaction que le dossier
+ * (tout ou rien). API : POST /api/admin/dossiers
  */
-export function creerDossier(s: SaisieCommercial & NouveauClient & { email: string; numero: string | null; notifier: boolean }): Promise<DossierCree> {
+export function creerDossier(s: NouveauClient & { email: string; numero: string | null; notifier: boolean }): Promise<DossierCree> {
   return ecrire(() => api.post<DossierCree>("/admin/dossiers", s));
 }
 
@@ -112,6 +114,24 @@ type SaisieSection = { commercial: SaisieCommercial; partenaire: SaisiePartenair
 export function enregistrerSection<S extends SectionDossier>(id: Id, section: S, s: SaisieSection[S], notifier: boolean): Promise<DossierAdmin> {
   return ecrire(() => api.put<DossierAdmin>(`/admin/dossiers/${id}/${section}`, { ...s, notifier }));
 }
+
+/**
+ * Dépose (ou remplace) une pièce justificative : PDF, JPG ou PNG, 5 Mo maximum. Le statut est recalculé à
+ * l'enregistrement de l'étape « Commercial » qui suit. API : POST /api/admin/dossiers/:id/pieces/:type
+ */
+export function deposerPiece(id: Id, type: TypePiece, fichier: File): Promise<DossierAdmin> {
+  const f = new FormData();
+  f.append("fichier", fichier);
+  return ecrire(() => api.post<DossierAdmin>(`/admin/dossiers/${id}/pieces/${type}`, f));
+}
+
+/** Retire une pièce ; le statut recule si elle était nécessaire. API : DELETE /api/admin/dossiers/:id/pieces/:type */
+export function retirerPiece(id: Id, type: TypePiece): Promise<DossierAdmin> {
+  return ecrire(() => api.delete<DossierAdmin>(`/admin/dossiers/${id}/pieces/${type}`));
+}
+
+/** Lien d'ouverture d'une pièce (cookie de session du back-office). API : GET /api/admin/dossiers/:id/pieces/:type */
+export const urlPiece = (id: Id, type: TypePiece, version: string) => urlApi(`/admin/dossiers/${id}/pieces/${type}?v=${encodeURIComponent(version)}`);
 
 /** Arrivée estimée et message au client. API : PUT /api/admin/dossiers/:id/suivi */
 export function enregistrerSuivi(id: Id, s: SaisieSuivi): Promise<DossierAdmin> {

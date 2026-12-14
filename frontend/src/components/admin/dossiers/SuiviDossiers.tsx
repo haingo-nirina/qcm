@@ -95,7 +95,7 @@ export function SuiviDossiers() {
       sectionActive(d.statut) === filtre;
     const cherche = (d: DossierAdmin) =>
       !q ||
-      [d.numero, d.contenu, d.pays.nom, d.utilisateur.shipping_mark, d.utilisateur.nom, d.utilisateur.prenom, d.utilisateur.societe].some((v) =>
+      [d.numero, d.contenu, d.pays?.nom, d.utilisateur.shipping_mark, d.utilisateur.nom, d.utilisateur.prenom, d.utilisateur.societe].some((v) =>
         v?.toLowerCase().includes(q),
       );
     return regrouper((dossiers ?? []).filter((d) => garde(d) && cherche(d)));
@@ -315,7 +315,7 @@ function Tracabilite({ dossier: d, lienFiche }: { dossier: DossierAdmin; lienFic
         <div className="min-w-0 flex-1">
           <strong className="text-[#0A2463]">{d.numero}</strong>
           <span className="ml-2 text-sm text-[#5A6987]">
-            {d.pays.nom} · {d.contenu}
+            {[d.pays?.nom, d.contenu].filter(Boolean).join(" · ") || "Demande client à saisir"}
           </span>
           <span className="mt-1 block text-xs text-[#5A6987]">
             Départ estimé : {d.depart_estime ? formatDateCourte(d.depart_estime) : "—"} · Arrivée estimée : {d.arrivee_estimee ? formatDateCourte(d.arrivee_estimee) : "—"}
@@ -418,7 +418,7 @@ function ActiviteRecente({
                 <span className="w-24 shrink-0 text-xs text-[#5A6987]">{formatDateCourte(e.date)}</span>
                 <span className="min-w-0 flex-1">
                   <strong className="text-[#0A2463]">{e.dossier.numero}</strong> → {libellesStatutDossier[e.statut]}
-                  <span className="text-[#5A6987]"> · {e.dossier.pays.nom}</span>
+                  {e.dossier.pays && <span className="text-[#5A6987]"> · {e.dossier.pays.nom}</span>}
                 </span>
                 {e.dossier.utilisateur.shipping_mark && (
                   <button type="button" className="bo-b bo-b-l" onClick={() => onClient(e.dossier.utilisateur.shipping_mark!)}>

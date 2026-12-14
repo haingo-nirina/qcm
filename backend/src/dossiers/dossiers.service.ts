@@ -15,7 +15,7 @@ import { mailInvitationClient, mailShippingMarkAttribue } from '../auth-visiteur
 import { DUREE_INVITATION_JOURS, lienInvitation, nouvelleInvitation } from '../auth-visiteur/invitation.js';
 import { erreurShippingMark, normaliserShippingMark } from '../auth-visiteur/shipping-mark.js';
 import type { AdministrateurPublic } from '../auth-admin/auth-admin.service.js';
-import { Prisma, type StatutDossier } from '../generated/prisma/client.js';
+import { Prisma, type StatutDossier, type TypePiece } from '../generated/prisma/client.js';
 import { ImagesService } from '../images/images.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
@@ -31,6 +31,7 @@ import type {
 import { mailEtapeDossier, mailRelaisEquipe } from './dossiers.mails.js';
 import {
   calculerStatut,
+  type ChampsStatut,
   LIBELLES_STATUT,
   ORDRE_STATUTS,
   perimetrePays,
@@ -42,7 +43,7 @@ import {
 
 /**
  * Ce que le client voit de son dossier : jamais l'identifiant d'un autre client, ni les références
- * internes (paiement fournisseur, bon de réception, dossier posteur, acceptation).
+ * internes (paiement fournisseur, bon de réception, remise de la marchandise, acceptation).
  */
 const VUE_CLIENT = {
   id: true,
@@ -50,7 +51,8 @@ const VUE_CLIENT = {
   pays: { select: { id: true, code: true, nom: true } },
   contenu: true,
   statut: true,
-  groupage: true,
+  mode_expedition: true,
+  cbm: true,
   numero_devis: true,
   date_devis: true,
   date_acceptation: true,
@@ -94,7 +96,28 @@ const VUE_ADMIN = {
   pays: true,
   utilisateur: CLIENT,
   etapes: { orderBy: { date: 'asc' } },
+  // Jamais le contenu du fichier dans les listes : il se télécharge à part
+  pieces: { select: { type: true, nom_fichier: true, type_mime: true, taille: true, created_at: true }, orderBy: { type: 'asc' } },
 } satisfies Prisma.DossierInclude;
+
+type DossierLu = Prisma.DossierGetPayload<{ include: typeof VUE_ADMIN }>;
+
+/** Pièces justificatives : PDF, JPG ou PNG de 5 Mo maximum, reconnus à leurs premiers octets (pas à l'extension). */
+export const PIECE_TAILLE_MAX = 5 * 1024 * 1024;
+function typePiece(b: Buffer): 'application/pdf' | 'image/jpeg' | 'image/png' | null {
+  if (b.length >= 5 && b.toString('ascii', 0, 5) === '%PDF-') return 'application/pdf';
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  return null;
+}
+
+/** Nom du fichier tel que choisi par le commercial (multer le lit en latin1), sans chemin ni caractères de contrôle. */
+function nomFichier(brut: string): string {
+  const utf8 = Buffer.from(brut, 'latin1').toString('utf8');
+  // oxlint-disable-next-line no-control-regex -- retire volontairement les caractères de contrôle
+  const nom = (utf8.includes('\uFFFD') ? brut : utf8).split(/[\\/]/).pop()!.replace(/[\u0000-\u001f\u007f"]/g, '').trim();
+  return nom.slice(-120) || 'piece';
+}
 
 const jour = (s: string | null) => (s ? new Date(`${s}T00:00:00Z`) : null);
 
@@ -326,7 +349,8 @@ export class DossiersService {
     const mark = dto.shipping_mark ? normaliserShippingMark(dto.shipping_mark) : null;
     const invalide = mark && erreurShippingMark(mark);
     if (invalide) throw new BadRequestException(invalide);
-    const statut = calculerStatut('commercial', 'creation_dossier', this.donneesCommercial(dto));
+    // La demande client (destination, contenu…) est saisie ensuite sur la fiche du dossier
+    const statut: StatutDossier = 'creation_dossier';
 
     let cree;
     try {
@@ -365,11 +389,10 @@ export class DossiersService {
         // 3. Le dossier, rattaché au client
         let d = await tx.dossier.create({
           data: {
-            ...this.donneesCommercial(dto),
             numero: dto.numero ?? `tmp-${randomUUID()}`,
             utilisateur_id: client.id,
             statut,
-            etapes: { create: ORDRE_STATUTS.slice(0, rang(statut) + 1).map((s) => ({ statut: s })) },
+            etapes: { create: [{ statut }] },
           },
           include: { etapes: true },
         });
@@ -414,6 +437,40 @@ export class DossiersService {
     return this.enregistrer(id, 'commercial', this.donneesCommercial(dto), dto.notifier);
   }
 
+  /* ---------- Pièces justificatives (devis, validation du client) ---------- */
+
+  /**
+   * Dépose (ou remplace) une pièce. Le statut n'est pas recalculé ici : il l'est à l'enregistrement de l'étape
+   * « Commercial » qui suit (le formulaire envoie les pièces puis les champs), avec l'e-mail au client.
+   */
+  async deposerPiece(id: number, type: TypePiece, fichier: Express.Multer.File | undefined) {
+    if (!fichier) throw new BadRequestException('Aucun fichier reçu.');
+    if (fichier.size > PIECE_TAILLE_MAX) throw new BadRequestException('Fichier trop lourd : 5 Mo maximum.');
+    const type_mime = typePiece(fichier.buffer);
+    if (!type_mime) throw new BadRequestException('Format non accepté : choisissez un PDF, un JPG ou un PNG.');
+    await this.lire(id);
+    const ligne = { nom_fichier: nomFichier(fichier.originalname), type_mime, taille: fichier.size, contenu: new Uint8Array(fichier.buffer) };
+    await this.prisma.pieceDossier.upsert({
+      where: { dossier_id_type: { dossier_id: id, type } },
+      create: { dossier_id: id, type, ...ligne },
+      update: { ...ligne, created_at: new Date() },
+    });
+    return this.lire(id);
+  }
+
+  /** Retire une pièce : le statut recule si elle était nécessaire (ex. plus de pièce du devis → « Attente devis »). */
+  async retirerPiece(id: number, type: TypePiece) {
+    return this.enregistrer(id, 'commercial', {}, false, type);
+  }
+
+  /** Contenu d'une pièce, pour le back-office seulement (jamais exposé à l'espace client). */
+  async lirePiece(id: number, type: TypePiece, moi: AdministrateurPublic) {
+    this.verifierPerimetre(await this.lire(id), moi);
+    const p = await this.prisma.pieceDossier.findUnique({ where: { dossier_id_type: { dossier_id: id, type } } });
+    if (!p) throw new NotFoundException('Cette pièce n’existe plus.');
+    return p;
+  }
+
   async enregistrerPartenaire(id: number, dto: PartenaireDto, moi: AdministrateurPublic) {
     const avant = await this.lire(id);
     this.verifierPerimetre(avant, moi);
@@ -428,7 +485,9 @@ export class DossiersService {
       volume_m3: dto.volume_m3,
       photo_url: dto.photo_url,
       depart_estime: jour(dto.depart_estime),
-      numero_dossier_posteur: dto.numero_dossier_posteur,
+      date_remise_marchandise: jour(dto.date_remise_marchandise),
+      arrivee_port_estimee: jour(dto.arrivee_port_estimee),
+      arrivee_port_reelle: jour(dto.arrivee_port_reelle),
     }, dto.notifier);
     if (avant.photo_url !== dto.photo_url) await this.images.supprimer(avant.photo_url);
     return r;
@@ -466,13 +525,20 @@ export class DossiersService {
    * Enregistre une grande étape et recalcule le statut. Chaque statut nouvellement atteint est daté dans l'historique ;
    * le client reçoit un e-mail pour le dernier. Si une information est effacée, le statut recule et l'historique suit.
    */
-  private async enregistrer(id: number, section: Section, data: Prisma.DossierUncheckedUpdateInput, notifier: boolean) {
+  private async enregistrer(
+    id: number,
+    section: Section,
+    data: Prisma.DossierUncheckedUpdateInput,
+    notifier: boolean,
+    /** Pièce retirée dans la même transaction */
+    retiree?: TypePiece,
+  ) {
     const d = await this.lire(id);
     if (!sectionOuverte(section, d.statut)) {
       const precedente = section === 'partenaire' ? 'Commercial' : 'Partenaire';
       throw new BadRequestException(`Étape « ${precedente} » à terminer d’abord : ce dossier est à « ${LIBELLES_STATUT[d.statut]} ».`);
     }
-    const statut = calculerStatut(section, d.statut, { ...d, ...(data as object) });
+    const statut = calculerStatut(section, d.statut, this.champsStatut(d, data, retiree), this.champsStatut(d));
     const [ra, rn] = [rang(d.statut), rang(statut)];
     const nouveaux = ORDRE_STATUTS.slice(ra + 1, rn + 1);
     const effaces = ORDRE_STATUTS.slice(rn + 1, ra + 1);
@@ -481,6 +547,7 @@ export class DossiersService {
     try {
       await this.prisma.$transaction(async (tx) => {
         await tx.dossier.update({ where: { id }, data: { ...data, statut } });
+        if (retiree) await tx.pieceDossier.deleteMany({ where: { dossier_id: id, type: retiree } });
         if (effaces.length) await tx.etapeDossier.deleteMany({ where: { dossier_id: id, statut: { in: effaces } } });
         for (const s of nouveaux) derniere = (await tx.etapeDossier.create({ data: { dossier_id: id, statut: s } })).id;
       });
@@ -492,34 +559,44 @@ export class DossiersService {
     return this.lire(id);
   }
 
+  /** Valeurs qui décident du statut : champs du dossier (après saisie) et pièces déposées. */
+  private champsStatut(d: DossierLu, data: Prisma.DossierUncheckedUpdateInput = {}, retiree?: TypePiece): ChampsStatut {
+    const deposee = (t: TypePiece) => t !== retiree && d.pieces.some((p) => p.type === t);
+    return { ...d, ...(data as object), piece_devis: deposee('devis'), piece_validation_client: deposee('validation_client') };
+  }
+
   private donneesCommercial(d: CommercialDto) {
     return {
       pays_id: d.pays_id,
       contenu: d.contenu,
+      mode_expedition: d.mode_expedition,
+      cbm: d.cbm,
       numero_devis: d.numero_devis,
       date_devis: jour(d.date_devis),
-      groupage: d.groupage,
       reference_acceptation: d.reference_acceptation,
       date_acceptation: jour(d.date_acceptation),
     };
   }
 
-  private async lire(id: number) {
+  private async lire(id: number): Promise<DossierLu> {
     const d = await this.prisma.dossier.findUnique({ where: { id }, include: VUE_ADMIN });
     if (!d) throw new NotFoundException('Ce dossier n’existe plus.');
     return d;
   }
 
   /** Un partenaire limité à certains pays ne touche pas aux dossiers des autres pays. */
-  private verifierPerimetre(d: { pays_id: number; pays: { nom: string } }, moi: AdministrateurPublic) {
+  private verifierPerimetre(d: { pays_id: number | null; pays: { nom: string } | null }, moi: AdministrateurPublic) {
     const perimetre = perimetrePays(moi);
-    if (perimetre && !perimetre.includes(d.pays_id)) {
-      throw new ForbiddenException(`Ce dossier (${d.pays.nom}) ne fait pas partie des pays de votre compte.`);
+    if (perimetre && (d.pays_id === null || !perimetre.includes(d.pays_id))) {
+      throw new ForbiddenException(`Ce dossier${d.pays ? ` (${d.pays.nom})` : ''} ne fait pas partie des pays de votre compte.`);
     }
   }
 
   /** Contrainte unique violée (y compris par deux enregistrements simultanés) : message selon le champ. */
   private doublon(e: unknown, mark?: string | null) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003') {
+      return new BadRequestException('Destination inconnue : rechargez la page et choisissez-la à nouveau.');
+    }
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
       const champ = JSON.stringify(e.meta ?? {});
       if (mark && champ.includes('shipping_mark')) return this.markPris(mark);
@@ -566,16 +643,20 @@ export class DossiersService {
       if (!role) continue;
       const d = await this.prisma.dossier.findUnique({ where: { id: dossier_id }, include: { pays: true, utilisateur: true } });
       if (!d) return;
+      if (role === 'partenaire' && d.pays_id === null) {
+        this.logger.warn(`Dossier ${d.numero} à « ${LIBELLES_STATUT[statut]} » sans destination : aucun partenaire à prévenir.`);
+        continue;
+      }
       const destinataires = await this.prisma.administrateur.findMany({
         where: {
           role,
           actif: true,
-          ...(role === 'partenaire' && { pays_ids: { has: d.pays_id } }),
+          ...(role === 'partenaire' && d.pays_id !== null && { pays_ids: { has: d.pays_id } }),
         },
         select: { email: true, nom: true },
       });
       if (!destinataires.length) {
-        this.logger.warn(`Dossier ${d.numero} (${d.pays.nom}) à « ${LIBELLES_STATUT[statut]} » : aucun compte ${role} actif à prévenir.`);
+        this.logger.warn(`Dossier ${d.numero}${d.pays ? ` (${d.pays.nom})` : ''} à « ${LIBELLES_STATUT[statut]} » : aucun compte ${role} actif à prévenir.`);
       }
       for (const dest of destinataires) {
         try {

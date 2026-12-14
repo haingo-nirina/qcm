@@ -68,6 +68,7 @@ export const ModelName = {
   Administrateur: 'Administrateur',
   SessionAdmin: 'SessionAdmin',
   Dossier: 'Dossier',
+  PieceDossier: 'PieceDossier',
   EtapeDossier: 'EtapeDossier'
 } as const
 
@@ -303,9 +304,10 @@ export const DossierScalarFieldEnum = {
   pays_id: 'pays_id',
   contenu: 'contenu',
   statut: 'statut',
+  mode_expedition: 'mode_expedition',
+  cbm: 'cbm',
   numero_devis: 'numero_devis',
   date_devis: 'date_devis',
-  groupage: 'groupage',
   reference_acceptation: 'reference_acceptation',
   date_acceptation: 'date_acceptation',
   reference_paiement: 'reference_paiement',
@@ -317,7 +319,9 @@ export const DossierScalarFieldEnum = {
   volume_m3: 'volume_m3',
   photo_url: 'photo_url',
   depart_estime: 'depart_estime',
-  numero_dossier_posteur: 'numero_dossier_posteur',
+  date_remise_marchandise: 'date_remise_marchandise',
+  arrivee_port_estimee: 'arrivee_port_estimee',
+  arrivee_port_reelle: 'arrivee_port_reelle',
   connaissement: 'connaissement',
   date_arrivee_port: 'date_arrivee_port',
   date_dedouanement: 'date_dedouanement',
@@ -330,6 +334,20 @@ export const DossierScalarFieldEnum = {
 } as const
 
 export type DossierScalarFieldEnum = (typeof DossierScalarFieldEnum)[keyof typeof DossierScalarFieldEnum]
+
+
+export const PieceDossierScalarFieldEnum = {
+  id: 'id',
+  dossier_id: 'dossier_id',
+  type: 'type',
+  nom_fichier: 'nom_fichier',
+  type_mime: 'type_mime',
+  taille: 'taille',
+  contenu: 'contenu',
+  created_at: 'created_at'
+} as const
+
+export type PieceDossierScalarFieldEnum = (typeof PieceDossierScalarFieldEnum)[keyof typeof PieceDossierScalarFieldEnum]
 
 
 export const EtapeDossierScalarFieldEnum = {

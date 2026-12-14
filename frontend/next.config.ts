@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   images: {
+    // 75 : défaut ; 90 : cartes des destinations (traits fins)
+    qualities: [75, 90],
     // Images externes acceptées par next/image (sans paramètre de requête : search vide) :
     // photos des publications (NOTRE compte Cloudinary) et photos de profil Google des commentateurs.
     remotePatterns: [

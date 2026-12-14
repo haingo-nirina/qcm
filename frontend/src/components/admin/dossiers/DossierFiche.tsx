@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type ReactNode } from "react";
 import { useAdminSession } from "@/components/admin/layout/AdminSession";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { formatDateCourte } from "@/lib/dates";
 import { validerImage } from "@/lib/image";
-import { libellesSection, libellesStatutDossier, rangStatut, rolesSection, sectionsDossier } from "@/lib/libelles";
-import { enregistrerSection, enregistrerSuivi } from "@/services/dossiers";
+import { libellesPiece, libellesSection, libellesStatutDossier, rangStatut, rolesSection, sectionsDossier } from "@/lib/libelles";
+import { deposerPiece, enregistrerSection, enregistrerSuivi, retirerPiece, urlPiece } from "@/services/dossiers";
 import { televerserImage } from "@/services/publications";
-import type { DossierAdmin, Pays, SaisieCommercial, SaisieImportation, SaisiePartenaire, SectionDossier } from "@/types";
+import type { DossierAdmin, Pays, SaisieCommercial, SaisieImportation, SaisiePartenaire, SectionDossier, StatutDossier, TypePiece } from "@/types";
 import { etatSection, PastilleSection } from "./Avancement";
-import { erreurMesures, GROUPES, groupeRempli, saisieDe, valeursDe, type Champ, type Valeurs } from "./champs";
+import { erreurMesures, GROUPES, groupeRempli, saisieDe, validerPiece, valeursDe, type Champ, type Valeurs } from "./champs";
 
 const QUI: Record<SectionDossier, string> = {
   commercial: "Rempli par le commercial",
@@ -37,7 +37,9 @@ export function DossierFiche({ dossier: d, pays, onFermer }: { dossier: DossierA
           </h2>
           <p className="m-0 mt-1 text-sm text-[#5A6987]">
             <strong className="text-[#0A2463]">{d.utilisateur.shipping_mark ?? "Shipping mark à attribuer"}</strong> · {client}
-            {d.utilisateur.societe && <> · {d.utilisateur.societe}</>} · {d.pays.nom} · {d.contenu}
+            {d.utilisateur.societe && <> · {d.utilisateur.societe}</>}
+            {d.pays && <> · {d.pays.nom}</>}
+            {d.contenu && <> · {d.contenu}</>}
           </p>
           <p className="m-0 mt-1 text-sm text-[#5A6987]">
             Statut : <strong className="text-[#0A2463]">{libellesStatutDossier[d.statut]}</strong>
@@ -89,10 +91,11 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
   const etat = etatSection(section, d.statut);
   const editable = rolesSection[section].includes(admin.role) && etat !== "verrouillee";
   const [valeurs, setValeurs] = useState<Valeurs>(() => valeursDe(d, section));
-  const [paysId, setPaysId] = useState(d.pays.id);
-  const [contenu, setContenu] = useState(d.contenu);
   const [photoUrl, setPhotoUrl] = useState<string | null>(d.photo_url);
   const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null);
+  /** Pièces choisies (envoyées à l'enregistrement) et pièces à retirer */
+  const [aDeposer, setADeposer] = useState<Partial<Record<TypePiece, File>>>({});
+  const [aRetirer, setARetirer] = useState<Set<TypePiece>>(() => new Set());
   const [notifier, setNotifier] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -102,9 +105,20 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
     if (photo) URL.revokeObjectURL(photo.apercu);
   }, [photo]);
 
+  /** Pièces présentes après enregistrement (aperçu des coches vertes). */
+  const pieces = new Set<TypePiece>([
+    ...d.pieces.map((p) => p.type).filter((t) => !aRetirer.has(t)),
+    ...(Object.keys(aDeposer) as TypePiece[]),
+  ]);
+  /**
+   * Commercial : chaque bloc s'affiche quand le statut précédent est atteint (Demande client → Quotation → Validation
+   * du devis → Commande client). Les autres grandes étapes affichent tous leurs blocs.
+   */
+  const groupes = GROUPES[section].filter((g) => section !== "commercial" || rangStatut(d.statut) >= rangStatut(g.statut) - 1);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const err = section === "commercial" && contenu.trim().length < 2 ? "Indiquez le contenu / la marchandise." : erreurMesures(valeurs, section);
+    const err = erreurMesures(valeurs, section);
     setErreur(err);
     if (err) return;
     setEnvoi(true);
@@ -112,7 +126,10 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
       const saisie = saisieDe(valeurs, section);
       let r: DossierAdmin;
       if (section === "commercial") {
-        r = await enregistrerSection(d.id, "commercial", { ...(saisie as unknown as SaisieCommercial), pays_id: paysId, contenu: contenu.trim() }, notifier);
+        // Les pièces d'abord : le statut est recalculé avec elles à l'enregistrement des champs
+        for (const t of aRetirer) if (d.pieces.some((p) => p.type === t) && !aDeposer[t]) await retirerPiece(d.id, t);
+        for (const [t, f] of Object.entries(aDeposer) as [TypePiece, File][]) await deposerPiece(d.id, t, f);
+        r = await enregistrerSection(d.id, "commercial", saisie as unknown as SaisieCommercial, notifier);
       } else if (section === "partenaire") {
         const photo_url = photo ? await televerserImage(photo.fichier, "colis") : photoUrl;
         r = await enregistrerSection(d.id, "partenaire", { ...(saisie as unknown as SaisiePartenaire), photo_url }, notifier);
@@ -124,7 +141,9 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
       toast.succes(
         avance
           ? `Dossier ${r.numero} : « ${libellesStatutDossier[r.statut]} »${envoye ? ", client prévenu par e-mail" : ""}.`
-          : `${libellesSection[section].equipe} enregistré.`,
+          : r.statut !== d.statut
+            ? `Dossier ${r.numero} revenu à « ${libellesStatutDossier[r.statut]} » (information retirée).`
+            : `${libellesSection[section].equipe} enregistré.`,
       );
     } catch (err2) {
       toast.erreur(err2);
@@ -133,31 +152,46 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
   }
 
   const apercu = photo?.apercu ?? photoUrl;
-  const champ = (c: Champ) => (
-    <label key={c.cle} className="bo-label">
-      <span>
-        {c.libelle}
-        {c.requis && (
-          <span aria-hidden="true" className="text-[#B42318]">
-            {" "}
-            *
-          </span>
+  const champ = (c: Champ) => {
+    const commun = {
+      className: "bo-field",
+      disabled: !editable,
+      value: valeurs[c.cle] ?? "",
+      onChange: (e: { target: { value: string } }) => setValeurs((v) => ({ ...v, [c.cle]: e.target.value })),
+    };
+    return (
+      <label key={c.cle} className={`bo-label ${c.max && c.max > 120 ? "sm:col-span-2" : ""}`}>
+        <span>
+          {c.libelle}
+          {c.requis && (
+            <span aria-hidden="true" className="text-[#B42318]">
+              {" "}
+              *
+            </span>
+          )}
+          {c.client && <span className="ml-1 text-[11px] font-normal text-[#5A6987]">(vu par le client)</span>}
+        </span>
+        {c.type === "pays" || c.type === "liste" ? (
+          <select {...commun}>
+            <option value="">Choisir…</option>
+            {(c.type === "pays" ? pays.map((p) => ({ valeur: String(p.id), libelle: p.nom })) : (c.options ?? [])).map((o) => (
+              <option key={o.valeur} value={o.valeur}>
+                {o.libelle}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            {...commun}
+            type={c.type === "date" ? "date" : "text"}
+            inputMode={c.type === "nombre" ? "decimal" : c.type === "entier" ? "numeric" : undefined}
+            maxLength={c.max ?? 120}
+            placeholder={c.placeholder}
+          />
         )}
-        {c.client && <span className="ml-1 text-[11px] font-normal text-[#5A6987]">(vu par le client)</span>}
-      </span>
-      <input
-        className="bo-field"
-        type={c.type === "date" ? "date" : "text"}
-        inputMode={c.type === "nombre" ? "decimal" : c.type === "entier" ? "numeric" : undefined}
-        maxLength={120}
-        placeholder={c.placeholder}
-        disabled={!editable}
-        required={false}
-        value={valeurs[c.cle] ?? ""}
-        onChange={(e) => setValeurs((v) => ({ ...v, [c.cle]: e.target.value }))}
-      />
-    </label>
-  );
+      </label>
+    );
+  };
 
   return (
     <form
@@ -183,27 +217,50 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
       </div>
 
       {section === "commercial" && (
-        <Bloc titre={libellesStatutDossier.creation_dossier} fait>
-          <label className="bo-label">
-            Destination
-            <select className="bo-field" value={paysId} disabled={!editable} onChange={(e) => setPaysId(Number(e.target.value))}>
-              {pays.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nom}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="bo-label sm:col-span-2">
-            Contenu / marchandise <span className="text-[11px] font-normal text-[#5A6987]">(vu par le client)</span>
-            <input className="bo-field" maxLength={300} disabled={!editable} value={contenu} onChange={(e) => setContenu(e.target.value)} />
-          </label>
+        <Bloc titre="Nouveau dossier" statut="creation_dossier" fait>
+          <p className="m-0 text-sm text-[#5A6987] sm:col-span-full">
+            E-mail du client : <strong className="text-[#0A2463]">{d.utilisateur.email ?? "—"}</strong> · N° dossier :{" "}
+            <strong className="text-[#0A2463]">{d.numero}</strong>
+          </p>
         </Bloc>
       )}
 
-      {GROUPES[section].map((g) => (
-        <Bloc key={g.statut} titre={libellesStatutDossier[g.statut]} fait={groupeRempli(g, valeurs)} atteint={rangStatut(d.statut) >= rangStatut(g.statut)}>
+      {groupes.map((g) => (
+        <Bloc
+          key={g.statut}
+          titre={g.titre ?? libellesStatutDossier[g.statut]}
+          statut={g.titre ? g.statut : undefined}
+          fait={groupeRempli(g, valeurs, pieces)}
+          atteint={rangStatut(d.statut) >= rangStatut(g.statut)}
+        >
           {g.champs.map(champ)}
+          {g.piece && (
+            <ChampPiece
+              dossier={d}
+              type={g.piece}
+              editable={editable}
+              choisie={aDeposer[g.piece] ?? null}
+              retiree={aRetirer.has(g.piece)}
+              onChoisir={(f) => {
+                const t = g.piece!;
+                const err = validerPiece(f);
+                setErreur(err);
+                if (err) return;
+                setADeposer((x) => ({ ...x, [t]: f }));
+                setARetirer((x) => new Set([...x].filter((y) => y !== t)));
+              }}
+              onErreur={setErreur}
+              onRetirer={() => {
+                const t = g.piece!;
+                setADeposer((x) => {
+                  const reste = { ...x };
+                  delete reste[t];
+                  return reste;
+                });
+                if (d.pieces.some((p) => p.type === t)) setARetirer((x) => new Set(x).add(t));
+              }}
+            />
+          )}
           {g.statut === "reception_marchandise" && (
             <div className="flex flex-wrap items-end gap-3 sm:col-span-full">
               {apercu && (
@@ -263,8 +320,156 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
   );
 }
 
+const taille = (o: number) => (o < 1024 * 1024 ? `${Math.max(1, Math.round(o / 1024))} Ko` : `${(o / 1024 / 1024).toFixed(1).replace(".", ",")} Mo`);
+
+/** Pièce justificative d'un bloc : celle déjà déposée (à ouvrir), celle choisie (envoyée à l'enregistrement), ou le choix du fichier. */
+function ChampPiece({
+  dossier: d,
+  type,
+  editable,
+  choisie,
+  retiree,
+  onChoisir,
+  onRetirer,
+  onErreur,
+}: {
+  dossier: DossierAdmin;
+  type: TypePiece;
+  editable: boolean;
+  choisie: File | null;
+  retiree: boolean;
+  onChoisir: (f: File) => void;
+  onRetirer: () => void;
+  onErreur: (message: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [survol, setSurvol] = useState(false);
+  const deposee = retiree ? undefined : d.pieces.find((p) => p.type === type);
+  const id = `piece-${type}`;
+
+  /** Une capture collée arrive sous le nom générique « image.png » : on lui donne un nom parlant. */
+  const nommer = (f: File | Blob, nom?: string) => {
+    if (f instanceof File && f.name && f.name !== "image.png") return f;
+    const ext = f.type === "image/jpeg" ? "jpg" : f.type === "application/pdf" ? "pdf" : "png";
+    const horodatage = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
+    return new File([f], nom ?? `capture-${type}-${horodatage}.${ext}`, { type: f.type });
+  };
+
+  /** Coller (⌘V / Ctrl+V) une capture d'écran ou un fichier copié directement dans le champ. */
+  const surCollage = (e: ClipboardEvent<HTMLDivElement>) => {
+    if (!editable) return;
+    const f = Array.from(e.clipboardData.files)[0];
+    if (!f) return;
+    e.preventDefault();
+    onChoisir(nommer(f));
+  };
+
+  /** Bouton « Coller une capture » : lit le presse-papiers (navigateur récent, page sécurisée). */
+  const collerDepuisPressePapiers = async () => {
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        const mime = item.types.find((t) => ["image/png", "image/jpeg", "application/pdf"].includes(t));
+        if (mime) return onChoisir(nommer(await item.getType(mime)));
+      }
+      onErreur("Le presse-papiers ne contient pas d’image ni de PDF : faites d’abord une capture d’écran.");
+    } catch {
+      inputRef.current?.parentElement?.focus(); // repli : l'utilisateur colle avec ⌘V / Ctrl+V dans le champ
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5 sm:col-span-full">
+      <span id={id} className="text-[13px] font-semibold text-[#0A2463]">
+        {libellesPiece[type]}
+        <span aria-hidden="true" className="text-[#B42318]">
+          {" "}
+          *
+        </span>
+        <span className="ml-1 text-[11px] font-normal text-[#5A6987]">(PDF, JPG ou PNG · 5 Mo maximum · jamais visible par le client)</span>
+      </span>
+      <div
+        className={`flex flex-wrap items-center gap-2.5 text-sm ${
+          editable
+            ? `rounded-xl border border-dashed p-2.5 outline-none focus:border-[#1458C4] focus:ring-2 focus:ring-[#1458C4]/20 ${survol ? "border-[#1458C4] bg-[#EEF4FF]" : "border-[#C9D3E6]"}`
+            : ""
+        }`}
+        aria-labelledby={id}
+        role="group"
+        tabIndex={editable ? 0 : undefined}
+        onPaste={surCollage}
+        onDragOver={(e) => {
+          if (!editable) return;
+          e.preventDefault();
+          setSurvol(true);
+        }}
+        onDragLeave={() => setSurvol(false)}
+        onDrop={(e) => {
+          if (!editable) return;
+          e.preventDefault();
+          setSurvol(false);
+          const f = e.dataTransfer.files[0];
+          if (f) onChoisir(nommer(f));
+        }}
+      >
+        {choisie ? (
+          <span className="text-[#8A4200]">
+            📎 {choisie.name} ({taille(choisie.size)}) · envoyée à l’enregistrement
+          </span>
+        ) : deposee ? (
+          <a className="font-semibold text-[#1458C4] underline" href={urlPiece(d.id, type, deposee.created_at)} target="_blank" rel="noopener noreferrer">
+            📎 {deposee.nom_fichier} ({taille(deposee.taille)})
+          </a>
+        ) : (
+          <span className="text-[#5A6987]">{retiree ? "Pièce retirée à l’enregistrement" : "Aucune pièce déposée"}</span>
+        )}
+        {editable && (
+          <>
+            <input
+              ref={inputRef}
+              type="file"
+              className="sr-only"
+              tabIndex={-1}
+              accept="application/pdf,image/jpeg,image/png"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) onChoisir(f);
+              }}
+            />
+            <button type="button" className="bo-b bo-b-l" onClick={() => inputRef.current?.click()}>
+              {choisie || deposee ? "Remplacer" : "Choisir un fichier"}
+            </button>
+            <button type="button" className="bo-b bo-b-l" onClick={collerDepuisPressePapiers}>
+              Coller une capture
+            </button>
+            {(choisie || deposee) && (
+              <button type="button" className="bo-b bo-b-l" onClick={onRetirer}>
+                Retirer
+              </button>
+            )}
+            <span className="w-full text-[11px] text-[#5A6987]">Ou cliquez ici puis collez une capture (⌘V / Ctrl+V), ou glissez-déposez un fichier.</span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Groupe de champs d'un statut. Coche verte : informations requises remplies (dans le formulaire). */
-function Bloc({ titre, fait, atteint, children }: { titre: string; fait: boolean; atteint?: boolean; children: ReactNode }) {
+function Bloc({
+  titre,
+  statut,
+  fait,
+  atteint,
+  children,
+}: {
+  titre: string;
+  /** Statut obtenu quand le bloc est rempli (affiché à côté du titre) */
+  statut?: StatutDossier;
+  fait: boolean;
+  atteint?: boolean;
+  children: ReactNode;
+}) {
   return (
     <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
       <legend className="mb-2 flex items-center gap-2 p-0 text-[13px] font-bold text-[#0A2463]">
@@ -275,6 +480,7 @@ function Bloc({ titre, fait, atteint, children }: { titre: string; fait: boolean
           {fait && "✓"}
         </span>
         {titre}
+        {statut && <span className="text-xs font-normal text-[#5A6987]">→ statut « {libellesStatutDossier[statut]} »</span>}
         <span className="sr-only">{fait ? " : informations complètes" : " : informations à compléter"}</span>
         {fait && atteint === false && <span className="text-xs font-normal text-[#8A4200]">· sera validé à l’enregistrement</span>}
       </legend>

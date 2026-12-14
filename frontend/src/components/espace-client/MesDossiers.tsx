@@ -7,6 +7,7 @@ import { messagesWhatsApp, NUMERO_AGENCE } from "@/config/site";
 import { formatDate, joursRestants } from "@/lib/dates";
 import {
   libellesSection,
+  libellesModeExpedition,
   libellesStatutDossier,
   mesures,
   ordreStatutsDossier,
@@ -60,7 +61,9 @@ const simplifier = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, 
 
 const iconeStatut: Record<StatutDossier, NomIcone> = {
   creation_dossier: "sourcing",
-  quotation: "sourcing",
+  attente_devis: "sourcing",
+  attente_approbation: "sourcing",
+  approuve_client: "check",
   commande_client: "paiement",
   paiement_fournisseur: "paiement",
   reception_marchandise: "carton",
@@ -76,15 +79,19 @@ const iconeStatut: Record<StatutDossier, NomIcone> = {
 function explication(d: Dossier): string {
   switch (d.statut) {
     case "creation_dossier":
-      return "Votre dossier est ouvert : notre équipe prépare votre devis.";
-    case "quotation":
+      return "Votre dossier est ouvert : notre équipe enregistre votre demande.";
+    case "attente_devis":
+      return "Votre demande est enregistrée : notre équipe prépare votre devis.";
+    case "attente_approbation":
       return `Votre devis${d.numero_devis ? ` n° ${d.numero_devis}` : ""} est prêt : vérifiez-le et confirmez-le-nous pour lancer la commande.`;
+    case "approuve_client":
+      return "Merci, votre devis est validé : nous confirmons votre commande.";
     case "commande_client":
       return "Commande confirmée : nous réglons votre fournisseur.";
     case "paiement_fournisseur":
       return "Votre fournisseur est payé : notre agent attend la réception de votre marchandise.";
     case "reception_marchandise":
-      return `Votre marchandise a été reçue et contrôlée par notre agent (${d.pays.nom}).`;
+      return `Votre marchandise a été reçue et contrôlée par notre agent${d.pays ? ` (${d.pays.nom})` : ""}.`;
     case "mise_fob":
       return "Votre marchandise est au port de départ, prête à embarquer.";
     case "transit_maritime":
@@ -174,7 +181,7 @@ export function MesDossiers({ dossiers }: { dossiers: Dossier[] }) {
     if (filtre === "en_cours" && d.statut === "livre") return false;
     if (filtre === "livres" && d.statut !== "livre") return false;
     if (!q) return true;
-    return [d.numero, d.contenu, d.pays.nom, d.numero_devis, d.connaissement, d.groupage].some((v) => v && simplifier(v).includes(q));
+    return [d.numero, d.contenu, d.pays?.nom, d.numero_devis, d.connaissement, d.mode_expedition && libellesModeExpedition[d.mode_expedition]].some((v) => v && simplifier(v).includes(q));
   });
 
   const basculer = (id: Dossier["id"]) =>
@@ -291,11 +298,11 @@ function LigneDossier({ dossier: d, ouvert, onBasculer }: { dossier: Dossier; ou
         </div>
         <span className="text-sm text-body">
           <span className="sr-only">Marchandise : </span>
-          {majuscule(d.contenu)}
-          <span className="text-subtle md:hidden"> · {d.pays.nom}</span>
+          {d.contenu ? majuscule(d.contenu) : "Demande en cours d’enregistrement"}
+          {d.pays && <span className="text-subtle md:hidden"> · {d.pays.nom}</span>}
         </span>
         <span className="hidden md:block">
-          <span className="rounded-full bg-soft px-2.5 py-0.5 text-xs font-semibold text-navy">{d.pays.nom}</span>
+          {d.pays ? <span className="rounded-full bg-soft px-2.5 py-0.5 text-xs font-semibold text-navy">{d.pays.nom}</span> : "—"}
         </span>
         <span className="hidden text-[13px] text-body md:block">{m || "—"}</span>
         <div className="flex items-center gap-2.5">
@@ -332,7 +339,7 @@ function LigneDossier({ dossier: d, ouvert, onBasculer }: { dossier: Dossier; ou
 
 /* ------------------------------------------------------------------ bandeau */
 
-/** Le statut en cours mis en avant : phase, explication, prochaine étape et barre en 11 segments. */
+/** Le statut en cours mis en avant : phase, explication, prochaine étape et barre d'un segment par statut. */
 function Bandeau({ dossier: d }: { dossier: Dossier }) {
   const pret = estPret(d.statut);
   const n = numeroEtape(d.statut);
@@ -376,7 +383,7 @@ function Bandeau({ dossier: d }: { dossier: Dossier }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <div aria-hidden="true" className="grid grid-cols-11 gap-1">
+        <div aria-hidden="true" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${TOTAL}, minmax(0, 1fr))` }}>
           {ordreStatutsDossier.map((s, i) => (
             <span
               key={s}
@@ -387,7 +394,7 @@ function Bandeau({ dossier: d }: { dossier: Dossier }) {
             />
           ))}
         </div>
-        <ol className="m-0 grid list-none grid-cols-11 gap-1 p-0 text-[11px] font-semibold sm:text-xs">
+        <ol className="m-0 grid list-none gap-1 p-0 text-[11px] font-semibold sm:text-xs" style={{ gridTemplateColumns: `repeat(${TOTAL}, minmax(0, 1fr))` }}>
           {sectionsDossier.map((s) => {
             const fait = sectionTerminee(s, d.statut);
             const actuel = !fait && s === section;
@@ -518,10 +525,14 @@ function Historique({ dossier: d }: { dossier: Dossier }) {
 /** Colonne de droite : infos du dossier, photo, message de l'équipe et bouton WhatsApp. */
 function Infos({ dossier: d }: { dossier: Dossier }) {
   const m = mesures(d);
-  const infos: [string, string][] = [["Marchandise", majuscule(d.contenu)], ["Origine", d.pays.nom]];
+  const infos: [string, string][] = [];
+  if (d.contenu) infos.push(["Marchandise", majuscule(d.contenu)]);
+  if (d.pays) infos.push(["Origine", d.pays.nom]);
+  if (d.mode_expedition) infos.push(["Expédition", libellesModeExpedition[d.mode_expedition]]);
+  // Volume annoncé dans la demande, remplacé par le volume mesuré à la réception
+  if (d.cbm && !d.volume_m3) infos.push(["Volume annoncé", `${String(d.cbm).replace(".", ",")} m³`]);
   if (d.nombre_cartons) infos.push(["Cartons", String(d.nombre_cartons)]);
   if (m) infos.push(["Poids / volume", m]);
-  if (d.groupage) infos.push(["Groupage", d.groupage]);
   if (d.numero_devis) infos.push(["Devis", d.numero_devis]);
   if (d.connaissement && d.connaissement !== "REPRISE") infos.push(["Connaissement", d.connaissement]);
   if (d.depart_estime && pasParti(d)) infos.push(["Départ estimé", formatDate(d.depart_estime)]);

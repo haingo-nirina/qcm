@@ -414,6 +414,7 @@ export const ModelName = {
   Administrateur: 'Administrateur',
   SessionAdmin: 'SessionAdmin',
   Dossier: 'Dossier',
+  PieceDossier: 'PieceDossier',
   EtapeDossier: 'EtapeDossier'
 } as const
 
@@ -430,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pays" | "pointDepart" | "departGroupage" | "utilisateur" | "codeOtp" | "sessionUtilisateur" | "compteSocial" | "publication" | "commentaire" | "reactionPublication" | "reactionCommentaire" | "experienceClient" | "abonne" | "demandeDevis" | "administrateur" | "sessionAdmin" | "dossier" | "etapeDossier"
+    modelProps: "pays" | "pointDepart" | "departGroupage" | "utilisateur" | "codeOtp" | "sessionUtilisateur" | "compteSocial" | "publication" | "commentaire" | "reactionPublication" | "reactionCommentaire" | "experienceClient" | "abonne" | "demandeDevis" | "administrateur" | "sessionAdmin" | "dossier" | "pieceDossier" | "etapeDossier"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1692,6 +1693,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PieceDossier: {
+      payload: Prisma.$PieceDossierPayload<ExtArgs>
+      fields: Prisma.PieceDossierFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PieceDossierFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PieceDossierFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>
+        }
+        findFirst: {
+          args: Prisma.PieceDossierFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PieceDossierFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>
+        }
+        findMany: {
+          args: Prisma.PieceDossierFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>[]
+        }
+        create: {
+          args: Prisma.PieceDossierCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>
+        }
+        createMany: {
+          args: Prisma.PieceDossierCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PieceDossierCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>[]
+        }
+        delete: {
+          args: Prisma.PieceDossierDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>
+        }
+        update: {
+          args: Prisma.PieceDossierUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>
+        }
+        deleteMany: {
+          args: Prisma.PieceDossierDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PieceDossierUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PieceDossierUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>[]
+        }
+        upsert: {
+          args: Prisma.PieceDossierUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PieceDossierPayload>
+        }
+        aggregate: {
+          args: Prisma.PieceDossierAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePieceDossier>
+        }
+        groupBy: {
+          args: Prisma.PieceDossierGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PieceDossierGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PieceDossierCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PieceDossierCountAggregateOutputType> | number
+        }
+      }
+    }
     EtapeDossier: {
       payload: Prisma.$EtapeDossierPayload<ExtArgs>
       fields: Prisma.EtapeDossierFieldRefs
@@ -2021,9 +2096,10 @@ export const DossierScalarFieldEnum = {
   pays_id: 'pays_id',
   contenu: 'contenu',
   statut: 'statut',
+  mode_expedition: 'mode_expedition',
+  cbm: 'cbm',
   numero_devis: 'numero_devis',
   date_devis: 'date_devis',
-  groupage: 'groupage',
   reference_acceptation: 'reference_acceptation',
   date_acceptation: 'date_acceptation',
   reference_paiement: 'reference_paiement',
@@ -2035,7 +2111,9 @@ export const DossierScalarFieldEnum = {
   volume_m3: 'volume_m3',
   photo_url: 'photo_url',
   depart_estime: 'depart_estime',
-  numero_dossier_posteur: 'numero_dossier_posteur',
+  date_remise_marchandise: 'date_remise_marchandise',
+  arrivee_port_estimee: 'arrivee_port_estimee',
+  arrivee_port_reelle: 'arrivee_port_reelle',
   connaissement: 'connaissement',
   date_arrivee_port: 'date_arrivee_port',
   date_dedouanement: 'date_dedouanement',
@@ -2048,6 +2126,20 @@ export const DossierScalarFieldEnum = {
 } as const
 
 export type DossierScalarFieldEnum = (typeof DossierScalarFieldEnum)[keyof typeof DossierScalarFieldEnum]
+
+
+export const PieceDossierScalarFieldEnum = {
+  id: 'id',
+  dossier_id: 'dossier_id',
+  type: 'type',
+  nom_fichier: 'nom_fichier',
+  type_mime: 'type_mime',
+  taille: 'taille',
+  contenu: 'contenu',
+  created_at: 'created_at'
+} as const
+
+export type PieceDossierScalarFieldEnum = (typeof PieceDossierScalarFieldEnum)[keyof typeof PieceDossierScalarFieldEnum]
 
 
 export const EtapeDossierScalarFieldEnum = {
@@ -2313,6 +2405,20 @@ export type ListEnumStatutDossierFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'ModeExpedition'
+ */
+export type EnumModeExpeditionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModeExpedition'>
+    
+
+
+/**
+ * Reference to a field of type 'ModeExpedition[]'
+ */
+export type ListEnumModeExpeditionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModeExpedition[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2323,6 +2429,34 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TypePiece'
+ */
+export type EnumTypePieceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TypePiece'>
+    
+
+
+/**
+ * Reference to a field of type 'TypePiece[]'
+ */
+export type ListEnumTypePieceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TypePiece[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes[]'
+ */
+export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
     
 
 /**
@@ -2493,6 +2627,7 @@ export type GlobalOmitConfig = {
   administrateur?: Prisma.AdministrateurOmit
   sessionAdmin?: Prisma.SessionAdminOmit
   dossier?: Prisma.DossierOmit
+  pieceDossier?: Prisma.PieceDossierOmit
   etapeDossier?: Prisma.EtapeDossierOmit
 }
 

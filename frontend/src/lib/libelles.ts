@@ -1,4 +1,4 @@
-import type { CategoriePublication, RoleAdmin, SectionDossier, StatutDepart, StatutDossier } from "@/types";
+import type { CategoriePublication, ModeExpedition, RoleAdmin, SectionDossier, StatutDepart, StatutDossier, TypePiece } from "@/types";
 
 /** Libellés affichés (site public et back-office). */
 export const libellesCategorie: Record<CategoriePublication, string> = {
@@ -17,7 +17,9 @@ export const libellesStatutDepart: Record<StatutDepart, string> = {
 /** Statuts des dossiers, dans l'ordre (même règle que l'API : backend/src/dossiers/dossiers.statut.ts). */
 export const ordreStatutsDossier: StatutDossier[] = [
   "creation_dossier",
-  "quotation",
+  "attente_devis",
+  "attente_approbation",
+  "approuve_client",
   "commande_client",
   "paiement_fournisseur",
   "reception_marchandise",
@@ -30,8 +32,10 @@ export const ordreStatutsDossier: StatutDossier[] = [
 ];
 
 export const libellesStatutDossier: Record<StatutDossier, string> = {
-  creation_dossier: "Création du dossier",
-  quotation: "Quotation",
+  creation_dossier: "Dossier créé",
+  attente_devis: "Attente devis",
+  attente_approbation: "Attente d’approbation client",
+  approuve_client: "Approuvée client",
   commande_client: "Commande client",
   paiement_fournisseur: "Paiement fournisseur",
   reception_marchandise: "Réception de la marchandise",
@@ -43,11 +47,23 @@ export const libellesStatutDossier: Record<StatutDossier, string> = {
   livre: "Marchandise livrée / récupérée",
 };
 
+export const libellesModeExpedition: Record<ModeExpedition, string> = {
+  groupage: "Groupage",
+  conteneur_plein: "Conteneur plein",
+};
+
+export const libellesPiece: Record<TypePiece, string> = {
+  devis: "Pièce justificative du devis",
+  validation_client: "Preuve de validation du client",
+};
+
 export const sectionsDossier: SectionDossier[] = ["commercial", "partenaire", "importation"];
 
 export const sectionDuStatut: Record<StatutDossier, SectionDossier> = {
   creation_dossier: "commercial",
-  quotation: "commercial",
+  attente_devis: "commercial",
+  attente_approbation: "commercial",
+  approuve_client: "commercial",
   commande_client: "commercial",
   paiement_fournisseur: "partenaire",
   reception_marchandise: "partenaire",
@@ -99,7 +115,7 @@ export const libellesRole: Record<RoleAdmin, string> = {
 export const aidesRole: Record<RoleAdmin, string> = {
   admin: "Accès complet au back-office.",
   moderateur: "Tableau de bord, commentaires, expériences et demandes de devis.",
-  commercial: "Dossiers : création, quotation et commande client.",
+  commercial: "Dossiers : création, demande client, devis, validation du client et commande client.",
   partenaire: "Dossiers de ses pays : paiement fournisseur, réception de la marchandise et mise à FOB.",
   importation: "Dossiers : transit maritime, port, dédouanement, entrepôt et livraison.",
 };

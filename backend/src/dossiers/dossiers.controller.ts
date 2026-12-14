@@ -1,4 +1,24 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseEnumPipe,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+  StreamableFile,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import type { AdministrateurPublic } from '../auth-admin/auth-admin.service.js';
 import { AdminConnecte, Roles, TOUS_LES_ROLES } from '../auth-admin/decorateurs.js';
 import type { SessionVisiteur } from '../auth-visiteur/auth-visiteur.service.js';
@@ -13,7 +33,8 @@ import {
   ShippingMarkDto,
   SuiviDto,
 } from './dossiers.dto.js';
-import { DossiersService } from './dossiers.service.js';
+import { TypePiece } from '../generated/prisma/client.js';
+import { DossiersService, PIECE_TAILLE_MAX } from './dossiers.service.js';
 import { ROLES_DOSSIERS, ROLES_SECTION } from './dossiers.statut.js';
 
 /** Espace client : le client connecté ne voit que ses propres dossiers. */
@@ -100,6 +121,44 @@ export class AdminDossiersController {
   @Put('dossiers/:id/commercial')
   commercial(@Param('id', ParseIntPipe) id: number, @Body() dto: CommercialDto) {
     return this.dossiers.enregistrerCommercial(id, dto);
+  }
+
+  /** POST /api/admin/dossiers/:id/pieces/devis|validation_client (multipart, champ « fichier » : PDF, JPG ou PNG, 5 Mo) */
+  @Roles(...ROLES_SECTION.commercial)
+  @Post('dossiers/:id/pieces/:type')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  // Gardé en mémoire (jamais écrit sur le disque) ; au-delà de la limite, multer coupe l'envoi
+  @UseInterceptors(FileInterceptor('fichier', { limits: { fileSize: PIECE_TAILLE_MAX, files: 1 } }))
+  deposerPiece(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('type', new ParseEnumPipe(TypePiece)) type: TypePiece,
+    @UploadedFile() fichier: Express.Multer.File | undefined,
+  ) {
+    return this.dossiers.deposerPiece(id, type, fichier);
+  }
+
+  /** DELETE /api/admin/dossiers/:id/pieces/:type : le statut recule si la pièce était nécessaire. */
+  @Roles(...ROLES_SECTION.commercial)
+  @Delete('dossiers/:id/pieces/:type')
+  retirerPiece(@Param('id', ParseIntPipe) id: number, @Param('type', new ParseEnumPipe(TypePiece)) type: TypePiece) {
+    return this.dossiers.retirerPiece(id, type);
+  }
+
+  /** GET /api/admin/dossiers/:id/pieces/:type : ouvre la pièce dans le navigateur (équipe des dossiers seulement). */
+  @Get('dossiers/:id/pieces/:type')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async lirePiece(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('type', new ParseEnumPipe(TypePiece)) type: TypePiece,
+    @AdminConnecte() moi: AdministrateurPublic,
+  ) {
+    const p = await this.dossiers.lirePiece(id, type, moi);
+    return new StreamableFile(Buffer.from(p.contenu), {
+      type: p.type_mime,
+      disposition: `inline; filename="piece-${type}"; filename*=UTF-8''${encodeURIComponent(p.nom_fichier)}`,
+      length: p.taille,
+    });
   }
 
   /** PUT /api/admin/dossiers/:id/partenaire (partenaire : dossiers de ses pays seulement) */

@@ -363,7 +363,7 @@ model DemandeDevis {
 enum RoleAdmin {
   admin
   moderateur
-  /// Dossiers : création, quotation, commande client
+  /// Dossiers : création, demande client, devis, validation du client, commande client
   commercial
   /// Dossiers : paiement fournisseur, réception, mise à FOB (agent dans le pays d'origine)
   partenaire
@@ -418,8 +418,14 @@ model SessionAdmin {
 /// Statuts d'un dossier, dans l'ordre. Ils sont calculés à partir des informations saisies
 /// (voir dossiers.statut.ts) : 3 grandes étapes, Commercial → Partenaire → Importation.
 enum StatutDossier {
+  /// Dossier créé (e-mail du client et numéro)
   creation_dossier
-  quotation
+  /// Demande client complète : destination, contenu, groupage / conteneur plein, CBM
+  attente_devis
+  /// Devis envoyé (n°, date, pièce) : attente d'approbation du client
+  attente_approbation
+  /// Pièce prouvant que le client a validé le devis
+  approuve_client
   commande_client
   paiement_fournisseur
   reception_marchandise
@@ -433,25 +439,43 @@ enum StatutDossier {
   @@map("statut_dossier")
 }
 
+enum ModeExpedition {
+  groupage
+  conteneur_plein
+
+  @@map("mode_expedition")
+}
+
+enum TypePiece {
+  /// Devis envoyé au client (étape Quotation)
+  devis
+  /// Preuve que le client a validé le devis (bon de commande signé, e-mail, capture…)
+  validation_client
+
+  @@map("type_piece")
+}
+
 /// Dossier d'un client (retrouvé par son shipping mark). Un client peut avoir plusieurs dossiers en cours (Chine, Dubaï, Inde…).
 model Dossier {
   id                     Int           @id @default(autoincrement())
   /// Numéro de dossier (ex. QCM-26-0012), généré si le commercial ne le saisit pas
   numero                 String        @unique
   utilisateur_id         Int
-  /// Destination (pays d'achat) : Chine, Dubaï, Indonésie, Inde
-  pays_id                Int
-  contenu                String
+  /// Destination (pays d'achat) : Chine, Dubaï, Indonésie, Inde. Vide tant que la demande client n'est pas saisie.
+  pays_id                Int?
+  contenu                String?
   statut                 StatutDossier @default(creation_dossier)
 
-  // --- 1. Commercial
+  // --- 1. Commercial : demande client, quotation, validation du devis, commande client
+  mode_expedition        ModeExpedition?
+  /// Volume annoncé par le client (m³)
+  cbm                    Float?
   numero_devis           String?
   date_devis             DateTime?     @db.Date
-  groupage               String?
   reference_acceptation  String?
   date_acceptation       DateTime?     @db.Date
 
-  // --- 2. Partenaire (non visibles par le client : référence de paiement, bon de réception, dossier posteur)
+  // --- 2. Partenaire (non visibles par le client : référence de paiement, bon de réception, dates de remise de la marchandise et d'arrivée au port)
   reference_paiement     String?
   date_paiement          DateTime?     @db.Date
   numero_bon_reception   String?
@@ -462,7 +486,9 @@ model Dossier {
   /// Photo prise à la réception (Cloudinary)
   photo_url              String?
   depart_estime          DateTime?     @db.Date
-  numero_dossier_posteur String?
+  date_remise_marchandise DateTime? @db.Date
+  arrivee_port_estimee    DateTime? @db.Date
+  arrivee_port_reelle     DateTime? @db.Date
 
   // --- 3. Importation
   connaissement          String?
@@ -480,12 +506,30 @@ model Dossier {
   updated_at             DateTime      @updatedAt @db.Timestamptz(3)
 
   utilisateur Utilisateur    @relation(fields: [utilisateur_id], references: [id], onDelete: Restrict)
-  pays        Pays           @relation(fields: [pays_id], references: [id], onDelete: Restrict)
+  pays        Pays?          @relation(fields: [pays_id], references: [id], onDelete: Restrict)
   etapes      EtapeDossier[]
+  pieces      PieceDossier[]
 
   @@index([utilisateur_id, statut])
   @@index([statut])
   @@map("dossiers")
+}
+
+/// Pièce justificative d'un dossier (privée : téléchargée seulement depuis le back-office). Une par type.
+model PieceDossier {
+  id          Int       @id @default(autoincrement())
+  dossier_id  Int
+  type        TypePiece
+  nom_fichier String
+  type_mime   String
+  taille      Int
+  contenu     Bytes
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+
+  dossier Dossier @relation(fields: [dossier_id], references: [id], onDelete: Cascade)
+
+  @@unique([dossier_id, type])
+  @@map("pieces_dossier")
 }
 
 /// Historique : une ligne par statut atteint, avec la date et l'éventuel e-mail envoyé au client.

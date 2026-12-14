@@ -1,18 +1,20 @@
 import { html, type MailContent } from '@nestjs/mail';
-import type { StatutDossier } from '../generated/prisma/client.js';
+import type { ModeExpedition, StatutDossier } from '../generated/prisma/client.js';
 import { bouton, miseEnPage, NAVY, ORANGE, urlSite } from '../abonnes/abonnes.mails.js';
 import { LIBELLES_STATUT, ORDRE_STATUTS } from './dossiers.statut.js';
 
 export interface DossierPourMail {
   numero: string;
   statut: StatutDossier;
-  contenu: string;
+  contenu: string | null;
+  mode_expedition: ModeExpedition | null;
+  cbm: number | null;
   poids_kg: number | null;
   volume_m3: number | null;
   depart_estime: Date | null;
   arrivee_estimee: Date | null;
   information: string | null;
-  pays: { nom: string };
+  pays: { nom: string } | null;
   utilisateur: { email: string; prenom: string | null; nom: string; shipping_mark: string | null };
 }
 
@@ -20,15 +22,19 @@ export interface DossierPourMail {
 export function annonce(d: Pick<DossierPourMail, 'statut' | 'pays'>): string {
   switch (d.statut) {
     case 'creation_dossier':
-      return `Votre dossier d’achat (${d.pays.nom}) est ouvert`;
-    case 'quotation':
+      return d.pays ? `Votre dossier d’achat (${d.pays.nom}) est ouvert` : 'Votre dossier d’achat est ouvert';
+    case 'attente_devis':
+      return 'Votre demande est enregistrée : nous préparons votre devis';
+    case 'attente_approbation':
       return 'Votre devis est prêt';
+    case 'approuve_client':
+      return 'Merci, votre devis est validé';
     case 'commande_client':
       return 'Votre commande est confirmée';
     case 'paiement_fournisseur':
       return 'Votre fournisseur a été payé';
     case 'reception_marchandise':
-      return `Votre marchandise est arrivée à notre entrepôt (${d.pays.nom})`;
+      return `Votre marchandise est arrivée à notre entrepôt${d.pays ? ` (${d.pays.nom})` : ''}`;
     case 'mise_fob':
       return 'Votre marchandise est prête à embarquer';
     case 'transit_maritime':
@@ -47,6 +53,7 @@ export function annonce(d: Pick<DossierPourMail, 'statut' | 'pays'>): string {
 const dateLongue = (d: Date) =>
   new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
 const nombre = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 }).format(n);
+export const LIBELLES_MODE: Record<ModeExpedition, string> = { groupage: 'Groupage', conteneur_plein: 'Conteneur plein' };
 const avant = (s: StatutDossier, limite: StatutDossier) => ORDRE_STATUTS.indexOf(s) < ORDRE_STATUTS.indexOf(limite);
 
 /** E-mail envoyé au client quand son dossier change de statut. */
@@ -82,8 +89,10 @@ export function mailEtapeDossier(d: DossierPourMail): MailContent & { to: string
         <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">
           ${ligne('Dossier', d.numero)}
           ${ligne('Shipping mark', d.utilisateur.shipping_mark)}
-          ${ligne('Destination', d.pays.nom)}
+          ${ligne('Destination', d.pays?.nom ?? null)}
           ${ligne('Contenu', d.contenu)}
+          ${ligne('Expédition', d.mode_expedition && LIBELLES_MODE[d.mode_expedition])}
+          ${ligne('Volume annoncé', d.cbm && avant(d.statut, 'reception_marchandise') ? `${nombre(d.cbm)} m³` : null)}
           ${ligne('Poids / volume', mesures.length ? mesures.join(' · ') : null)}
           ${ligne('Départ estimé', d.depart_estime && avant(d.statut, 'transit_maritime') ? dateLongue(d.depart_estime) : null)}
           ${ligne('Arrivée estimée', d.arrivee_estimee && avant(d.statut, 'arrivee_port') ? dateLongue(d.arrivee_estimee) : null)}
@@ -100,12 +109,12 @@ export function mailEtapeDossier(d: DossierPourMail): MailContent & { to: string
 export interface DossierPourEquipe {
   id: number;
   numero: string;
-  contenu: string;
+  contenu: string | null;
   poids_kg: number | null;
   volume_m3: number | null;
   nombre_cartons: number | null;
   depart_estime: Date | null;
-  pays: { nom: string };
+  pays: { nom: string } | null;
   utilisateur: { shipping_mark: string | null };
 }
 
@@ -142,7 +151,7 @@ export function mailRelaisEquipe(
 
   return {
     to: dest.email,
-    subject: `Dossier ${d.numero} (${d.pays.nom}) à traiter · ${titre}`,
+    subject: `Dossier ${d.numero}${d.pays ? ` (${d.pays.nom})` : ''} à traiter · ${titre}`,
     html: miseEnPage(
       html`
         <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${ORANGE}">
@@ -154,7 +163,7 @@ export function mailRelaisEquipe(
         <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">
           ${ligne('Dossier', d.numero)}
           ${ligne('Shipping mark', d.utilisateur.shipping_mark)}
-          ${ligne('Pays d’achat', d.pays.nom)}
+          ${ligne('Pays d’achat', d.pays?.nom ?? null)}
           ${ligne('Contenu', d.contenu)}
           ${ligne('Colisage', mesures.length ? mesures.join(' · ') : null)}
           ${ligne('Départ estimé', role === 'importation' && d.depart_estime ? dateLongue(d.depart_estime) : null)}

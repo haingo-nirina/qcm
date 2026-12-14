@@ -98,13 +98,6 @@ const service = new DossiersService(prisma, mailer, {} as ImagesService);
 
 const saisie = (d: Partial<CreationDossierDto>) =>
   ({
-    pays_id: 1,
-    contenu: 'Vêtements',
-    numero_devis: null,
-    date_devis: null,
-    groupage: null,
-    reference_acceptation: null,
-    date_acceptation: null,
     numero: null,
     nom: null,
     prenom: null,

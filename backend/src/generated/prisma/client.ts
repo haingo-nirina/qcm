@@ -131,6 +131,11 @@ export type SessionAdmin = Prisma.SessionAdminModel
  */
 export type Dossier = Prisma.DossierModel
 /**
+ * Model PieceDossier
+ * Pièce justificative d'un dossier (privée : téléchargée seulement depuis le back-office). Une par type.
+ */
+export type PieceDossier = Prisma.PieceDossierModel
+/**
  * Model EtapeDossier
  * Historique : une ligne par statut atteint, avec la date et l'éventuel e-mail envoyé au client.
  */

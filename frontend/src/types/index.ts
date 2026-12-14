@@ -303,10 +303,12 @@ export type TypeAlerteAbonnes = "publication" | "depart";
 
 /* ---------- dossiers (suivi d'une commande, du devis à la livraison) ---------- */
 
-/** 11 statuts, dans l'ordre, répartis en 3 grandes étapes. Calculés par l'API à partir des informations saisies. */
+/** 13 statuts, dans l'ordre, répartis en 3 grandes étapes. Calculés par l'API à partir des informations saisies. */
 export type StatutDossier =
   | "creation_dossier"
-  | "quotation"
+  | "attente_devis"
+  | "attente_approbation"
+  | "approuve_client"
   | "commande_client"
   | "paiement_fournisseur"
   | "reception_marchandise"
@@ -316,6 +318,20 @@ export type StatutDossier =
   | "dedouanement"
   | "en_entrepot"
   | "livre";
+
+/** Demande client : envoi en groupage ou en conteneur plein. */
+export type ModeExpedition = "groupage" | "conteneur_plein";
+
+/** Pièces justificatives (privées, back-office seulement) : devis envoyé, preuve de validation par le client. */
+export type TypePiece = "devis" | "validation_client";
+
+export interface PieceDossier {
+  type: TypePiece;
+  nom_fichier: string;
+  type_mime: string;
+  taille: number;
+  created_at: DateISO;
+}
 
 /** Les 3 grandes étapes, chacune remplie par une partie prenante. */
 export type SectionDossier = "commercial" | "partenaire" | "importation";
@@ -329,11 +345,13 @@ export interface EtapeDossier {
 export interface Dossier {
   id: Id;
   numero: string;
-  /** Destination (pays d'achat) */
-  pays: Pick<Pays, "id" | "code" | "nom">;
-  contenu: string;
+  /** Destination (pays d'achat) : vide tant que la demande client n'est pas saisie */
+  pays: Pick<Pays, "id" | "code" | "nom"> | null;
+  contenu: string | null;
   statut: StatutDossier;
-  groupage: string | null;
+  mode_expedition: ModeExpedition | null;
+  /** Volume annoncé dans la demande (m³) */
+  cbm: number | null;
   numero_devis: string | null;
   date_devis: DateISO | null;
   date_acceptation: DateISO | null;
@@ -370,24 +388,28 @@ export interface ClientAdmin extends ClientDossier {
 
 /** Dossier vu du back-office : toutes les informations, le client et l'envoi des e-mails. */
 export interface DossierAdmin extends Omit<Dossier, "etapes" | "pays"> {
-  pays: Pays;
+  pays: Pays | null;
+  pieces: PieceDossier[];
   utilisateur: ClientDossier;
   reference_acceptation: string | null;
   reference_paiement: string | null;
   date_paiement: DateISO | null;
   numero_bon_reception: string | null;
-  numero_dossier_posteur: string | null;
+  date_remise_marchandise: DateISO | null;
+  arrivee_port_estimee: DateISO | null;
+  arrivee_port_reelle: DateISO | null;
   date_dedouanement: DateISO | null;
   etapes: (EtapeDossier & { id: Id; notifie_le: DateISO | null })[];
 }
 
 /** Dates saisies au format « AAAA-MM-JJ ». */
 export interface SaisieCommercial {
-  pays_id: Id;
-  contenu: string;
+  pays_id: Id | null;
+  contenu: string | null;
+  mode_expedition: ModeExpedition | null;
+  cbm: number | null;
   numero_devis: string | null;
   date_devis: string | null;
-  groupage: string | null;
   reference_acceptation: string | null;
   date_acceptation: string | null;
 }
@@ -402,7 +424,9 @@ export interface SaisiePartenaire {
   volume_m3: number | null;
   photo_url: string | null;
   depart_estime: string | null;
-  numero_dossier_posteur: string | null;
+  date_remise_marchandise: string | null;
+  arrivee_port_estimee: string | null;
+  arrivee_port_reelle: string | null;
 }
 
 export interface SaisieImportation {

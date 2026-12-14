@@ -4,10 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { libellesStatutDossier } from "@/lib/libelles";
 import { creerDossier, getClientParEmail, type DossierCree } from "@/services/dossiers";
-import type { ClientAdmin, Id, Pays, SaisieCommercial } from "@/types";
-import { GROUPES, groupeRempli, saisieDe, valeursDe, type Valeurs } from "./champs";
+import type { ClientAdmin, Id } from "@/types";
 
-type Erreurs = Partial<Record<"email" | "nom" | "contenu", string>>;
+type Erreurs = Partial<Record<"email" | "nom", string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const nomComplet = (c: Pick<ClientAdmin, "prenom" | "nom">) => [c.prenom, c.nom].filter(Boolean).join(" ");
@@ -28,27 +27,24 @@ function bilan(d: DossierCree, notifier: boolean): { type: "succes" | "erreur"; 
 }
 
 /**
- * « Nouveau dossier » (commercial) : client retrouvé par son e-mail, destination, contenu et, si connus, devis et acceptation.
+ * « Nouveau dossier » (commercial) : e-mail du client et n° de dossier → statut « Dossier créé ». La demande client
+ * (destination, contenu, groupage / conteneur plein, CBM) se saisit ensuite sur la fiche qui s'ouvre.
  * E-mail inconnu : le commercial saisit le nom du client ; son compte est créé avec le dossier (même transaction côté API)
  * et il reçoit le lien pour créer son mot de passe.
  */
-export function CreationDossier({ pays, onFermer, onCree }: { pays: Pays[]; onFermer: () => void; onCree: (id: Id) => void }) {
+export function CreationDossier({ onFermer, onCree }: { onFermer: () => void; onCree: (id: Id) => void }) {
   const toast = useToast();
   const [email, setEmail] = useState("");
   const [client, setClient] = useState<ClientAdmin | null>(null);
   const [recherche, setRecherche] = useState<"idle" | "en_cours" | "trouve" | "nouveau">("idle");
   const [nouveau, setNouveau] = useState({ nom: "", prenom: "", societe: "", telephone: "", shipping_mark: "" });
   const [numero, setNumero] = useState("");
-  const [paysId, setPaysId] = useState(pays[0]?.id ?? 1);
-  const [contenu, setContenu] = useState("");
-  const [valeurs, setValeurs] = useState<Valeurs>(() => valeursDe(null, "commercial"));
   const [notifier, setNotifier] = useState(true);
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [envoi, setEnvoi] = useState(false);
   const titreRef = useRef<HTMLHeadingElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const nomRef = useRef<HTMLInputElement>(null);
-  const contenuRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     titreRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -82,16 +78,12 @@ export function CreationDossier({ pays, onFermer, onCree }: { pays: Pays[]; onFe
     else if (etat === "idle") etat = await chercherClient();
     if (!e.email && etat === "idle") e.email = "Vérifiez l’e-mail du client.";
     if (etat === "nouveau" && !nouveau.nom.trim()) e.nom = "Nouveau client : indiquez son nom.";
-    if (contenu.trim().length < 2) e.contenu = "Indiquez le contenu / la marchandise.";
     setErreurs(e);
     if (e.email) return emailRef.current?.focus();
     if (e.nom) return nomRef.current?.focus();
-    if (e.contenu) return contenuRef.current?.focus();
     setEnvoi(true);
     try {
-      const saisie = { ...(saisieDe(valeurs, "commercial") as unknown as SaisieCommercial), pays_id: paysId, contenu: contenu.trim() };
       const d = await creerDossier({
-        ...saisie,
         email: email.trim().toLowerCase(),
         nom: vide(nouveau.nom),
         prenom: vide(nouveau.prenom),
@@ -129,7 +121,8 @@ export function CreationDossier({ pays, onFermer, onCree }: { pays: Pays[]; onFe
           Nouveau dossier
         </h2>
         <p className="m-0 mt-1 text-sm text-[#5A6987]">
-          Le statut avance tout seul : « Quotation » quand le devis est saisi, « Commande client » quand l’acceptation est saisie.
+          Statut « {libellesStatutDossier.creation_dossier} ». La fiche s’ouvre ensuite pour saisir la demande du client (destination, contenu,
+          groupage / conteneur plein, CBM).
         </p>
       </div>
 
@@ -184,16 +177,6 @@ export function CreationDossier({ pays, onFermer, onCree }: { pays: Pays[]; onFe
           N° dossier
           <input className="bo-field" maxLength={40} placeholder="Vide : généré (QCM-26-0012)" value={numero} onChange={(e) => setNumero(e.target.value)} />
         </label>
-        <label className="bo-label">
-          Destination
-          <select className="bo-field" value={paysId} onChange={(e) => setPaysId(Number(e.target.value))}>
-            {pays.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nom}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
 
       {recherche === "nouveau" && (
@@ -237,52 +220,6 @@ export function CreationDossier({ pays, onFermer, onCree }: { pays: Pays[]; onFe
           </div>
         </fieldset>
       )}
-
-      <label className="bo-label">
-        <span>
-          Contenu / marchandise <span aria-hidden="true" className="text-[#B42318]">*</span>
-        </span>
-        <input
-          ref={contenuRef}
-          className="bo-field"
-          maxLength={300}
-          placeholder="Ex. Vêtements, pièces détachées…"
-          value={contenu}
-          aria-invalid={erreurs.contenu ? true : undefined}
-          aria-describedby={erreurs.contenu ? "dossier-contenu-err" : undefined}
-          onChange={(e) => setContenu(e.target.value)}
-        />
-        {erreurDe("contenu")}
-      </label>
-
-      {GROUPES.commercial.map((g) => (
-        <fieldset key={g.statut} className="m-0 flex flex-col gap-2.5 border-0 p-0">
-          <legend className="mb-2 flex items-center gap-2 p-0 text-[13px] font-bold text-[#0A2463]">
-            <span
-              aria-hidden="true"
-              className={`inline-flex h-[18px] w-[18px] items-center justify-center rounded-full text-[11px] ${groupeRempli(g, valeurs) ? "bg-[#16A34A] text-white" : "border-2 border-[#D5DCEA]"}`}
-            >
-              {groupeRempli(g, valeurs) && "✓"}
-            </span>
-            {libellesStatutDossier[g.statut]} <span className="font-normal text-[#5A6987]">(facultatif à la création)</span>
-          </legend>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] items-start gap-3">
-            {g.champs.map((c) => (
-              <label key={c.cle} className="bo-label">
-                {c.libelle}
-                <input
-                  className="bo-field"
-                  type={c.type === "date" ? "date" : "text"}
-                  maxLength={120}
-                  placeholder={c.placeholder}
-                  value={valeurs[c.cle] ?? ""}
-                  onChange={(e) => setValeurs((v) => ({ ...v, [c.cle]: e.target.value }))}
-                />
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
 
       <label className="bo-check">
         <input type="checkbox" checked={notifier} onChange={(e) => setNotifier(e.target.checked)} /> Prévenir le client par e-mail

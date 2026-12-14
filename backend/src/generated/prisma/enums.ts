@@ -92,7 +92,9 @@ export type RoleAdmin = (typeof RoleAdmin)[keyof typeof RoleAdmin]
 
 export const StatutDossier = {
   creation_dossier: 'creation_dossier',
-  quotation: 'quotation',
+  attente_devis: 'attente_devis',
+  attente_approbation: 'attente_approbation',
+  approuve_client: 'approuve_client',
   commande_client: 'commande_client',
   paiement_fournisseur: 'paiement_fournisseur',
   reception_marchandise: 'reception_marchandise',
@@ -105,3 +107,19 @@ export const StatutDossier = {
 } as const
 
 export type StatutDossier = (typeof StatutDossier)[keyof typeof StatutDossier]
+
+
+export const ModeExpedition = {
+  groupage: 'groupage',
+  conteneur_plein: 'conteneur_plein'
+} as const
+
+export type ModeExpedition = (typeof ModeExpedition)[keyof typeof ModeExpedition]
+
+
+export const TypePiece = {
+  devis: 'devis',
+  validation_client: 'validation_client'
+} as const
+
+export type TypePiece = (typeof TypePiece)[keyof typeof TypePiece]

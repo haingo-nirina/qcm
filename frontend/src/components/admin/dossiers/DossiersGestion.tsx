@@ -61,7 +61,7 @@ export function DossiersGestion() {
   const visibles = dossiers?.filter(
     (d) =>
       (!aCompleter || attendMoi(d)) &&
-      (paysId === "" || d.pays.id === paysId),
+      (paysId === "" || d.pays?.id === paysId),
   );
   const enFiche = ouvert && ouvert !== "nouveau" ? dossiers?.find((d) => String(d.id) === ouvert) : undefined;
 
@@ -76,7 +76,7 @@ export function DossiersGestion() {
   async function supprimer(d: DossierAdmin) {
     const ok = await confirmer({
       titre: `Supprimer le dossier ${d.numero} ?`,
-      message: `Le dossier de ${d.utilisateur.shipping_mark ?? d.utilisateur.email} (${d.pays.nom}, ${d.contenu}) disparaîtra aussi de son espace client. Cette action est définitive.`,
+      message: `Le dossier de ${d.utilisateur.shipping_mark ?? d.utilisateur.email} (${[d.pays?.nom, d.contenu].filter(Boolean).join(", ") || "demande à saisir"}) disparaîtra aussi de son espace client. Cette action est définitive.`,
       confirmer: "Supprimer",
       danger: true,
     });
@@ -138,7 +138,7 @@ export function DossiersGestion() {
         )}
 
         {ouvert === "nouveau" && peutCreer && pays.donnees && (
-          <CreationDossier pays={pays.donnees} onFermer={fermer} onCree={(id) => ouvrir(String(id))} />
+          <CreationDossier onFermer={fermer} onCree={(id) => ouvrir(String(id))} />
         )}
         {enFiche && pays.donnees && <DossierFiche dossier={enFiche} pays={pays.donnees} onFermer={fermer} />}
 
@@ -209,8 +209,8 @@ export function DossiersGestion() {
                           {d.utilisateur.societe && <> · {d.utilisateur.societe}</>}
                         </span>
                       </td>
-                      <td>{d.pays.nom}</td>
-                      <td className="max-w-[220px]">{d.contenu}</td>
+                      <td>{d.pays?.nom ?? <span className="text-[#5A6987]">—</span>}</td>
+                      <td className="max-w-[220px]">{d.contenu ?? <span className="text-[#5A6987]">Demande à saisir</span>}</td>
                       <td>
                         <Avancement statut={d.statut} />
                       </td>

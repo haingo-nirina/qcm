@@ -321,6 +321,11 @@ export type PaysScalarRelationFilter = {
   isNot?: Prisma.PaysWhereInput
 }
 
+export type PaysNullableScalarRelationFilter = {
+  is?: Prisma.PaysWhereInput | null
+  isNot?: Prisma.PaysWhereInput | null
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
@@ -353,10 +358,12 @@ export type PaysCreateNestedOneWithoutDossiersInput = {
   connect?: Prisma.PaysWhereUniqueInput
 }
 
-export type PaysUpdateOneRequiredWithoutDossiersNestedInput = {
+export type PaysUpdateOneWithoutDossiersNestedInput = {
   create?: Prisma.XOR<Prisma.PaysCreateWithoutDossiersInput, Prisma.PaysUncheckedCreateWithoutDossiersInput>
   connectOrCreate?: Prisma.PaysCreateOrConnectWithoutDossiersInput
   upsert?: Prisma.PaysUpsertWithoutDossiersInput
+  disconnect?: Prisma.PaysWhereInput | boolean
+  delete?: Prisma.PaysWhereInput | boolean
   connect?: Prisma.PaysWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PaysUpdateToOneWithWhereWithoutDossiersInput, Prisma.PaysUpdateWithoutDossiersInput>, Prisma.PaysUncheckedUpdateWithoutDossiersInput>
 }
