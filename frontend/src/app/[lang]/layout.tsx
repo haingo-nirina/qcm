@@ -1,21 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
-import "./globals.css";
-
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
+import { langues, estLangue } from "@/i18n/config";
+import { classesPolices } from "@/lib/polices";
+import "../globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -38,10 +26,17 @@ export const viewport: Viewport = {
   themeColor: "#061A47",
 };
 
-/** Layout racine : polices et balises communes au site public et au back-office. */
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/** Une version pré-générée par langue (obligatoire avec cacheComponents : [lang] est un paramètre racine). */
+export function generateStaticParams() {
+  return langues.map((lang) => ({ lang }));
+}
+
+/** Layout racine du site public (le back-office a le sien : app/admin/layout.tsx). */
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!estLangue(lang)) notFound();
   return (
-    <html lang="fr" className={`${poppins.variable} ${inter.variable}`}>
+    <html lang={lang} className={classesPolices}>
       <body className="relative antialiased">{children}</body>
     </html>
   );

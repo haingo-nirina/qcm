@@ -40,7 +40,7 @@ function resume(texte: string, max = 160): string {
   return plat.length <= max ? plat : `${plat.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
 }
 
-export async function generateMetadata({ params }: PageProps<"/publications/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/publications/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const d = await donnees(slug);
   if (!d) return { title: "Publication introuvable", robots: { index: false } };
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: PageProps<"/publications/[slu
   };
 }
 
-export default async function PublicationPage({ params }: PageProps<"/publications/[slug]">) {
+export default async function PublicationPage({ params }: PageProps<"/[lang]/publications/[slug]">) {
   const { slug } = await params;
   const d = await donnees(slug);
   if (!d) notFound();

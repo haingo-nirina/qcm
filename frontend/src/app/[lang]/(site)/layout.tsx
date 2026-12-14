@@ -5,7 +5,7 @@ import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
 /** Habillage du site public : en-tête, pied de page, boutons flottants (retour en haut, WhatsApp). */
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default function SiteLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <>
       <a
