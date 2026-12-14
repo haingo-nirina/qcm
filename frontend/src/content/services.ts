@@ -56,6 +56,7 @@ export const services: Service[] = [
       "Notre objectif : vous proposer une solution logistique efficace, avec un accompagnement adapté pour faciliter vos importations en toute sérénité.",
     ],
     icone: "fret",
+    image: { src: images.fretDedouanement.src, position: "60% 50%" },
   },
   {
     numero: "04",
@@ -68,5 +69,6 @@ export const services: Service[] = [
       "Que vous soyez un particulier ou un professionnel, nous faisons le nécessaire pour que vos marchandises arrivent jusqu’à vous simplement et efficacement.",
     ],
     icone: "livraison",
+    image: { src: images.livraisonDomicile.src, position: "60% 55%" },
   },
 ];

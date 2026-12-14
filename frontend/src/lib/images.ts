@@ -9,4 +9,6 @@ export const images = {
   services: { src: "/assets/services.jpg", width: 1535, height: 1024 },
   sourcingAchat: { src: "/assets/sourcing-achat.jpg", width: 1600, height: 900 },
   paiementFournisseurs: { src: "/assets/paiement-fournisseurs.jpg", width: 1600, height: 900 },
+  fretDedouanement: { src: "/assets/fret-dedouanement.jpg", width: 1600, height: 900 },
+  livraisonDomicile: { src: "/assets/livraison-domicile.jpg", width: 1600, height: 900 },
 } as const;
