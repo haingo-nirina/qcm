@@ -30,7 +30,7 @@ export const services: Service[] = [
     conclusion:
       "Vous gagnez du temps, simplifiez vos transactions et évitez les complications liées aux paiements internationaux.",
     icone: "sourcing",
-    image: { src: images.sourcingAchat.src, position: "85% 50%" },
+    image: { src: images.sourcingAchat.src, position: "60% 50%" },
   },
   {
     numero: "02",
@@ -56,7 +56,7 @@ export const services: Service[] = [
       "Notre objectif : vous proposer une solution logistique efficace, avec un accompagnement adapté pour faciliter vos importations en toute sérénité.",
     ],
     icone: "fret",
-    image: { src: images.fretDedouanement.src, position: "60% 50%" },
+    image: { src: images.fretDedouanement.src, position: "85% 50%" },
   },
   {
     numero: "04",
