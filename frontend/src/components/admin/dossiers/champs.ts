@@ -86,8 +86,7 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
       champs: [
         { cle: "depart_estime", libelle: "Date de départ estimée", type: "date", requis: true, client: true },
         { cle: "date_remise_marchandise", libelle: "Date de remise de la marchandise", type: "date" },
-        { cle: "arrivee_port_estimee", libelle: "Date d’arrivée estimée au port", type: "date" },
-        { cle: "arrivee_port_reelle", libelle: "Date réelle d’arrivée au port", type: "date" },
+        { cle: "arrivee_port_estimee", libelle: "Date d’arrivée estimée à Tamatave", type: "date" },
       ],
     },
   ],

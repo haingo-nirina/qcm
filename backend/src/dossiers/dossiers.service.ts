@@ -487,7 +487,6 @@ export class DossiersService {
       depart_estime: jour(dto.depart_estime),
       date_remise_marchandise: jour(dto.date_remise_marchandise),
       arrivee_port_estimee: jour(dto.arrivee_port_estimee),
-      arrivee_port_reelle: jour(dto.arrivee_port_reelle),
     }, dto.notifier);
     if (avant.photo_url !== dto.photo_url) await this.images.supprimer(avant.photo_url);
     return r;

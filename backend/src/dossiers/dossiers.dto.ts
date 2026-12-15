@@ -157,8 +157,7 @@ export class PartenaireDto extends AvecNotification {
   @Texte(500) photo_url: string | null = null;
   @Jour('Date de départ estimée') depart_estime: string | null = null;
   @Jour('Date de remise de la marchandise') date_remise_marchandise: string | null = null;
-  @Jour('Date d’arrivée estimée au port') arrivee_port_estimee: string | null = null;
-  @Jour('Date réelle d’arrivée au port') arrivee_port_reelle: string | null = null;
+  @Jour('Date d’arrivée estimée à Tamatave') arrivee_port_estimee: string | null = null;
 }
 
 /** 3. Importation : PUT /api/admin/dossiers/:id/importation */

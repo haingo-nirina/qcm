@@ -2113,7 +2113,6 @@ export const DossierScalarFieldEnum = {
   depart_estime: 'depart_estime',
   date_remise_marchandise: 'date_remise_marchandise',
   arrivee_port_estimee: 'arrivee_port_estimee',
-  arrivee_port_reelle: 'arrivee_port_reelle',
   connaissement: 'connaissement',
   date_arrivee_port: 'date_arrivee_port',
   date_dedouanement: 'date_dedouanement',

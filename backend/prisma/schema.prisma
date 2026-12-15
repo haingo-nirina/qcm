@@ -488,7 +488,6 @@ model Dossier {
   depart_estime          DateTime?     @db.Date
   date_remise_marchandise DateTime? @db.Date
   arrivee_port_estimee    DateTime? @db.Date
-  arrivee_port_reelle     DateTime? @db.Date
 
   // --- 3. Importation
   connaissement          String?

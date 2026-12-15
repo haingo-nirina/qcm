@@ -397,7 +397,6 @@ export interface DossierAdmin extends Omit<Dossier, "etapes" | "pays"> {
   numero_bon_reception: string | null;
   date_remise_marchandise: DateISO | null;
   arrivee_port_estimee: DateISO | null;
-  arrivee_port_reelle: DateISO | null;
   date_dedouanement: DateISO | null;
   etapes: (EtapeDossier & { id: Id; notifie_le: DateISO | null })[];
 }
@@ -426,7 +425,6 @@ export interface SaisiePartenaire {
   depart_estime: string | null;
   date_remise_marchandise: string | null;
   arrivee_port_estimee: string | null;
-  arrivee_port_reelle: string | null;
 }
 
 export interface SaisieImportation {
