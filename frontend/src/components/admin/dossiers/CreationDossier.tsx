@@ -206,8 +206,8 @@ export function CreationDossier({ onFermer, onCree }: { onFermer: () => void; on
               <input className="bo-field" maxLength={60} {...champNouveau("prenom")} />
             </label>
             <label className="bo-label">
-              Société
-              <input className="bo-field" maxLength={100} {...champNouveau("societe")} />
+              Société du client
+              <input className="bo-field" maxLength={100} placeholder="Facultatif : nom de son entreprise" {...champNouveau("societe")} />
             </label>
             <label className="bo-label">
               Téléphone
