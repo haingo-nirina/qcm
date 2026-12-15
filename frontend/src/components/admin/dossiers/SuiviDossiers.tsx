@@ -131,12 +131,13 @@ export function SuiviDossiers() {
         </span>
       ),
     },
-    // Placée juste sous la carte « Dossiers en cours » (2e colonne, 2e ligne sur grand écran)
+    ...sectionsDossier.map((s) => ({ cle: s as Filtre, libelle: libellesSection[s].equipe, valeur: stats.parSection[s], couleur: couleurSection[s] })),
+    { cle: "livre", libelle: "Livraison", valeur: stats.livres, couleur: COULEUR_LIVRAISON },
+    // Affichée après le bloc « Répartition par statut »
     {
       cle: "cloture",
       libelle: "Dossiers clôturés",
       valeur: stats.livres,
-      classe: "xl:col-start-2 xl:row-start-2",
       detail: (
         <span className="inline-flex items-center gap-1" title="Livraison">
           <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: COULEUR_LIVRAISON }} />
@@ -145,11 +146,26 @@ export function SuiviDossiers() {
         </span>
       ),
     },
-    ...sectionsDossier.map((s) => ({ cle: s as Filtre, libelle: libellesSection[s].equipe, valeur: stats.parSection[s], couleur: couleurSection[s] })),
-    { cle: "livre", libelle: "Livraison", valeur: stats.livres, couleur: COULEUR_LIVRAISON },
   ];
   // Parts du camembert : chaque dossier compte une seule fois (sa grande étape actuelle, ou livré)
   const parts = kpis.filter((k) => k.couleur) as Part[];
+  const cloture = kpis.find((k) => k.cle === "cloture")!;
+  const carteKpi = (k: (typeof kpis)[number]) => (
+    <button
+      key={k.cle}
+      type="button"
+      aria-pressed={filtre === k.cle}
+      onClick={() => setFiltre(filtre === k.cle ? "tous" : k.cle)}
+      className={`bo-card bo-kpi flex cursor-pointer flex-col gap-2 p-4 text-left sm:p-5 ${k.classe ?? ""} ${filtre === k.cle ? "ring-2 ring-[#0A2463]" : ""}`}
+    >
+      <span className="flex items-center gap-2 text-sm text-[#5A6987]">
+        {k.couleur && <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: k.couleur }} />}
+        {k.libelle}
+      </span>
+      <strong className="font-display text-[32px] leading-none text-[#0A2463]">{k.valeur}</strong>
+      {k.detail && <span className="text-xs text-[#5A6987]">{k.detail}</span>}
+    </button>
+  );
 
   return (
     <>
@@ -176,27 +192,13 @@ export function SuiviDossiers() {
 
           {/* Compteurs : un clic filtre la liste des clients */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" role="group" aria-label="Filtrer par avancement">
-            {kpis.map((k) => (
-              <button
-                key={k.cle}
-                type="button"
-                aria-pressed={filtre === k.cle}
-                onClick={() => setFiltre(filtre === k.cle ? "tous" : k.cle)}
-                className={`bo-card bo-kpi flex cursor-pointer flex-col gap-2 p-4 text-left sm:p-5 ${k.classe ?? ""} ${filtre === k.cle ? "ring-2 ring-[#0A2463]" : ""}`}
-              >
-                <span className="flex items-center gap-2 text-sm text-[#5A6987]">
-                  {k.couleur && <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: k.couleur }} />}
-                  {k.libelle}
-                </span>
-                <strong className="font-display text-[32px] leading-none text-[#0A2463]">{k.valeur}</strong>
-                {k.detail && <span className="text-xs text-[#5A6987]">{k.detail}</span>}
-              </button>
-            ))}
+            {kpis.filter((k) => k.cle !== "cloture").map(carteKpi)}
           </div>
 
-          <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(300px,380px)_1fr]">
+          <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(300px,380px)_1fr] xl:grid-cols-[minmax(300px,380px)_1fr_minmax(200px,230px)]">
             <Camembert parts={parts} total={stats.total} filtre={filtre} onFiltre={(c) => setFiltre(filtre === c ? "tous" : c)} />
             <RepartitionStatuts parStatut={stats.parStatut} total={stats.total} />
+            {carteKpi(cloture)}
           </div>
 
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]">
