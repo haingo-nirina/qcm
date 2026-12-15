@@ -123,7 +123,7 @@ export function SiteHeader() {
             <span className="max-[1399px]:sr-only">{compte.label}</span>
           </Link>
           <a className="btn btn-o btn-sm" href={lienWhatsApp()} target="_blank" rel="noopener noreferrer">
-            Devis WhatsApp
+            Discussion WhatsApp
           </a>
         </div>
 
@@ -178,7 +178,7 @@ export function SiteHeader() {
             rel="noopener noreferrer"
           >
             <Icon name="whatsapp" size={20} />
-            Devis WhatsApp
+            Discussion WhatsApp
           </a>
         </div>
       </div>

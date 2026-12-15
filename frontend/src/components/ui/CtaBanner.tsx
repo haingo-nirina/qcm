@@ -10,7 +10,7 @@ type Props = {
   variant?: "accueil" | "simple";
 };
 
-/** Bandeau d'appel à l'action (dégradé bleu) : « Devis WhatsApp » + « Nous contacter ». */
+/** Bandeau d'appel à l'action (dégradé bleu) : « Discussion WhatsApp » + « Nous contacter ». */
 export function CtaBanner({ title, text, variant = "simple" }: Props) {
   const accueil = variant === "accueil";
   return (
@@ -40,7 +40,7 @@ export function CtaBanner({ title, text, variant = "simple" }: Props) {
         </div>
         <div className="relative flex flex-wrap gap-3.5">
           <a className="btn btn-o" href={lienWhatsApp()} target="_blank" rel="noopener noreferrer">
-            Devis WhatsApp
+            Discussion WhatsApp
           </a>
           <Link className="btn btn-g" href="/contact">
             Nous contacter
