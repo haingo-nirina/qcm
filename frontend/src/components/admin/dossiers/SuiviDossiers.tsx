@@ -278,7 +278,6 @@ function Camembert({ parts, total, filtre, onFiltre }: { parts: Part[]; total: n
   const circ = 2 * Math.PI * r;
   const visibles = parts.filter((p) => p.valeur > 0);
   const ecart = visibles.length > 1 ? 2 : 0; // 2px d'espace entre les parts
-  const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0);
   // Début et longueur de chaque part sur le cercle (calculés avant le rendu)
   const segments = visibles.map((p, i) => {
     const avant = visibles.slice(0, i).reduce((t, q) => t + q.valeur, 0);
@@ -287,10 +286,7 @@ function Camembert({ parts, total, filtre, onFiltre }: { parts: Part[]; total: n
   const actif = parts.find((p) => p.cle === survol);
 
   return (
-    <section className="bo-card flex flex-col gap-4 p-4 sm:p-5" aria-labelledby="titre-camembert">
-      <h2 id="titre-camembert" className="m-0 text-base text-[#0A2463]">
-        Où en sont les dossiers <span className="font-normal text-[#5A6987]">({total})</span>
-      </h2>
+    <section className="bo-card flex flex-col justify-center p-4 sm:p-5" aria-label="Répartition des dossiers par étape">
       <div className="flex flex-wrap items-center justify-center gap-5">
         <div className="relative h-[160px] w-[160px] shrink-0">
           <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label={parts.map((p) => `${p.libelle} : ${p.valeur}`).join(", ")}>
@@ -320,7 +316,7 @@ function Camembert({ parts, total, filtre, onFiltre }: { parts: Part[]; total: n
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center" aria-hidden="true">
             <strong className="font-display text-[28px] leading-none text-[#0A2463]">{actif ? actif.valeur : total}</strong>
-            <span className="mt-1 max-w-[90px] text-[11px] leading-tight text-[#5A6987]">{actif ? `${actif.libelle} · ${pct(actif.valeur)} %` : "dossiers"}</span>
+            <span className="mt-1 max-w-[90px] text-[11px] leading-tight text-[#5A6987]">{actif ? actif.libelle : "dossiers"}</span>
           </div>
         </div>
         <ul className="m-0 flex min-w-[150px] flex-1 list-none flex-col gap-1 p-0">
@@ -339,7 +335,6 @@ function Camembert({ parts, total, filtre, onFiltre }: { parts: Part[]; total: n
                 <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.couleur }} />
                 <span className="flex-1 text-[#0A2463]">{p.libelle}</span>
                 <strong className="text-[#0A2463]">{p.valeur}</strong>
-                <span className="w-10 text-right text-xs text-[#5A6987]">{pct(p.valeur)} %</span>
               </button>
             </li>
           ))}
