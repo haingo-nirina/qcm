@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useMemo, useState } from "react";
+import { type ReactNode, useDeferredValue, useMemo, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { useAdminSession } from "@/components/admin/layout/AdminSession";
 import { ChargementListe, EtatErreur, EtatVide } from "@/components/admin/ui/etats";
@@ -26,6 +26,7 @@ import { Avancement, etatSection, PastilleSection } from "./Avancement";
 
 const PAGE_DOSSIERS = "/admin/dossiers";
 const couleurSection: Record<SectionDossier, string> = { commercial: "#1E4FB8", partenaire: "#F58A07", importation: "#0E7C86" };
+const COULEUR_LIVRAISON = "#16A34A";
 
 /** Grande étape où se trouve le dossier (null quand il est livré). */
 function sectionActive(statut: StatutDossier): SectionDossier | null {
@@ -112,11 +113,29 @@ export function SuiviDossiers() {
     [dossiers],
   );
 
-  const kpis: { cle: Filtre; libelle: string; valeur: number; couleur?: string }[] = [
-    { cle: "en_cours", libelle: "Dossiers en cours", valeur: stats.enCours },
-    ...sectionsDossier.map((s) => ({ cle: s as Filtre, libelle: `Étape ${libellesSection[s].equipe}`, valeur: stats.parSection[s], couleur: couleurSection[s] })),
-    { cle: "livre", libelle: "Livrés / récupérés", valeur: stats.livres, couleur: "#16A34A" },
+  const kpis: { cle: Filtre; libelle: string; valeur: number; couleur?: string; detail?: ReactNode }[] = [
+    { cle: "tous", libelle: "Total des dossiers", valeur: stats.total, detail: `${stats.enCours} en cours · ${stats.livres} clôturé${stats.livres > 1 ? "s" : ""}` },
+    {
+      cle: "en_cours",
+      libelle: "Dossiers en cours",
+      valeur: stats.enCours,
+      detail: (
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {sectionsDossier.map((s) => (
+            <span key={s} className="inline-flex items-center gap-1" title={libellesSection[s].equipe}>
+              <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: couleurSection[s] }} />
+              <span className="sr-only">{libellesSection[s].equipe} :</span>
+              <strong className="font-semibold text-[#0A2463]">{stats.parSection[s]}</strong>
+            </span>
+          ))}
+        </span>
+      ),
+    },
+    ...sectionsDossier.map((s) => ({ cle: s as Filtre, libelle: libellesSection[s].equipe, valeur: stats.parSection[s], couleur: couleurSection[s] })),
+    { cle: "livre", libelle: "Livraison", valeur: stats.livres, couleur: COULEUR_LIVRAISON, detail: `dossier${stats.livres > 1 ? "s" : ""} clôturé${stats.livres > 1 ? "s" : ""}` },
   ];
+  // Parts du camembert : chaque dossier compte une seule fois (sa grande étape actuelle, ou livré)
+  const parts = kpis.filter((k) => k.couleur) as Part[];
 
   return (
     <>
@@ -142,7 +161,7 @@ export function SuiviDossiers() {
           )}
 
           {/* Compteurs : un clic filtre la liste des clients */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5" role="group" aria-label="Filtrer par avancement">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" role="group" aria-label="Filtrer par avancement">
             {kpis.map((k) => (
               <button
                 key={k.cle}
@@ -156,11 +175,15 @@ export function SuiviDossiers() {
                   {k.libelle}
                 </span>
                 <strong className="font-display text-[32px] leading-none text-[#0A2463]">{k.valeur}</strong>
+                {k.detail && <span className="text-xs text-[#5A6987]">{k.detail}</span>}
               </button>
             ))}
           </div>
 
-          <RepartitionStatuts parStatut={stats.parStatut} total={stats.total} />
+          <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(300px,380px)_1fr]">
+            <Camembert parts={parts} total={stats.total} filtre={filtre} onFiltre={(c) => setFiltre(filtre === c ? "tous" : c)} />
+            <RepartitionStatuts parStatut={stats.parStatut} total={stats.total} />
+          </div>
 
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]">
             {/* Liste des clients */}
@@ -236,6 +259,93 @@ export function SuiviDossiers() {
         </div>
       )}
     </>
+  );
+}
+
+/* ------------------------------------------------------------------ camembert */
+
+interface Part {
+  cle: Filtre;
+  libelle: string;
+  valeur: number;
+  couleur: string;
+}
+
+/** Anneau (camembert) : part de chaque grande étape et des livraisons dans le total des dossiers. Un clic filtre la liste. */
+function Camembert({ parts, total, filtre, onFiltre }: { parts: Part[]; total: number; filtre: Filtre; onFiltre: (cle: Filtre) => void }) {
+  const [survol, setSurvol] = useState<Filtre | null>(null);
+  const r = 60;
+  const circ = 2 * Math.PI * r;
+  const visibles = parts.filter((p) => p.valeur > 0);
+  const ecart = visibles.length > 1 ? 2 : 0; // 2px d'espace entre les parts
+  const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0);
+  // Début et longueur de chaque part sur le cercle (calculés avant le rendu)
+  const segments = visibles.map((p, i) => {
+    const avant = visibles.slice(0, i).reduce((t, q) => t + q.valeur, 0);
+    return { ...p, debut: (avant / total) * circ, longueur: (p.valeur / total) * circ };
+  });
+  const actif = parts.find((p) => p.cle === survol);
+
+  return (
+    <section className="bo-card flex flex-col gap-4 p-4 sm:p-5" aria-labelledby="titre-camembert">
+      <h2 id="titre-camembert" className="m-0 text-base text-[#0A2463]">
+        Où en sont les dossiers <span className="font-normal text-[#5A6987]">({total})</span>
+      </h2>
+      <div className="flex flex-wrap items-center justify-center gap-5">
+        <div className="relative h-[160px] w-[160px] shrink-0">
+          <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label={parts.map((p) => `${p.libelle} : ${p.valeur}`).join(", ")}>
+            <circle cx="80" cy="80" r={r} fill="none" stroke="#EEF1F6" strokeWidth="22" />
+            {segments.map(({ debut, longueur, ...p }) => {
+              const estompe = (survol && survol !== p.cle) || (filtre !== "tous" && filtre !== "en_cours" && filtre !== p.cle && !survol);
+              return (
+                <circle
+                  key={p.cle}
+                  cx="80"
+                  cy="80"
+                  r={r}
+                  fill="none"
+                  stroke={p.couleur}
+                  strokeWidth={survol === p.cle ? 26 : 22}
+                  strokeDasharray={`${Math.max(0, longueur - ecart)} ${circ}`}
+                  strokeDashoffset={-debut}
+                  transform="rotate(-90 80 80)"
+                  opacity={estompe ? 0.35 : 1}
+                  className="cursor-pointer transition-all"
+                  onMouseEnter={() => setSurvol(p.cle)}
+                  onMouseLeave={() => setSurvol(null)}
+                  onClick={() => onFiltre(p.cle)}
+                />
+              );
+            })}
+          </svg>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center" aria-hidden="true">
+            <strong className="font-display text-[28px] leading-none text-[#0A2463]">{actif ? actif.valeur : total}</strong>
+            <span className="mt-1 max-w-[90px] text-[11px] leading-tight text-[#5A6987]">{actif ? `${actif.libelle} · ${pct(actif.valeur)} %` : "dossiers"}</span>
+          </div>
+        </div>
+        <ul className="m-0 flex min-w-[150px] flex-1 list-none flex-col gap-1 p-0">
+          {parts.map((p) => (
+            <li key={p.cle}>
+              <button
+                type="button"
+                aria-pressed={filtre === p.cle}
+                onClick={() => onFiltre(p.cle)}
+                onMouseEnter={() => setSurvol(p.cle)}
+                onMouseLeave={() => setSurvol(null)}
+                onFocus={() => setSurvol(p.cle)}
+                onBlur={() => setSurvol(null)}
+                className={`flex w-full cursor-pointer items-center gap-2 rounded-md border-0 px-2 py-1.5 text-left text-sm ${filtre === p.cle || survol === p.cle ? "bg-[#F5F7FB]" : "bg-transparent"}`}
+              >
+                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.couleur }} />
+                <span className="flex-1 text-[#0A2463]">{p.libelle}</span>
+                <strong className="text-[#0A2463]">{p.valeur}</strong>
+                <span className="w-10 text-right text-xs text-[#5A6987]">{pct(p.valeur)} %</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
