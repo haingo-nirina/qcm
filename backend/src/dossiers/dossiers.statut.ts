@@ -91,15 +91,19 @@ export const premierStatut = (section: Section) => statutsDe(section)[0];
 export const dernierStatut = (section: Section) => statutsDe(section).at(-1) as StatutDossier;
 
 const rempli = (v: unknown) => v !== null && v !== undefined && v !== false && !(typeof v === 'string' && v.trim() === '');
+/** Champs requis d'un statut pour ce dossier : le CBM n'est demandé qu'en groupage. */
+const champsRequis = (s: StatutDossier, d: ChampsStatut): readonly string[] =>
+  d.mode_expedition === 'conteneur_plein' ? CHAMPS_REQUIS[s].filter((c) => c !== 'cbm') : CHAMPS_REQUIS[s];
+
 export const statutRempli = (s: StatutDossier, d: ChampsStatut) =>
-  CHAMPS_REQUIS[s].every((c) => rempli(d[c as keyof ChampsStatut]));
+  champsRequis(s, d).every((c) => rempli(d[c as keyof ChampsStatut]));
 
 /**
  * Statut déjà atteint : il reste acquis tant qu'aucune de ses informations n'est effacée. Un dossier ouvert avant
  * l'ajout d'un champ obligatoire (ex. CBM, pièce du devis) ne recule donc pas quand on le réenregistre.
  */
 const statutConserve = (s: StatutDossier, d: ChampsStatut, avant: ChampsStatut) =>
-  CHAMPS_REQUIS[s].every((c) => rempli(d[c as keyof ChampsStatut]) || !rempli(avant[c as keyof ChampsStatut]));
+  champsRequis(s, d).every((c) => rempli(d[c as keyof ChampsStatut]) || !rempli(avant[c as keyof ChampsStatut]));
 
 /** Grande étape terminée (coche verte) : son dernier statut est atteint. */
 export const sectionTerminee = (section: Section, statut: StatutDossier) => rang(statut) >= rang(dernierStatut(section));

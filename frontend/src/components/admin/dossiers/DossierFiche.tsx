@@ -10,7 +10,7 @@ import { deposerPiece, enregistrerSection, enregistrerSuivi, retirerPiece, urlPi
 import { televerserImage } from "@/services/publications";
 import type { DossierAdmin, Pays, RoleAdmin, SaisieCommercial, SaisieImportation, SaisiePartenaire, SectionDossier, StatutDossier, TypePiece } from "@/types";
 import { etatSection, PastilleSection } from "./Avancement";
-import { erreurMesures, GROUPES, groupeRempli, saisieDe, validerPiece, valeursDe, type Champ, type Valeurs } from "./champs";
+import { champVisible, erreurMesures, GROUPES, groupeRempli, saisieDe, validerPiece, valeursDe, type Champ, type Valeurs } from "./champs";
 
 const QUI: Record<SectionDossier, string> = {
   commercial: "Rempli par le commercial",
@@ -244,7 +244,7 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
           fait={groupeRempli(g, valeurs, pieces)}
           atteint={rangStatut(d.statut) >= rangStatut(g.statut)}
         >
-          {g.champs.map(champ)}
+          {g.champs.filter((c) => champVisible(c, valeurs)).map(champ)}
           {g.piece && (
             <ChampPiece
               dossier={d}

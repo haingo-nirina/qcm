@@ -570,7 +570,8 @@ export class DossiersService {
       pays_id: d.pays_id,
       contenu: d.contenu,
       mode_expedition: d.mode_expedition,
-      cbm: d.cbm,
+      // Le CBM n'est demandé qu'en groupage
+      cbm: d.mode_expedition === 'groupage' ? d.cbm : null,
       numero_devis: d.numero_devis,
       date_devis: jour(d.date_devis),
       reference_acceptation: d.reference_acceptation,

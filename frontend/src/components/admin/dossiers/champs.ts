@@ -19,7 +19,12 @@ export interface Champ {
   client?: boolean;
   /** Affiché sans être modifiable (saisi dans une autre grande étape, non renvoyé à l'enregistrement) */
   lectureSeule?: boolean;
+  /** Affiché seulement si la condition est vraie ; masqué, il n'est pas requis et s'enregistre vide */
+  visibleSi?: (v: Valeurs) => boolean;
 }
+
+/** Champ affiché avec les valeurs saisies. */
+export const champVisible = (c: Champ, v: Valeurs) => !c.visibleSi || c.visibleSi(v);
 
 /** Champs d'une grande étape, groupés par statut : quand les champs requis d'un groupe sont remplis, le statut est atteint. */
 export interface Groupe {
@@ -43,7 +48,16 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
         { cle: "pays_id", libelle: "Destination", type: "pays", requis: true, client: true },
         { cle: "contenu", libelle: "Contenu / marchandise", type: "texte", requis: true, max: 300, placeholder: "Ex. Vêtements, pièces détachées…", client: true },
         { cle: "mode_expedition", libelle: "Groupage / conteneur plein", type: "liste", options: MODES, requis: true, client: true },
-        { cle: "cbm", libelle: "CBM (m³)", type: "nombre", requis: true, placeholder: "Ex. 2,5", client: true },
+        {
+          cle: "cbm",
+          libelle: "CBM (m³)",
+          type: "nombre",
+          requis: true,
+          placeholder: "Ex. 2,5",
+          client: true,
+          // Le volume n'est demandé qu'en groupage
+          visibleSi: (v) => v.mode_expedition === "groupage",
+        },
       ],
     },
     {
@@ -132,7 +146,7 @@ export function valeursDe(d: Partial<DossierAdmin> | null, section: SectionDossi
 
 export function saisieDe(v: Valeurs, section: SectionDossier): Record<string, string | number | null> {
   const s: Record<string, string | number | null> = {};
-  for (const g of GROUPES[section]) for (const c of g.champs) if (!c.lectureSeule) s[c.cle] = depuisChamp(v[c.cle] ?? "", c.type);
+  for (const g of GROUPES[section]) for (const c of g.champs) if (!c.lectureSeule) s[c.cle] = champVisible(c, v) ? depuisChamp(v[c.cle] ?? "", c.type) : null;
   return s;
 }
 
@@ -140,7 +154,7 @@ export function saisieDe(v: Valeurs, section: SectionDossier): Record<string, st
 export function erreurMesures(v: Valeurs, section: SectionDossier): string | null {
   for (const g of GROUPES[section]) {
     for (const c of g.champs) {
-      if (c.type !== "nombre" && c.type !== "entier") continue;
+      if ((c.type !== "nombre" && c.type !== "entier") || !champVisible(c, v)) continue;
       const n = depuisChamp(v[c.cle] ?? "", c.type);
       if (n === null) continue;
       if (typeof n !== "number" || !(n > 0) || (c.type === "entier" && !Number.isInteger(n))) {
@@ -153,7 +167,7 @@ export function erreurMesures(v: Valeurs, section: SectionDossier): string | nul
 
 /** Groupe rempli : ses champs requis sont renseignés et sa pièce déposée (aperçu avant enregistrement). */
 export const groupeRempli = (g: Groupe, v: Valeurs, pieces: ReadonlySet<TypePiece> = new Set()) =>
-  g.champs.filter((c) => c.requis).every((c) => (v[c.cle] ?? "").trim() !== "") && (!g.piece || pieces.has(g.piece));
+  g.champs.filter((c) => c.requis && champVisible(c, v)).every((c) => (v[c.cle] ?? "").trim() !== "") && (!g.piece || pieces.has(g.piece));
 
 /** Pièce justificative : PDF, JPG ou PNG de 5 Mo maximum (vérifié aussi par l'API, d'après le contenu du fichier). */
 export function validerPiece(f: File): string | null {

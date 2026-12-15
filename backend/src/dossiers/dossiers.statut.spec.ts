@@ -5,6 +5,12 @@ const devis = { numero_devis: 'D-12', date_devis: '2026-12-01', piece_devis: tru
 const commercialComplet = { ...demande, ...devis, piece_validation_client: true, reference_acceptation: 'BC-7', date_acceptation: '2026-12-02' };
 
 describe('calculerStatut', () => {
+  it('conteneur plein : le CBM n’est pas demandé (seulement en groupage)', () => {
+    const plein = { ...demande, mode_expedition: 'conteneur_plein', cbm: null };
+    expect(calculerStatut('commercial', 'creation_dossier', plein)).toBe('attente_devis');
+    expect(calculerStatut('commercial', 'attente_devis', plein, demande)).toBe('attente_devis');
+  });
+
   it('commercial : dossier créé, attente devis, attente d’approbation, approuvée client, commande client', () => {
     expect(calculerStatut('commercial', 'creation_dossier', {})).toBe('creation_dossier');
     expect(calculerStatut('commercial', 'creation_dossier', { ...demande, cbm: null })).toBe('creation_dossier');
