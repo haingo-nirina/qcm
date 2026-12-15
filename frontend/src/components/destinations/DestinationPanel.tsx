@@ -14,6 +14,12 @@ export function DestinationPanel({ destination: d }: { destination: Destination 
 
   return (
     <article className="swap relative flex min-h-full flex-col gap-[22px] overflow-hidden rounded-[28px] bg-navy-deep px-6 py-9 text-white sm:px-10 sm:py-11">
+      {/* Ligne de route animée : conservée sur toutes les fiches, avec ou sans illustration */}
+      <RoutesBackdrop
+        viewBox="0 0 600 300"
+        paths={["M80 270 C 220 120, 380 80, 540 50"]}
+        className="absolute inset-0 h-full w-full opacity-35"
+      />
       {d.image ? (
         <Image
           src={d.image.src}
@@ -27,19 +33,12 @@ export function DestinationPanel({ destination: d }: { destination: Destination 
           className="relative h-auto w-full rounded-2xl"
         />
       ) : (
-        <>
-          <RoutesBackdrop
-            viewBox="0 0 600 300"
-            paths={["M80 270 C 220 120, 380 80, 540 50"]}
-            className="absolute inset-0 h-full w-full opacity-35"
-          />
-          <div aria-hidden="true" className="relative flex items-center justify-between gap-5">
-            <span className="font-display text-[72px] font-extrabold leading-[.9] text-white/12 sm:text-[96px]">
-              {d.code}
-            </span>
-            <PulseDot size={36} r={5} />
-          </div>
-        </>
+        <div aria-hidden="true" className="relative flex items-center justify-between gap-5">
+          <span className="font-display text-[72px] font-extrabold leading-[.9] text-white/12 sm:text-[96px]">
+            {d.code}
+          </span>
+          <PulseDot size={36} r={5} />
+        </div>
       )}
       <h3 className="relative m-0 text-[clamp(1.9rem,4vw,40px)]">{d.nom} → Madagascar</h3>
       <p className="relative m-0 max-w-[620px] text-[17px] leading-[1.7] text-mist">{d.description}</p>

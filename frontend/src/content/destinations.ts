@@ -24,6 +24,7 @@ export const destinations: Destination[] = [
     description:
       "À Yiwu et à Guangzhou, deux grands centres du commerce de gros chinois, nous trouvons vos fournisseurs, les payons et regroupons vos marchandises en groupage maritime jusqu’à Madagascar.",
     services: "Sourcing · Paiement · Fret · Douane",
+    image: images.destinationChine,
   },
   {
     slug: "dubai",
@@ -34,6 +35,7 @@ export const destinations: Destination[] = [
     description:
       "Depuis Deira, quartier commerçant historique de Dubaï, et le port de Jebel Ali, nous sécurisons vos achats à Dubaï (électronique, matériaux, biens de consommation) et organisons l’acheminement vers Madagascar.",
     services: "Sourcing · Paiement · Fret · Douane",
+    image: images.destinationDubai,
   },
   {
     slug: "inde",
@@ -44,6 +46,7 @@ export const destinations: Destination[] = [
     description:
       "Depuis Ahmedabad, nous trouvons vos fournisseurs indiens (textile, pièces, équipements, produits manufacturés), les payons et expédions vos marchandises jusqu’à Madagascar.",
     services: "Sourcing · Paiement · Fret · Douane",
+    image: images.destinationInde,
   },
   {
     slug: "indonesie",
