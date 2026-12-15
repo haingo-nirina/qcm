@@ -34,7 +34,7 @@ function sectionActive(statut: StatutDossier): SectionDossier | null {
   return sectionsDossier.find((s) => !sectionTerminee(s, statut)) ?? null;
 }
 
-type Filtre = "tous" | "en_cours" | SectionDossier | "livre";
+type Filtre = "tous" | "en_cours" | "cloture" | SectionDossier | "livre";
 
 interface Client {
   mark: string;
@@ -92,7 +92,7 @@ export function SuiviDossiers() {
     const garde = (d: DossierAdmin) =>
       filtre === "tous" ||
       (filtre === "en_cours" && d.statut !== "livre") ||
-      (filtre === "livre" && d.statut === "livre") ||
+      ((filtre === "livre" || filtre === "cloture") && d.statut === "livre") ||
       sectionActive(d.statut) === filtre;
     const cherche = (d: DossierAdmin) =>
       !q ||
@@ -113,7 +113,7 @@ export function SuiviDossiers() {
     [dossiers],
   );
 
-  const kpis: { cle: Filtre; libelle: string; valeur: number; couleur?: string; detail?: ReactNode }[] = [
+  const kpis: { cle: Filtre; libelle: string; valeur: number; couleur?: string; detail?: ReactNode; classe?: string }[] = [
     { cle: "tous", libelle: "Total des dossiers", valeur: stats.total, detail: `${stats.enCours} en cours · ${stats.livres} clôturé${stats.livres > 1 ? "s" : ""}` },
     {
       cle: "en_cours",
@@ -131,8 +131,22 @@ export function SuiviDossiers() {
         </span>
       ),
     },
+    // Placée juste sous la carte « Dossiers en cours » (2e colonne, 2e ligne sur grand écran)
+    {
+      cle: "cloture",
+      libelle: "Dossiers clôturés",
+      valeur: stats.livres,
+      classe: "xl:col-start-2 xl:row-start-2",
+      detail: (
+        <span className="inline-flex items-center gap-1" title="Livraison">
+          <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: COULEUR_LIVRAISON }} />
+          <span className="sr-only">Livraison :</span>
+          <strong className="font-semibold text-[#0A2463]">{stats.livres}</strong>
+        </span>
+      ),
+    },
     ...sectionsDossier.map((s) => ({ cle: s as Filtre, libelle: libellesSection[s].equipe, valeur: stats.parSection[s], couleur: couleurSection[s] })),
-    { cle: "livre", libelle: "Livraison", valeur: stats.livres, couleur: COULEUR_LIVRAISON, detail: `dossier${stats.livres > 1 ? "s" : ""} clôturé${stats.livres > 1 ? "s" : ""}` },
+    { cle: "livre", libelle: "Livraison", valeur: stats.livres, couleur: COULEUR_LIVRAISON },
   ];
   // Parts du camembert : chaque dossier compte une seule fois (sa grande étape actuelle, ou livré)
   const parts = kpis.filter((k) => k.couleur) as Part[];
@@ -168,7 +182,7 @@ export function SuiviDossiers() {
                 type="button"
                 aria-pressed={filtre === k.cle}
                 onClick={() => setFiltre(filtre === k.cle ? "tous" : k.cle)}
-                className={`bo-card bo-kpi flex cursor-pointer flex-col gap-2 p-4 text-left sm:p-5 ${filtre === k.cle ? "ring-2 ring-[#0A2463]" : ""}`}
+                className={`bo-card bo-kpi flex cursor-pointer flex-col gap-2 p-4 text-left sm:p-5 ${k.classe ?? ""} ${filtre === k.cle ? "ring-2 ring-[#0A2463]" : ""}`}
               >
                 <span className="flex items-center gap-2 text-sm text-[#5A6987]">
                   {k.couleur && <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: k.couleur }} />}
@@ -292,7 +306,7 @@ function Camembert({ parts, total, filtre, onFiltre }: { parts: Part[]; total: n
           <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label={parts.map((p) => `${p.libelle} : ${p.valeur}`).join(", ")}>
             <circle cx="80" cy="80" r={r} fill="none" stroke="#EEF1F6" strokeWidth="22" />
             {segments.map(({ debut, longueur, ...p }) => {
-              const estompe = (survol && survol !== p.cle) || (filtre !== "tous" && filtre !== "en_cours" && filtre !== p.cle && !survol);
+              const estompe = (survol && survol !== p.cle) || (filtre !== "tous" && filtre !== "en_cours" && filtre !== p.cle && !(filtre === "cloture" && p.cle === "livre") && !survol);
               return (
                 <circle
                   key={p.cle}
