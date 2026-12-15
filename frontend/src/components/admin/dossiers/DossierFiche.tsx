@@ -8,7 +8,7 @@ import { validerImage } from "@/lib/image";
 import { libellesPiece, libellesSection, libellesStatutDossier, rangStatut, rolesSection, sectionsDossier } from "@/lib/libelles";
 import { deposerPiece, enregistrerSection, enregistrerSuivi, retirerPiece, urlPiece } from "@/services/dossiers";
 import { televerserImage } from "@/services/publications";
-import type { DossierAdmin, Pays, SaisieCommercial, SaisieImportation, SaisiePartenaire, SectionDossier, StatutDossier, TypePiece } from "@/types";
+import type { DossierAdmin, Pays, RoleAdmin, SaisieCommercial, SaisieImportation, SaisiePartenaire, SectionDossier, StatutDossier, TypePiece } from "@/types";
 import { etatSection, PastilleSection } from "./Avancement";
 import { erreurMesures, GROUPES, groupeRempli, saisieDe, validerPiece, valeursDe, type Champ, type Valeurs } from "./champs";
 
@@ -18,8 +18,18 @@ const QUI: Record<SectionDossier, string> = {
   importation: "Rempli par l’équipe importation",
 };
 
+/**
+ * Ordre des cartes : le partenaire et l'importation voient d'abord leur propre étape, puis les autres
+ * (de la plus récente à la plus ancienne) : la partie commerciale, déjà terminée, passe en bas.
+ */
+function ordreCartes(role: RoleAdmin): SectionDossier[] {
+  if (role !== "partenaire" && role !== "importation") return sectionsDossier;
+  return [role, ...[...sectionsDossier].reverse().filter((s) => s !== role)];
+}
+
 /** Fiche d'un dossier : les 3 grandes étapes (chacune modifiable par son rôle), le suivi client et l'historique. */
 export function DossierFiche({ dossier: d, pays, onFermer }: { dossier: DossierAdmin; pays: Pays[]; onFermer: () => void }) {
+  const { admin } = useAdminSession();
   const titreRef = useRef<HTMLHeadingElement>(null);
   const client = [d.utilisateur.prenom, d.utilisateur.nom].filter(Boolean).join(" ");
 
@@ -74,7 +84,7 @@ export function DossierFiche({ dossier: d, pays, onFermer }: { dossier: DossierA
         })}
       </ol>
 
-      {sectionsDossier.map((s) => (
+      {ordreCartes(admin.role).map((s) => (
         <SectionCarte key={`${s}-${d.updated_at}`} section={s} dossier={d} pays={pays} />
       ))}
       <SuiviCarte key={`suivi-${d.updated_at}`} dossier={d} />
