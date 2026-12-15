@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useState } from "react";
+import { Fragment, useEffect, useId, useState } from "react";
 import { Icon, type NomIcone } from "@/components/ui/Icon";
 import { messagesWhatsApp, NUMERO_AGENCE } from "@/config/site";
 import { formatDate, joursRestants } from "@/lib/dates";
@@ -382,37 +382,48 @@ function Bandeau({ dossier: d }: { dossier: Dossier }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
-        <div aria-hidden="true" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${TOTAL}, minmax(0, 1fr))` }}>
-          {ordreStatutsDossier.map((s, i) => (
-            <span
-              key={s}
-              className={`ec-rond h-1.5 rounded-full ${
-                i < n - 1 || d.statut === "livre" ? "bg-ok" : i === n - 1 ? (pret ? "bg-ok" : "bg-orange") : "bg-orange-pale/60"
-              }`}
-              style={delai(100 + i * 40)}
-            />
-          ))}
-        </div>
-        <ol className="m-0 grid list-none gap-1 p-0 text-[11px] font-semibold sm:text-xs" style={{ gridTemplateColumns: `repeat(${TOTAL}, minmax(0, 1fr))` }}>
-          {sectionsDossier.map((s) => {
-            const fait = sectionTerminee(s, d.statut);
-            const actuel = !fait && s === section;
-            return (
+      <ol className="m-0 flex list-none gap-3 p-0 sm:gap-4">
+        {sectionsDossier.map((s, k) => {
+          const statuts = statutsDeSection(s);
+          const fait = sectionTerminee(s, d.statut);
+          const actuel = !fait && s === section;
+          return (
+            <Fragment key={s}>
+              {k > 0 && <li aria-hidden="true" className="-my-1.5 w-0.5 shrink-0 self-stretch rounded-full bg-navy/30" />}
               <li
-                key={s}
-                style={{ gridColumn: `span ${statutsDeSection(s).length}` }}
-                className={`truncate ${fait ? "text-ok-text" : actuel ? "text-orange-text" : "text-subtle"}`}
+                style={{ flexGrow: statuts.length, flexBasis: 0 }}
+                className="flex min-w-0 flex-col gap-1.5"
                 aria-current={actuel ? "step" : undefined}
               >
-                <span aria-hidden="true">{fait ? "✓ " : actuel ? "● " : ""}</span>
-                {libellesSection[s].client}
-                <span className="sr-only"> : {fait ? "terminée" : actuel ? "en cours" : "à venir"}</span>
+                <div aria-hidden="true" className="flex gap-1">
+                  {statuts.map((st) => {
+                    const i = rangStatut(st);
+                    return (
+                      <span
+                        key={st}
+                        className={`ec-rond h-1.5 flex-1 rounded-full ${
+                          i < n - 1 || d.statut === "livre" ? "bg-ok" : i === n - 1 ? (pret ? "bg-ok" : "bg-orange") : "bg-orange-pale/60"
+                        }`}
+                        style={delai(100 + i * 40)}
+                      />
+                    );
+                  })}
+                </div>
+                <span
+                  className={`truncate text-center text-[11px] font-semibold sm:text-xs ${
+                    fait ? "text-ok-text" : actuel ? "text-orange-text" : "text-subtle"
+                  }`}
+                >
+                  <span aria-hidden="true">{fait ? "✓ " : actuel ? "● " : ""}</span>
+                  {libellesSection[s].client}
+                  <span className="hidden font-normal opacity-75 sm:inline"> · {statuts.length} étapes</span>
+                  <span className="sr-only"> : {fait ? "terminée" : actuel ? "en cours" : "à venir"}</span>
+                </span>
               </li>
-            );
-          })}
-        </ol>
-      </div>
+            </Fragment>
+          );
+        })}
+      </ol>
     </div>
   );
 }

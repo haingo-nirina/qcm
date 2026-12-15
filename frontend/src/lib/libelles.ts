@@ -78,7 +78,7 @@ export const sectionDuStatut: Record<StatutDossier, SectionDossier> = {
 /** Libellés des grandes étapes : équipe (back-office) et client (espace client). */
 export const libellesSection: Record<SectionDossier, { equipe: string; client: string }> = {
   commercial: { equipe: "Commercial", client: "Commande" },
-  partenaire: { equipe: "Partenaire", client: "Chez le fournisseur" },
+  partenaire: { equipe: "Partenaire", client: "Agent Partenaire" },
   importation: { equipe: "Importation", client: "Importation et livraison" },
 };
 

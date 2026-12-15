@@ -249,7 +249,6 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
                 setADeposer((x) => ({ ...x, [t]: f }));
                 setARetirer((x) => new Set([...x].filter((y) => y !== t)));
               }}
-              onErreur={setErreur}
               onRetirer={() => {
                 const t = g.piece!;
                 setADeposer((x) => {
@@ -331,7 +330,6 @@ function ChampPiece({
   retiree,
   onChoisir,
   onRetirer,
-  onErreur,
 }: {
   dossier: DossierAdmin;
   type: TypePiece;
@@ -340,7 +338,6 @@ function ChampPiece({
   retiree: boolean;
   onChoisir: (f: File) => void;
   onRetirer: () => void;
-  onErreur: (message: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [survol, setSurvol] = useState(false);
@@ -362,19 +359,6 @@ function ChampPiece({
     if (!f) return;
     e.preventDefault();
     onChoisir(nommer(f));
-  };
-
-  /** Bouton « Coller une capture » : lit le presse-papiers (navigateur récent, page sécurisée). */
-  const collerDepuisPressePapiers = async () => {
-    try {
-      for (const item of await navigator.clipboard.read()) {
-        const mime = item.types.find((t) => ["image/png", "image/jpeg", "application/pdf"].includes(t));
-        if (mime) return onChoisir(nommer(await item.getType(mime)));
-      }
-      onErreur("Le presse-papiers ne contient pas d’image ni de PDF : faites d’abord une capture d’écran.");
-    } catch {
-      inputRef.current?.parentElement?.focus(); // repli : l'utilisateur colle avec ⌘V / Ctrl+V dans le champ
-    }
   };
 
   return (
@@ -438,9 +422,6 @@ function ChampPiece({
             />
             <button type="button" className="bo-b bo-b-l" onClick={() => inputRef.current?.click()}>
               {choisie || deposee ? "Remplacer" : "Choisir un fichier"}
-            </button>
-            <button type="button" className="bo-b bo-b-l" onClick={collerDepuisPressePapiers}>
-              Coller une capture
             </button>
             {(choisie || deposee) && (
               <button type="button" className="bo-b bo-b-l" onClick={onRetirer}>
