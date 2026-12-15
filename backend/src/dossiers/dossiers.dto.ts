@@ -158,12 +158,12 @@ export class PartenaireDto extends AvecNotification {
   @Jour('Date de départ estimée') depart_estime: string | null = null;
   @Jour('Date de remise de la marchandise') date_remise_marchandise: string | null = null;
   @Jour('Date d’arrivée estimée à Tamatave') arrivee_port_estimee: string | null = null;
+  @Texte(60) connaissement: string | null = null;
 }
 
 /** 3. Importation : PUT /api/admin/dossiers/:id/importation */
 export class ImportationDto extends AvecNotification {
-  @Texte(60) connaissement: string | null = null;
-  @Jour('Date d’arrivée au port') date_arrivee_port: string | null = null;
+  @Jour('Date d’arrivée réelle à Tamatave') date_arrivee_port: string | null = null;
   @Jour('Date de dédouanement') date_dedouanement: string | null = null;
   @Jour('Date d’entreposage') date_entreposage: string | null = null;
   @Jour('Date de livraison / récupération') date_livraison: string | null = null;

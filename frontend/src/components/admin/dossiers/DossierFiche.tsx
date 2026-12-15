@@ -155,7 +155,7 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
   const champ = (c: Champ) => {
     const commun = {
       className: "bo-field",
-      disabled: !editable,
+      disabled: !editable || c.lectureSeule,
       value: valeurs[c.cle] ?? "",
       onChange: (e: { target: { value: string } }) => setValeurs((v) => ({ ...v, [c.cle]: e.target.value })),
     };
@@ -170,6 +170,7 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
             </span>
           )}
           {c.client && <span className="ml-1 text-[11px] font-normal text-[#5A6987]">(vu par le client)</span>}
+          {c.lectureSeule && <span className="ml-1 text-[11px] font-normal text-[#5A6987]">· saisi par le partenaire</span>}
         </span>
         {c.type === "pays" || c.type === "liste" ? (
           <select {...commun}>

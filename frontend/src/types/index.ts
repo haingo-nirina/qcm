@@ -425,10 +425,10 @@ export interface SaisiePartenaire {
   depart_estime: string | null;
   date_remise_marchandise: string | null;
   arrivee_port_estimee: string | null;
+  connaissement: string | null;
 }
 
 export interface SaisieImportation {
-  connaissement: string | null;
   date_arrivee_port: string | null;
   date_dedouanement: string | null;
   date_entreposage: string | null;

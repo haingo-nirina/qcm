@@ -17,6 +17,8 @@ export interface Champ {
   placeholder?: string;
   /** Visible par le client dans son espace */
   client?: boolean;
+  /** Affiché sans être modifiable (saisi dans une autre grande étape, non renvoyé à l'enregistrement) */
+  lectureSeule?: boolean;
 }
 
 /** Champs d'une grande étape, groupés par statut : quand les champs requis d'un groupe sont remplis, le statut est atteint. */
@@ -87,12 +89,16 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
         { cle: "depart_estime", libelle: "Date de départ estimée", type: "date", requis: true, client: true },
         { cle: "date_remise_marchandise", libelle: "Date de remise de la marchandise", type: "date" },
         { cle: "arrivee_port_estimee", libelle: "Date d’arrivée estimée à Tamatave", type: "date" },
+        { cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", max: 60, client: true },
       ],
     },
   ],
   importation: [
-    { statut: "transit_maritime", champs: [{ cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", requis: true, client: true }] },
-    { statut: "arrivee_port", champs: [{ cle: "date_arrivee_port", libelle: "Date d’arrivée au port", type: "date", requis: true, client: true }] },
+    {
+      statut: "transit_maritime",
+      champs: [{ cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", requis: true, client: true, lectureSeule: true }],
+    },
+    { statut: "arrivee_port", champs: [{ cle: "date_arrivee_port", libelle: "Date d’arrivée réelle à Tamatave", type: "date", requis: true, client: true }] },
     { statut: "dedouanement", champs: [{ cle: "date_dedouanement", libelle: "Début du dédouanement", type: "date", requis: true }] },
     { statut: "en_entrepot", champs: [{ cle: "date_entreposage", libelle: "Date d’entreposage", type: "date", requis: true, client: true }] },
     { statut: "livre", champs: [{ cle: "date_livraison", libelle: "Date de livraison / récupération", type: "date", requis: true, client: true }] },
@@ -126,7 +132,7 @@ export function valeursDe(d: Partial<DossierAdmin> | null, section: SectionDossi
 
 export function saisieDe(v: Valeurs, section: SectionDossier): Record<string, string | number | null> {
   const s: Record<string, string | number | null> = {};
-  for (const g of GROUPES[section]) for (const c of g.champs) s[c.cle] = depuisChamp(v[c.cle] ?? "", c.type);
+  for (const g of GROUPES[section]) for (const c of g.champs) if (!c.lectureSeule) s[c.cle] = depuisChamp(v[c.cle] ?? "", c.type);
   return s;
 }
 

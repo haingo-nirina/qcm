@@ -487,14 +487,15 @@ export class DossiersService {
       depart_estime: jour(dto.depart_estime),
       date_remise_marchandise: jour(dto.date_remise_marchandise),
       arrivee_port_estimee: jour(dto.arrivee_port_estimee),
+      connaissement: dto.connaissement,
     }, dto.notifier);
     if (avant.photo_url !== dto.photo_url) await this.images.supprimer(avant.photo_url);
     return r;
   }
 
+  /** Le N° de connaissement est saisi par le partenaire : l'importation le voit sans le modifier. */
   enregistrerImportation(id: number, dto: ImportationDto) {
     return this.enregistrer(id, 'importation', {
-      connaissement: dto.connaissement,
       date_arrivee_port: jour(dto.date_arrivee_port),
       date_dedouanement: jour(dto.date_dedouanement),
       date_entreposage: jour(dto.date_entreposage),
