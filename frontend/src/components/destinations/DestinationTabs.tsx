@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { Destination } from "@/content/destinations";
@@ -74,12 +75,15 @@ export function DestinationTabs({ destinations }: { destinations: Destination[] 
                 onKeyDown={(e) => onKeyDown(e, i)}
               >
                 <span className="flex items-center gap-4">
-                  <span
+                  <Image
+                    src={d.drapeau.src}
+                    width={d.drapeau.width}
+                    height={d.drapeau.height}
+                    alt=""
                     aria-hidden="true"
-                    className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-orange font-display text-[15px] font-extrabold text-navy-deep"
-                  >
-                    {d.code}
-                  </span>
+                    sizes="72px"
+                    className="h-12 w-[72px] shrink-0 rounded-[10px] object-cover shadow-[0_2px_8px_rgba(0,0,0,0.18)]"
+                  />
                   <span className="flex flex-col gap-0.5">
                     <span className="font-display text-[22px] font-bold">{d.nom}</span>
                     <span className="text-sm opacity-80">{d.villes}</span>

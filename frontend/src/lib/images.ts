@@ -12,4 +12,8 @@ export const images = {
   fretDedouanement: { src: "/assets/fret-cartons.jpg", width: 1600, height: 900 },
   destinationIndonesie: { src: "/assets/destination-indonesie.png", width: 1672, height: 941 },
   livraisonDomicile: { src: "/assets/livraison-domicile-camion.jpg", width: 1672, height: 941 },
+  drapeauChine: { src: "/assets/drapeau-chine.jpg", width: 569, height: 351 },
+  drapeauEmirats: { src: "/assets/drapeau-emirats.jpg", width: 556, height: 359 },
+  drapeauInde: { src: "/assets/drapeau-inde.jpg", width: 556, height: 359 },
+  drapeauIndonesie: { src: "/assets/drapeau-indonesie.jpg", width: 1200, height: 777 },
 } as const;

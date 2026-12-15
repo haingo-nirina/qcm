@@ -10,11 +10,14 @@ export interface Destination {
   services: string;
   /** Illustration affichée dans la fiche à la place du code pays. */
   image?: { src: string; width: number; height: number };
+  /** Drapeau affiché dans le sélecteur de pays. */
+  drapeau: { src: string; width: number; height: number };
 }
 
 export const destinations: Destination[] = [
   {
     slug: "chine",
+    drapeau: images.drapeauChine,
     code: "CN",
     nom: "Chine",
     villes: "Yiwu · Guangzhou",
@@ -24,6 +27,7 @@ export const destinations: Destination[] = [
   },
   {
     slug: "dubai",
+    drapeau: images.drapeauEmirats,
     code: "AE",
     nom: "Dubaï",
     villes: "Deira · Jebel Ali",
@@ -33,6 +37,7 @@ export const destinations: Destination[] = [
   },
   {
     slug: "inde",
+    drapeau: images.drapeauInde,
     code: "IN",
     nom: "Inde",
     villes: "Ahmedabad",
@@ -42,6 +47,7 @@ export const destinations: Destination[] = [
   },
   {
     slug: "indonesie",
+    drapeau: images.drapeauIndonesie,
     code: "ID",
     nom: "Indonésie",
     villes: "Jakarta",
