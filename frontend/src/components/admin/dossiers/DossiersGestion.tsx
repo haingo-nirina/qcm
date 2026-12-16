@@ -220,6 +220,7 @@ export function DossiersGestion() {
                           <span className="mt-1 block text-xs text-[#5A6987]">
                             {formatDateCourte(derniere.date)}
                             {derniere.notifie_le ? " · e-mail envoyé" : " · pas d’e-mail"}
+                            {derniere.administrateur && <span className="block">par {derniere.administrateur.nom}</span>}
                           </span>
                         )}
                       </td>

@@ -95,7 +95,8 @@ const versClientAdmin = ({ _count, comptes_sociaux, ...c }: Prisma.UtilisateurGe
 const VUE_ADMIN = {
   pays: true,
   utilisateur: CLIENT,
-  etapes: { orderBy: { date: 'asc' } },
+  // Avec le membre de l'équipe qui a créé le dossier ou validé chaque statut
+  etapes: { include: { administrateur: { select: { id: true, nom: true, role: true } } }, orderBy: { date: 'asc' } },
   // Jamais le contenu du fichier dans les listes : il se télécharge à part
   pieces: { select: { type: true, nom_fichier: true, type_mime: true, taille: true, created_at: true }, orderBy: { type: 'asc' } },
 } satisfies Prisma.DossierInclude;
@@ -344,7 +345,7 @@ export class DossiersService {
    * Si une étape échoue, rien n'est enregistré. Les e-mails partent après la validation : lien « Créez votre
    * mot de passe » pour un client qui n'en a pas encore, sinon l'e-mail de suivi habituel.
    */
-  async creer(dto: CreationDossierDto) {
+  async creer(dto: CreationDossierDto, moi: AdministrateurPublic) {
     const email = dto.email.trim().toLowerCase();
     const mark = dto.shipping_mark ? normaliserShippingMark(dto.shipping_mark) : null;
     const invalide = mark && erreurShippingMark(mark);
@@ -392,7 +393,7 @@ export class DossiersService {
             numero: dto.numero ?? `tmp-${randomUUID()}`,
             utilisateur_id: client.id,
             statut,
-            etapes: { create: [{ statut }] },
+            etapes: { create: [{ statut, administrateur_id: moi.id }] },
           },
           include: { etapes: true },
         });
@@ -433,8 +434,8 @@ export class DossiersService {
     }
   }
 
-  enregistrerCommercial(id: number, dto: CommercialDto) {
-    return this.enregistrer(id, 'commercial', this.donneesCommercial(dto), dto.notifier);
+  enregistrerCommercial(id: number, dto: CommercialDto, moi: AdministrateurPublic) {
+    return this.enregistrer(id, 'commercial', this.donneesCommercial(dto), dto.notifier, moi);
   }
 
   /* ---------- Pièces justificatives (devis, validation du client) ---------- */
@@ -459,8 +460,8 @@ export class DossiersService {
   }
 
   /** Retire une pièce : le statut recule si elle était nécessaire (ex. plus de pièce du devis → « Attente devis »). */
-  async retirerPiece(id: number, type: TypePiece) {
-    return this.enregistrer(id, 'commercial', {}, false, type);
+  async retirerPiece(id: number, type: TypePiece, moi: AdministrateurPublic) {
+    return this.enregistrer(id, 'commercial', {}, false, moi, type);
   }
 
   /** Contenu d'une pièce, pour le back-office seulement (jamais exposé à l'espace client). */
@@ -488,19 +489,19 @@ export class DossiersService {
       date_remise_marchandise: jour(dto.date_remise_marchandise),
       arrivee_port_estimee: jour(dto.arrivee_port_estimee),
       connaissement: dto.connaissement,
-    }, dto.notifier);
+    }, dto.notifier, moi);
     if (avant.photo_url !== dto.photo_url) await this.images.supprimer(avant.photo_url);
     return r;
   }
 
   /** Le N° de connaissement est saisi par le partenaire : l'importation le voit sans le modifier. */
-  enregistrerImportation(id: number, dto: ImportationDto) {
+  enregistrerImportation(id: number, dto: ImportationDto, moi: AdministrateurPublic) {
     return this.enregistrer(id, 'importation', {
       date_arrivee_port: jour(dto.date_arrivee_port),
       date_dedouanement: jour(dto.date_dedouanement),
       date_entreposage: jour(dto.date_entreposage),
       date_livraison: jour(dto.date_livraison),
-    }, dto.notifier);
+    }, dto.notifier, moi);
   }
 
   /** Arrivée estimée et message au client : sans effet sur le statut. */
@@ -523,13 +524,14 @@ export class DossiersService {
 
   /**
    * Enregistre une grande étape et recalcule le statut. Chaque statut nouvellement atteint est daté dans l'historique ;
-   * le client reçoit un e-mail pour le dernier. Si une information est effacée, le statut recule et l'historique suit.
+   * avec le membre de l'équipe qui l'a validé ; le client reçoit un e-mail pour le dernier. Si une information est effacée, le statut recule et l'historique suit.
    */
   private async enregistrer(
     id: number,
     section: Section,
     data: Prisma.DossierUncheckedUpdateInput,
     notifier: boolean,
+    moi: AdministrateurPublic,
     /** Pièce retirée dans la même transaction */
     retiree?: TypePiece,
   ) {
@@ -549,7 +551,7 @@ export class DossiersService {
         await tx.dossier.update({ where: { id }, data: { ...data, statut } });
         if (retiree) await tx.pieceDossier.deleteMany({ where: { dossier_id: id, type: retiree } });
         if (effaces.length) await tx.etapeDossier.deleteMany({ where: { dossier_id: id, statut: { in: effaces } } });
-        for (const s of nouveaux) derniere = (await tx.etapeDossier.create({ data: { dossier_id: id, statut: s } })).id;
+        for (const s of nouveaux) derniere = (await tx.etapeDossier.create({ data: { dossier_id: id, statut: s, administrateur_id: moi.id } })).id;
       });
     } catch (e) {
       throw this.doublon(e);

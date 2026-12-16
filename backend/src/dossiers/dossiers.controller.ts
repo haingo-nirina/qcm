@@ -112,15 +112,15 @@ export class AdminDossiersController {
   /** POST /api/admin/dossiers : crée le client s'il n'existe pas (même transaction) et lui envoie le lien d'invitation. */
   @Roles(...ROLES_SECTION.commercial)
   @Post('dossiers')
-  creer(@Body() dto: CreationDossierDto) {
-    return this.dossiers.creer(dto);
+  creer(@Body() dto: CreationDossierDto, @AdminConnecte() moi: AdministrateurPublic) {
+    return this.dossiers.creer(dto, moi);
   }
 
   /** PUT /api/admin/dossiers/:id/commercial */
   @Roles(...ROLES_SECTION.commercial)
   @Put('dossiers/:id/commercial')
-  commercial(@Param('id', ParseIntPipe) id: number, @Body() dto: CommercialDto) {
-    return this.dossiers.enregistrerCommercial(id, dto);
+  commercial(@Param('id', ParseIntPipe) id: number, @Body() dto: CommercialDto, @AdminConnecte() moi: AdministrateurPublic) {
+    return this.dossiers.enregistrerCommercial(id, dto, moi);
   }
 
   /** POST /api/admin/dossiers/:id/pieces/devis|validation_client (multipart, champ « fichier » : PDF, JPG ou PNG, 5 Mo) */
@@ -140,8 +140,12 @@ export class AdminDossiersController {
   /** DELETE /api/admin/dossiers/:id/pieces/:type : le statut recule si la pièce était nécessaire. */
   @Roles(...ROLES_SECTION.commercial)
   @Delete('dossiers/:id/pieces/:type')
-  retirerPiece(@Param('id', ParseIntPipe) id: number, @Param('type', new ParseEnumPipe(TypePiece)) type: TypePiece) {
-    return this.dossiers.retirerPiece(id, type);
+  retirerPiece(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('type', new ParseEnumPipe(TypePiece)) type: TypePiece,
+    @AdminConnecte() moi: AdministrateurPublic,
+  ) {
+    return this.dossiers.retirerPiece(id, type, moi);
   }
 
   /** GET /api/admin/dossiers/:id/pieces/:type : ouvre la pièce dans le navigateur (équipe des dossiers seulement). */
@@ -171,8 +175,8 @@ export class AdminDossiersController {
   /** PUT /api/admin/dossiers/:id/importation */
   @Roles(...ROLES_SECTION.importation)
   @Put('dossiers/:id/importation')
-  importation(@Param('id', ParseIntPipe) id: number, @Body() dto: ImportationDto) {
-    return this.dossiers.enregistrerImportation(id, dto);
+  importation(@Param('id', ParseIntPipe) id: number, @Body() dto: ImportationDto, @AdminConnecte() moi: AdministrateurPublic) {
+    return this.dossiers.enregistrerImportation(id, dto, moi);
   }
 
   /** PUT /api/admin/dossiers/:id/suivi  { arrivee_estimee, information } */

@@ -249,6 +249,7 @@ export type AdministrateurWhereInput = {
   derniere_connexion?: Prisma.DateTimeNullableFilter<"Administrateur"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"Administrateur"> | Date | string
   sessions?: Prisma.SessionAdminListRelationFilter
+  etapes_dossiers?: Prisma.EtapeDossierListRelationFilter
 }
 
 export type AdministrateurOrderByWithRelationInput = {
@@ -262,6 +263,7 @@ export type AdministrateurOrderByWithRelationInput = {
   derniere_connexion?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   sessions?: Prisma.SessionAdminOrderByRelationAggregateInput
+  etapes_dossiers?: Prisma.EtapeDossierOrderByRelationAggregateInput
 }
 
 export type AdministrateurWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +280,7 @@ export type AdministrateurWhereUniqueInput = Prisma.AtLeast<{
   derniere_connexion?: Prisma.DateTimeNullableFilter<"Administrateur"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"Administrateur"> | Date | string
   sessions?: Prisma.SessionAdminListRelationFilter
+  etapes_dossiers?: Prisma.EtapeDossierListRelationFilter
 }, "id" | "email">
 
 export type AdministrateurOrderByWithAggregationInput = {
@@ -322,6 +325,7 @@ export type AdministrateurCreateInput = {
   derniere_connexion?: Date | string | null
   created_at?: Date | string
   sessions?: Prisma.SessionAdminCreateNestedManyWithoutAdministrateurInput
+  etapes_dossiers?: Prisma.EtapeDossierCreateNestedManyWithoutAdministrateurInput
 }
 
 export type AdministrateurUncheckedCreateInput = {
@@ -335,6 +339,7 @@ export type AdministrateurUncheckedCreateInput = {
   derniere_connexion?: Date | string | null
   created_at?: Date | string
   sessions?: Prisma.SessionAdminUncheckedCreateNestedManyWithoutAdministrateurInput
+  etapes_dossiers?: Prisma.EtapeDossierUncheckedCreateNestedManyWithoutAdministrateurInput
 }
 
 export type AdministrateurUpdateInput = {
@@ -347,6 +352,7 @@ export type AdministrateurUpdateInput = {
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionAdminUpdateManyWithoutAdministrateurNestedInput
+  etapes_dossiers?: Prisma.EtapeDossierUpdateManyWithoutAdministrateurNestedInput
 }
 
 export type AdministrateurUncheckedUpdateInput = {
@@ -360,6 +366,7 @@ export type AdministrateurUncheckedUpdateInput = {
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionAdminUncheckedUpdateManyWithoutAdministrateurNestedInput
+  etapes_dossiers?: Prisma.EtapeDossierUncheckedUpdateManyWithoutAdministrateurNestedInput
 }
 
 export type AdministrateurCreateManyInput = {
@@ -454,6 +461,11 @@ export type AdministrateurScalarRelationFilter = {
   isNot?: Prisma.AdministrateurWhereInput
 }
 
+export type AdministrateurNullableScalarRelationFilter = {
+  is?: Prisma.AdministrateurWhereInput | null
+  isNot?: Prisma.AdministrateurWhereInput | null
+}
+
 export type AdministrateurCreatepays_idsInput = {
   set: number[]
 }
@@ -481,6 +493,22 @@ export type AdministrateurUpdateOneRequiredWithoutSessionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AdministrateurUpdateToOneWithWhereWithoutSessionsInput, Prisma.AdministrateurUpdateWithoutSessionsInput>, Prisma.AdministrateurUncheckedUpdateWithoutSessionsInput>
 }
 
+export type AdministrateurCreateNestedOneWithoutEtapes_dossiersInput = {
+  create?: Prisma.XOR<Prisma.AdministrateurCreateWithoutEtapes_dossiersInput, Prisma.AdministrateurUncheckedCreateWithoutEtapes_dossiersInput>
+  connectOrCreate?: Prisma.AdministrateurCreateOrConnectWithoutEtapes_dossiersInput
+  connect?: Prisma.AdministrateurWhereUniqueInput
+}
+
+export type AdministrateurUpdateOneWithoutEtapes_dossiersNestedInput = {
+  create?: Prisma.XOR<Prisma.AdministrateurCreateWithoutEtapes_dossiersInput, Prisma.AdministrateurUncheckedCreateWithoutEtapes_dossiersInput>
+  connectOrCreate?: Prisma.AdministrateurCreateOrConnectWithoutEtapes_dossiersInput
+  upsert?: Prisma.AdministrateurUpsertWithoutEtapes_dossiersInput
+  disconnect?: Prisma.AdministrateurWhereInput | boolean
+  delete?: Prisma.AdministrateurWhereInput | boolean
+  connect?: Prisma.AdministrateurWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AdministrateurUpdateToOneWithWhereWithoutEtapes_dossiersInput, Prisma.AdministrateurUpdateWithoutEtapes_dossiersInput>, Prisma.AdministrateurUncheckedUpdateWithoutEtapes_dossiersInput>
+}
+
 export type AdministrateurCreateWithoutSessionsInput = {
   nom: string
   email: string
@@ -490,6 +518,7 @@ export type AdministrateurCreateWithoutSessionsInput = {
   actif?: boolean
   derniere_connexion?: Date | string | null
   created_at?: Date | string
+  etapes_dossiers?: Prisma.EtapeDossierCreateNestedManyWithoutAdministrateurInput
 }
 
 export type AdministrateurUncheckedCreateWithoutSessionsInput = {
@@ -502,6 +531,7 @@ export type AdministrateurUncheckedCreateWithoutSessionsInput = {
   actif?: boolean
   derniere_connexion?: Date | string | null
   created_at?: Date | string
+  etapes_dossiers?: Prisma.EtapeDossierUncheckedCreateNestedManyWithoutAdministrateurInput
 }
 
 export type AdministrateurCreateOrConnectWithoutSessionsInput = {
@@ -529,6 +559,7 @@ export type AdministrateurUpdateWithoutSessionsInput = {
   actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  etapes_dossiers?: Prisma.EtapeDossierUpdateManyWithoutAdministrateurNestedInput
 }
 
 export type AdministrateurUncheckedUpdateWithoutSessionsInput = {
@@ -541,6 +572,73 @@ export type AdministrateurUncheckedUpdateWithoutSessionsInput = {
   actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  etapes_dossiers?: Prisma.EtapeDossierUncheckedUpdateManyWithoutAdministrateurNestedInput
+}
+
+export type AdministrateurCreateWithoutEtapes_dossiersInput = {
+  nom: string
+  email: string
+  mot_de_passe_hash: string
+  role?: $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurCreatepays_idsInput | number[]
+  actif?: boolean
+  derniere_connexion?: Date | string | null
+  created_at?: Date | string
+  sessions?: Prisma.SessionAdminCreateNestedManyWithoutAdministrateurInput
+}
+
+export type AdministrateurUncheckedCreateWithoutEtapes_dossiersInput = {
+  id?: number
+  nom: string
+  email: string
+  mot_de_passe_hash: string
+  role?: $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurCreatepays_idsInput | number[]
+  actif?: boolean
+  derniere_connexion?: Date | string | null
+  created_at?: Date | string
+  sessions?: Prisma.SessionAdminUncheckedCreateNestedManyWithoutAdministrateurInput
+}
+
+export type AdministrateurCreateOrConnectWithoutEtapes_dossiersInput = {
+  where: Prisma.AdministrateurWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdministrateurCreateWithoutEtapes_dossiersInput, Prisma.AdministrateurUncheckedCreateWithoutEtapes_dossiersInput>
+}
+
+export type AdministrateurUpsertWithoutEtapes_dossiersInput = {
+  update: Prisma.XOR<Prisma.AdministrateurUpdateWithoutEtapes_dossiersInput, Prisma.AdministrateurUncheckedUpdateWithoutEtapes_dossiersInput>
+  create: Prisma.XOR<Prisma.AdministrateurCreateWithoutEtapes_dossiersInput, Prisma.AdministrateurUncheckedCreateWithoutEtapes_dossiersInput>
+  where?: Prisma.AdministrateurWhereInput
+}
+
+export type AdministrateurUpdateToOneWithWhereWithoutEtapes_dossiersInput = {
+  where?: Prisma.AdministrateurWhereInput
+  data: Prisma.XOR<Prisma.AdministrateurUpdateWithoutEtapes_dossiersInput, Prisma.AdministrateurUncheckedUpdateWithoutEtapes_dossiersInput>
+}
+
+export type AdministrateurUpdateWithoutEtapes_dossiersInput = {
+  nom?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  mot_de_passe_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleAdminFieldUpdateOperationsInput | $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurUpdatepays_idsInput | number[]
+  actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionAdminUpdateManyWithoutAdministrateurNestedInput
+}
+
+export type AdministrateurUncheckedUpdateWithoutEtapes_dossiersInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nom?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  mot_de_passe_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleAdminFieldUpdateOperationsInput | $Enums.RoleAdmin
+  pays_ids?: Prisma.AdministrateurUpdatepays_idsInput | number[]
+  actif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  derniere_connexion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionAdminUncheckedUpdateManyWithoutAdministrateurNestedInput
 }
 
 
@@ -550,10 +648,12 @@ export type AdministrateurUncheckedUpdateWithoutSessionsInput = {
 
 export type AdministrateurCountOutputType = {
   sessions: number
+  etapes_dossiers: number
 }
 
 export type AdministrateurCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | AdministrateurCountOutputTypeCountSessionsArgs
+  etapes_dossiers?: boolean | AdministrateurCountOutputTypeCountEtapes_dossiersArgs
 }
 
 /**
@@ -573,6 +673,13 @@ export type AdministrateurCountOutputTypeCountSessionsArgs<ExtArgs extends runti
   where?: Prisma.SessionAdminWhereInput
 }
 
+/**
+ * AdministrateurCountOutputType without action
+ */
+export type AdministrateurCountOutputTypeCountEtapes_dossiersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EtapeDossierWhereInput
+}
+
 
 export type AdministrateurSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -585,6 +692,7 @@ export type AdministrateurSelect<ExtArgs extends runtime.Types.Extensions.Intern
   derniere_connexion?: boolean
   created_at?: boolean
   sessions?: boolean | Prisma.Administrateur$sessionsArgs<ExtArgs>
+  etapes_dossiers?: boolean | Prisma.Administrateur$etapes_dossiersArgs<ExtArgs>
   _count?: boolean | Prisma.AdministrateurCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["administrateur"]>
 
@@ -627,6 +735,7 @@ export type AdministrateurSelectScalar = {
 export type AdministrateurOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nom" | "email" | "mot_de_passe_hash" | "role" | "pays_ids" | "actif" | "derniere_connexion" | "created_at", ExtArgs["result"]["administrateur"]>
 export type AdministrateurInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | Prisma.Administrateur$sessionsArgs<ExtArgs>
+  etapes_dossiers?: boolean | Prisma.Administrateur$etapes_dossiersArgs<ExtArgs>
   _count?: boolean | Prisma.AdministrateurCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AdministrateurIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -636,6 +745,10 @@ export type $AdministrateurPayload<ExtArgs extends runtime.Types.Extensions.Inte
   name: "Administrateur"
   objects: {
     sessions: Prisma.$SessionAdminPayload<ExtArgs>[]
+    /**
+     * Statuts de dossiers créés ou validés par ce membre de l'équipe
+     */
+    etapes_dossiers: Prisma.$EtapeDossierPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1048,6 +1161,7 @@ readonly fields: AdministrateurFieldRefs;
 export interface Prisma__AdministrateurClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   sessions<T extends Prisma.Administrateur$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Administrateur$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionAdminPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  etapes_dossiers<T extends Prisma.Administrateur$etapes_dossiersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Administrateur$etapes_dossiersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EtapeDossierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1500,6 +1614,30 @@ export type Administrateur$sessionsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.SessionAdminScalarFieldEnum | Prisma.SessionAdminScalarFieldEnum[]
+}
+
+/**
+ * Administrateur.etapes_dossiers
+ */
+export type Administrateur$etapes_dossiersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EtapeDossier
+   */
+  select?: Prisma.EtapeDossierSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EtapeDossier
+   */
+  omit?: Prisma.EtapeDossierOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EtapeDossierInclude<ExtArgs> | null
+  where?: Prisma.EtapeDossierWhereInput
+  orderBy?: Prisma.EtapeDossierOrderByWithRelationInput | Prisma.EtapeDossierOrderByWithRelationInput[]
+  cursor?: Prisma.EtapeDossierWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EtapeDossierScalarFieldEnum | Prisma.EtapeDossierScalarFieldEnum[]
 }
 
 /**

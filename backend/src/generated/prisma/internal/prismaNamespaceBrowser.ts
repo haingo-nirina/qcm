@@ -355,7 +355,8 @@ export const EtapeDossierScalarFieldEnum = {
   statut: 'statut',
   commentaire: 'commentaire',
   date: 'date',
-  notifie_le: 'notifie_le'
+  notifie_le: 'notifie_le',
+  administrateur_id: 'administrateur_id'
 } as const
 
 export type EtapeDossierScalarFieldEnum = (typeof EtapeDossierScalarFieldEnum)[keyof typeof EtapeDossierScalarFieldEnum]

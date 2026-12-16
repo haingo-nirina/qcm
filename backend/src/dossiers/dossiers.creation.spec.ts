@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { Mailer } from '@nestjs/mail';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { empreinteInvitation } from '../auth-visiteur/invitation.js';
+import type { AdministrateurPublic } from '../auth-admin/auth-admin.service.js';
 import type { ImagesService } from '../images/images.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { CreationDossierDto } from './dossiers.dto.js';
@@ -13,7 +14,7 @@ type Base = {
   utilisateurs: U[];
   comptes: Compte[];
   invitations: { email: string; code_hash: string }[];
-  dossiers: { id: number; numero: string; utilisateur_id: number; created_at: Date; etapes: { id: number; statut: string }[] }[];
+  dossiers: { id: number; numero: string; utilisateur_id: number; created_at: Date; etapes: { id: number; statut: string; administrateur_id?: number }[] }[];
 };
 
 let base: Base;
@@ -50,7 +51,7 @@ function client(b: Base) {
       },
     },
     dossier: {
-      create: async ({ data }: { data: { numero: string; utilisateur_id: number; etapes: { create: { statut: string }[] } } }) => {
+      create: async ({ data }: { data: { numero: string; utilisateur_id: number; etapes: { create: { statut: string; administrateur_id?: number }[] } } }) => {
         ordre.push('dossier');
         if (echecDossier) throw new Error('panne pendant l’insertion du dossier');
         const d = {
@@ -58,7 +59,7 @@ function client(b: Base) {
           numero: data.numero,
           utilisateur_id: data.utilisateur_id,
           created_at: new Date('2026-12-12T00:00:00Z'),
-          etapes: data.etapes.create.map((e, i) => ({ id: i + 1, statut: e.statut })),
+          etapes: data.etapes.create.map((e, i) => ({ id: i + 1, ...e })),
         };
         b.dossiers.push(d);
         return d;
@@ -95,6 +96,8 @@ const prisma = {
 
 const mailer = { send: vi.fn(async (m: { to: string; subject: string; html: string }) => void envoyes.push(m)) } as unknown as Mailer;
 const service = new DossiersService(prisma, mailer, {} as ImagesService);
+/** Commercial connecté qui crée le dossier */
+const moi = { id: 7, nom: 'Commerciale', role: 'commercial' } as AdministrateurPublic;
 
 const saisie = (d: Partial<CreationDossierDto>) =>
   ({
@@ -123,12 +126,14 @@ describe('création d’un dossier avec l’e-mail du client', () => {
   });
 
   it('nouveau client : insère l’utilisateur puis le dossier rattaché à son id, et envoie le lien d’invitation', async () => {
-    const r = await service.creer(saisie({ email: ' Fidy@Exemple.mg ', nom: 'Rabe', prenom: 'Fidy', shipping_mark: 'rabe fidy qcm' }));
+    const r = await service.creer(saisie({ email: ' Fidy@Exemple.mg ', nom: 'Rabe', prenom: 'Fidy', shipping_mark: 'rabe fidy qcm' }), moi);
 
     expect(ordre).toEqual(['utilisateur', 'compte', 'invitation', 'dossier']);
     const u = base.utilisateurs.find((x) => x.email === 'fidy@exemple.mg')!;
     expect(u).toMatchObject({ nom: 'Rabe', shipping_mark: 'RABE-FIDY-QCM' });
     expect(base.dossiers[0]).toMatchObject({ utilisateur_id: u.id, numero: 'QCM-26-0001' });
+    // L'historique garde qui a créé le dossier
+    expect(base.dossiers[0].etapes).toEqual([{ id: 1, statut: 'creation_dossier', administrateur_id: 7 }]);
     expect(base.comptes).toContainEqual({ utilisateur_id: u.id, mot_de_passe_hash: null });
     expect(r.invitation).toBe('envoyee');
 
@@ -141,7 +146,7 @@ describe('création d’un dossier avec l’e-mail du client', () => {
   });
 
   it('client existant avec mot de passe : dossier rattaché, pas de nouveau compte ni d’invitation', async () => {
-    const r = await service.creer(saisie({ email: 'hery@exemple.mg', nom: 'Ignoré' }));
+    const r = await service.creer(saisie({ email: 'hery@exemple.mg', nom: 'Ignoré' }), moi);
     expect(ordre).toEqual(['dossier']);
     expect(base.dossiers[0].utilisateur_id).toBe(1);
     expect(base.utilisateurs).toHaveLength(1);
@@ -151,7 +156,7 @@ describe('création d’un dossier avec l’e-mail du client', () => {
 
   it('tout ou rien : si l’insertion du dossier échoue, le client n’est pas créé', async () => {
     echecDossier = true;
-    await expect(service.creer(saisie({ email: 'nouveau@exemple.mg', nom: 'Rabe' }))).rejects.toThrow('panne');
+    await expect(service.creer(saisie({ email: 'nouveau@exemple.mg', nom: 'Rabe' }), moi)).rejects.toThrow('panne');
     expect(ordre).toEqual(['utilisateur', 'compte', 'invitation', 'dossier']);
     expect(base.utilisateurs).toHaveLength(1);
     expect(base.comptes).toHaveLength(1);
@@ -160,8 +165,8 @@ describe('création d’un dossier avec l’e-mail du client', () => {
   });
 
   it('nouveau client sans nom, ou avec un shipping mark déjà pris : rien n’est enregistré', async () => {
-    await expect(service.creer(saisie({ email: 'nouveau@exemple.mg' }))).rejects.toBeInstanceOf(BadRequestException);
-    await expect(service.creer(saisie({ email: 'nouveau@exemple.mg', nom: 'Rabe', shipping_mark: 'rakoto-qcm' }))).rejects.toBeInstanceOf(
+    await expect(service.creer(saisie({ email: 'nouveau@exemple.mg' }), moi)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.creer(saisie({ email: 'nouveau@exemple.mg', nom: 'Rabe', shipping_mark: 'rakoto-qcm' }), moi)).rejects.toBeInstanceOf(
       ConflictException,
     );
     expect(base.utilisateurs).toHaveLength(1);

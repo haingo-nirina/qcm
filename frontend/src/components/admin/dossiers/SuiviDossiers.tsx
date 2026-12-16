@@ -9,6 +9,7 @@ import { Pill } from "@/components/admin/ui/Pill";
 import { peutAcceder, rubriqueDe } from "@/lib/admin-rubriques";
 import { formatDateCourte } from "@/lib/dates";
 import {
+  auteurEtape,
   libellesSection,
   libellesStatutDossier,
   ordreStatutsDossier,
@@ -426,8 +427,8 @@ function Tracabilite({ dossier: d, lienFiche }: { dossier: DossierAdmin; lienFic
   const [deplie, setDeplie] = useState(d.statut !== "livre");
   const rangActuel = rangStatut(d.statut);
   // Date de chaque statut atteint (la plus récente si un statut a été repris)
-  const dates = new Map<StatutDossier, { date: string; mail: boolean }>();
-  for (const e of d.etapes) dates.set(e.statut, { date: e.date, mail: !!e.notifie_le });
+  const dates = new Map<StatutDossier, { date: string; mail: boolean; par: string | null }>();
+  for (const e of d.etapes) dates.set(e.statut, { date: e.date, mail: !!e.notifie_le, par: auteurEtape(e) });
   const idListe = `trace-${d.id}`;
 
   return (
@@ -485,6 +486,7 @@ function Tracabilite({ dossier: d, lienFiche }: { dossier: DossierAdmin; lienFic
                           {fait && info ? (
                             <>
                               {formatDateCourte(info.date)}
+                              {info.par && <span className="block font-semibold text-[#1C2333]">par {info.par}</span>}
                               <span className="block">{info.mail ? "e-mail envoyé" : "pas d’e-mail"}</span>
                             </>
                           ) : fait ? (
@@ -540,6 +542,7 @@ function ActiviteRecente({
                 <span className="min-w-0 flex-1">
                   <strong className="text-[#0A2463]">{e.dossier.numero}</strong> → {libellesStatutDossier[e.statut]}
                   {e.dossier.pays && <span className="text-[#5A6987]"> · {e.dossier.pays.nom}</span>}
+                  {auteurEtape(e) && <span className="block text-xs text-[#5A6987]">par {auteurEtape(e)}</span>}
                 </span>
                 {e.dossier.utilisateur.shipping_mark && (
                   <button type="button" className="bo-b bo-b-l" onClick={() => onClient(e.dossier.utilisateur.shipping_mark!)}>

@@ -398,7 +398,15 @@ export interface DossierAdmin extends Omit<Dossier, "etapes" | "pays"> {
   date_remise_marchandise: DateISO | null;
   arrivee_port_estimee: DateISO | null;
   date_dedouanement: DateISO | null;
-  etapes: (EtapeDossier & { id: Id; notifie_le: DateISO | null })[];
+  etapes: EtapeDossierAdmin[];
+}
+
+/** Statut atteint, vu du back-office : e-mail au client et membre de l'équipe qui l'a validé. */
+export interface EtapeDossierAdmin extends EtapeDossier {
+  id: Id;
+  notifie_le: DateISO | null;
+  /** Qui a créé le dossier ou validé ce statut (null : étape enregistrée avant ce suivi) */
+  administrateur: Pick<Administrateur, "id" | "nom" | "role"> | null;
 }
 
 /** Dates saisies au format « AAAA-MM-JJ ». */

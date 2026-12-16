@@ -5,7 +5,7 @@ import { useAdminSession } from "@/components/admin/layout/AdminSession";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { formatDateCourte } from "@/lib/dates";
 import { validerImage } from "@/lib/image";
-import { libellesPiece, libellesSection, libellesStatutDossier, rangStatut, rolesSection, sectionsDossier } from "@/lib/libelles";
+import { auteurEtape, libellesPiece, libellesSection, libellesStatutDossier, rangStatut, rolesSection, sectionsDossier } from "@/lib/libelles";
 import { deposerPiece, enregistrerSection, enregistrerSuivi, retirerPiece, urlPiece } from "@/services/dossiers";
 import { televerserImage } from "@/services/publications";
 import type { DossierAdmin, Pays, RoleAdmin, SaisieCommercial, SaisieImportation, SaisiePartenaire, SectionDossier, StatutDossier, TypePiece } from "@/types";
@@ -546,6 +546,7 @@ function Historique({ dossier: d }: { dossier: DossierAdmin }) {
           <li key={e.id} className="flex flex-wrap gap-x-2">
             <span className="text-[#5A6987]">{formatDateCourte(e.date)}</span>
             <strong className="text-[#0A2463]">{libellesStatutDossier[e.statut]}</strong>
+            {auteurEtape(e) && <span className="text-[#1C2333]">par {auteurEtape(e)}</span>}
             <span className="text-xs leading-5 text-[#5A6987]">{e.notifie_le ? "· e-mail envoyé" : "· pas d’e-mail"}</span>
           </li>
         ))}

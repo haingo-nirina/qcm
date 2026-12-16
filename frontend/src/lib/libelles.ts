@@ -1,4 +1,4 @@
-import type { CategoriePublication, ModeExpedition, RoleAdmin, SectionDossier, StatutDepart, StatutDossier, TypePiece } from "@/types";
+import type { CategoriePublication, EtapeDossierAdmin, ModeExpedition, RoleAdmin, SectionDossier, StatutDepart, StatutDossier, TypePiece } from "@/types";
 
 /** Libellés affichés (site public et back-office). */
 export const libellesCategorie: Record<CategoriePublication, string> = {
@@ -110,6 +110,11 @@ export const libellesRole: Record<RoleAdmin, string> = {
   partenaire: "Partenaire",
   importation: "Importation",
 };
+
+/** « Nom (Rôle) » du membre de l'équipe qui a créé le dossier ou validé un statut ; null si inconnu. */
+export function auteurEtape(e: Pick<EtapeDossierAdmin, "administrateur">): string | null {
+  return e.administrateur ? `${e.administrateur.nom} (${libellesRole[e.administrateur.role]})` : null;
+}
 
 /** Aide affichée sous le choix du rôle. */
 export const aidesRole: Record<RoleAdmin, string> = {

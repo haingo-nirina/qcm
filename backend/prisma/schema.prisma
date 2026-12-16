@@ -386,7 +386,9 @@ model Administrateur {
   derniere_connexion DateTime? @db.Timestamptz(3)
   created_at         DateTime  @default(now()) @db.Timestamptz(3)
 
-  sessions SessionAdmin[]
+  sessions        SessionAdmin[]
+  /// Statuts de dossiers créés ou validés par ce membre de l'équipe
+  etapes_dossiers EtapeDossier[]
 
   @@map("administrateurs")
 }
@@ -457,52 +459,52 @@ enum TypePiece {
 
 /// Dossier d'un client (retrouvé par son shipping mark). Un client peut avoir plusieurs dossiers en cours (Chine, Dubaï, Inde…).
 model Dossier {
-  id                     Int           @id @default(autoincrement())
+  id             Int           @id @default(autoincrement())
   /// Numéro de dossier (ex. QCM-26-0012), généré si le commercial ne le saisit pas
-  numero                 String        @unique
-  utilisateur_id         Int
+  numero         String        @unique
+  utilisateur_id Int
   /// Destination (pays d'achat) : Chine, Dubaï, Indonésie, Inde. Vide tant que la demande client n'est pas saisie.
-  pays_id                Int?
-  contenu                String?
-  statut                 StatutDossier @default(creation_dossier)
+  pays_id        Int?
+  contenu        String?
+  statut         StatutDossier @default(creation_dossier)
 
   // --- 1. Commercial : demande client, quotation, validation du devis, commande client
-  mode_expedition        ModeExpedition?
+  mode_expedition       ModeExpedition?
   /// Volume annoncé par le client (m³)
-  cbm                    Float?
-  numero_devis           String?
-  date_devis             DateTime?     @db.Date
-  reference_acceptation  String?
-  date_acceptation       DateTime?     @db.Date
+  cbm                   Float?
+  numero_devis          String?
+  date_devis            DateTime?       @db.Date
+  reference_acceptation String?
+  date_acceptation      DateTime?       @db.Date
 
   // --- 2. Partenaire (non visibles par le client : référence de paiement, bon de réception, dates de remise de la marchandise et d'arrivée au port)
-  reference_paiement     String?
-  date_paiement          DateTime?     @db.Date
-  numero_bon_reception   String?
-  date_reception         DateTime?     @db.Date
-  nombre_cartons         Int?
-  poids_kg               Float?
-  volume_m3              Float?
+  reference_paiement      String?
+  date_paiement           DateTime? @db.Date
+  numero_bon_reception    String?
+  date_reception          DateTime? @db.Date
+  nombre_cartons          Int?
+  poids_kg                Float?
+  volume_m3               Float?
   /// Photo prise à la réception (Cloudinary)
-  photo_url              String?
-  depart_estime          DateTime?     @db.Date
+  photo_url               String?
+  depart_estime           DateTime? @db.Date
   date_remise_marchandise DateTime? @db.Date
   arrivee_port_estimee    DateTime? @db.Date
 
   // --- 3. Importation
-  connaissement          String?
-  date_arrivee_port      DateTime?     @db.Date
-  date_dedouanement      DateTime?     @db.Date
-  date_entreposage       DateTime?     @db.Date
-  date_livraison         DateTime?     @db.Date
+  connaissement     String?
+  date_arrivee_port DateTime? @db.Date
+  date_dedouanement DateTime? @db.Date
+  date_entreposage  DateTime? @db.Date
+  date_livraison    DateTime? @db.Date
 
   // --- Suivi client (modifiable par toute l'équipe à tout moment)
-  arrivee_estimee        DateTime?     @db.Date
+  arrivee_estimee DateTime? @db.Date
   /// Message affiché au client sur son dossier (ex. « Navire retardé de 3 jours »)
-  information            String?
+  information     String?
 
-  created_at             DateTime      @default(now()) @db.Timestamptz(3)
-  updated_at             DateTime      @updatedAt @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
 
   utilisateur Utilisateur    @relation(fields: [utilisateur_id], references: [id], onDelete: Restrict)
   pays        Pays?          @relation(fields: [pays_id], references: [id], onDelete: Restrict)
@@ -533,16 +535,20 @@ model PieceDossier {
 
 /// Historique : une ligne par statut atteint, avec la date et l'éventuel e-mail envoyé au client.
 model EtapeDossier {
-  id          Int           @id @default(autoincrement())
-  dossier_id  Int
-  statut      StatutDossier
-  commentaire String?
-  date        DateTime      @default(now()) @db.Timestamptz(3)
+  id                Int           @id @default(autoincrement())
+  dossier_id        Int
+  statut            StatutDossier
+  commentaire       String?
+  date              DateTime      @default(now()) @db.Timestamptz(3)
   /// Date d'envoi de l'e-mail au client (null : pas d'e-mail, ou envoi échoué)
-  notifie_le  DateTime?     @db.Timestamptz(3)
+  notifie_le        DateTime?     @db.Timestamptz(3)
+  /// Membre de l'équipe qui a créé le dossier ou validé ce statut (null : étape antérieure à ce suivi)
+  administrateur_id Int?
 
-  dossier Dossier @relation(fields: [dossier_id], references: [id], onDelete: Cascade)
+  dossier        Dossier         @relation(fields: [dossier_id], references: [id], onDelete: Cascade)
+  administrateur Administrateur? @relation(fields: [administrateur_id], references: [id], onDelete: SetNull)
 
   @@index([dossier_id, date])
+  @@index([administrateur_id])
   @@map("etapes_dossier")
 }
