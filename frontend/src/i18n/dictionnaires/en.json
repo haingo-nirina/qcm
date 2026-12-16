@@ -4,7 +4,126 @@
     "description": "Freight forwarding and sea consolidation company: sourcing, supplier payment, shipping, customs clearance and delivery from China, Dubai, India and Indonesia to Madagascar."
   },
   "commun": {
-    "allerAuContenu": "Skip to content"
+    "allerAuContenu": "Skip to content",
+    "discussionWhatsApp": "Chat on WhatsApp",
+    "nousContacter": "Contact us",
+    "retourAccueil": "Back to home",
+    "revenirEnHaut": "Back to top of the page",
+    "filAriane": "Breadcrumb",
+    "devisWhatsAppAria": "Request a quote on WhatsApp"
+  },
+  "whatsapp": {
+    "devis": "Hello Quick Cargo Madagascar, I would like to receive a quote."
+  },
+  "navigation": {
+    "accueil": "Home",
+    "services": "Services",
+    "destinations": "Destinations",
+    "aPropos": "About us",
+    "experienceClient": "Customer stories",
+    "faq": "FAQ",
+    "publications": "News",
+    "contact": "Contact"
+  },
+  "entete": {
+    "navigationPrincipale": "Main navigation",
+    "logoAccueil": "Quick Cargo Madagascar – home",
+    "logoAlt": "Quick Cargo Madagascar – the key to your success",
+    "monEspaceClient": "My customer area",
+    "connexion": "Sign up / Log in",
+    "ouvrirMenu": "Open menu",
+    "fermerMenu": "Close menu",
+    "choixLangue": "Choose language"
+  },
+  "pied": {
+    "accroche": "The key to your success. Sourcing, payment, shipping, customs clearance and delivery from China, Dubai, India and Indonesia.",
+    "pagesDuSite": "Site pages",
+    "pages": "Pages",
+    "services": "Services",
+    "contact": "Contact",
+    "droits": "© 2026 Quick Cargo Madagascar. All rights reserved.",
+    "confidentialite": "Privacy policy",
+    "retourHaut": "Back to top ↑"
+  },
+  "newsletter": {
+    "titre": "Get our latest news",
+    "description": "Be notified as soon as a new consolidation departure opens, and receive our news by email.",
+    "email": "Your email address",
+    "placeholder": "your@email.com",
+    "envoi": "Sending…",
+    "sAbonner": "Subscribe",
+    "merci": "Thank you! You will receive our next updates by email.",
+    "erreur": "Something went wrong. Please try again."
+  },
+  "cta": {
+    "aria": "Request a quote"
+  },
+  "accueil": {
+    "metaTitre": "Quick Cargo Madagascar – Freight forwarding and sea consolidation to Madagascar",
+    "metaDescription": "Import from China, Dubai, India and Indonesia: sourcing, supplier payment, sea freight, customs clearance and delivery in Madagascar. Upcoming consolidation departures and WhatsApp quotes.",
+    "hero": {
+      "aria": "Introducing Quick Cargo Madagascar",
+      "badge": "Import China · Dubai · India · Indonesia → Madagascar",
+      "titreLigne1": "Freight forwarding",
+      "titreEt": "and",
+      "titreFort": "Sea consolidation",
+      "texte": "Sourcing, supplier payment, sea freight, customs clearance and delivery: Quick Cargo Madagascar handles your entire import chain with a single point of contact.",
+      "devis": "Request a WhatsApp quote",
+      "services": "Discover our services",
+      "choisirService": "Choose a service"
+    },
+    "services": {
+      "surtitre": "Our services",
+      "titre": "One partner for your entire import",
+      "voirTout": "See all our services"
+    },
+    "departs": {
+      "surtitre": "Sea consolidation",
+      "titre": "Upcoming consolidation departures",
+      "texte": "Book your space before the cut-off date: your goods leave with the next container.",
+      "aucun": "No departures scheduled at the moment. Contact us to find out the next dates.",
+      "tableauAria": "Upcoming departures table (horizontal scrolling available)",
+      "colDepart": "Departure",
+      "colCloture": "Cargo cut-off",
+      "alerteTexte": "No departure that suits you? Get an email alert as soon as a new consolidation departure opens.",
+      "alerteTitre": "Get notified of the next departure",
+      "alerteDescription": "One email for each new departure or news post, unsubscribe in one click."
+    },
+    "destinations": {
+      "surtitre": "Destinations",
+      "titre": "Four trade routes to Madagascar",
+      "voir": "See destinations"
+    },
+    "apropos": {
+      "imageAlt": "Aerial view of the Quick Cargo Madagascar warehouse",
+      "surtitre": "Who we are",
+      "titre": "The key to your import success",
+      "texte": "QCM (Quick Cargo Madagascar) is a company specialising in sea logistics, with more than 20 years of experience and expertise in sea imports.",
+      "enSavoirPlus": "Learn more about us"
+    },
+    "pourquoi": {
+      "surtitre": "Why choose us?",
+      "titre": "More than 20 years of expertise at your service"
+    },
+    "experiences": {
+      "surtitre": "Customer stories",
+      "titre": "They trust us",
+      "voir": "See customer stories"
+    },
+    "cta": {
+      "titre": "Ready to launch your next import?",
+      "texte": "Tell us what you want to import: we will send you a quote quickly."
+    }
+  },
+  "introuvable": {
+    "titre": "Page not found",
+    "intro": "This page does not exist or has been moved. Go back to the home page or contact us."
+  },
+  "erreur": {
+    "fil": "Error",
+    "titre": "Oops, a small setback",
+    "intro": "This page could not load properly. Please try again in a moment; if the problem persists, message us on WhatsApp.",
+    "reessayer": "Try again",
+    "whatsapp": "Message us on WhatsApp"
   }
-  
 }

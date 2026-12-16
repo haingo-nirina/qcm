@@ -1,8 +1,10 @@
 import { Icon } from "@/components/ui/Icon";
-import { engagements } from "@/content/a-propos";
+import { getEngagements } from "@/content/a-propos";
+import { getLangue } from "@/i18n/serveur";
 import { CenteredHeading } from "./CenteredHeading";
 
-export function Engagements() {
+export async function Engagements() {
+  const engagements = getEngagements(await getLangue());
   return (
     <section aria-labelledby="titre-engagements" className="flex flex-col gap-9">
       <div className="rv">

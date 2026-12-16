@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "titre": "Quick Cargo Madagascar – Transit et groupage maritime",
+    "description": "Société de transit et de groupage maritime : sourcing, paiement fournisseur, fret, dédouanement et livraison depuis la Chine, Dubaï, l’Inde et l’Indonésie vers Madagascar."
+  },
+  "commun": {
+    "allerAuContenu": "Aller au contenu",
+    "discussionWhatsApp": "Discussion WhatsApp",
+    "nousContacter": "Nous contacter",
+    "retourAccueil": "Retour à l’accueil",
+    "revenirEnHaut": "Revenir en haut de la page",
+    "filAriane": "Fil d’Ariane",
+    "devisWhatsAppAria": "Demander un devis sur WhatsApp"
+  },
+  "whatsapp": {
+    "devis": "Bonjour Quick Cargo Madagascar, je souhaite recevoir un devis."
+  },
+  "navigation": {
+    "accueil": "Accueil",
+    "services": "Services",
+    "destinations": "Destinations",
+    "aPropos": "À propos",
+    "experienceClient": "Expérience client",
+    "faq": "FAQ",
+    "publications": "Publications",
+    "contact": "Contact"
+  },
+  "entete": {
+    "navigationPrincipale": "Navigation principale",
+    "logoAccueil": "Quick Cargo Madagascar – accueil",
+    "logoAlt": "Quick Cargo Madagascar – la clef de votre réussite",
+    "monEspaceClient": "Mon espace client",
+    "connexion": "S’inscrire / Se connecter",
+    "ouvrirMenu": "Ouvrir le menu",
+    "fermerMenu": "Fermer le menu",
+    "choixLangue": "Choisir la langue"
+  },
+  "pied": {
+    "accroche": "La clé de votre réussite. Sourcing, paiement, fret, dédouanement et livraison depuis la Chine, Dubaï, l’Inde et l’Indonésie.",
+    "pagesDuSite": "Pages du site",
+    "pages": "Pages",
+    "services": "Services",
+    "contact": "Contact",
+    "droits": "© 2026 Quick Cargo Madagascar. Tous droits réservés.",
+    "confidentialite": "Politique de confidentialité",
+    "retourHaut": "Retour en haut ↑"
+  },
+  "newsletter": {
+    "titre": "Recevez nos nouveautés",
+    "description": "Soyez prévenu dès qu’un nouveau départ groupage est ouvert, et recevez nos actualités par e-mail.",
+    "email": "Votre adresse e-mail",
+    "placeholder": "votre@email.com",
+    "envoi": "Envoi…",
+    "sAbonner": "S’abonner",
+    "merci": "Merci ! Vous recevrez nos prochaines nouveautés par e-mail.",
+    "erreur": "Une erreur est survenue. Réessayez."
+  },
+  "cta": {
+    "aria": "Demander un devis"
+  },
+  "accueil": {
+    "metaTitre": "Quick Cargo Madagascar – Transit et groupage maritime vers Madagascar",
+    "metaDescription": "Import depuis la Chine, Dubaï, l’Inde et l’Indonésie : sourcing, paiement fournisseur, fret maritime, dédouanement et livraison à Madagascar. Prochains départs groupage et devis WhatsApp.",
+    "hero": {
+      "aria": "Présentation de Quick Cargo Madagascar",
+      "badge": "Import Chine · Dubaï · Inde · Indonésie → Madagascar",
+      "titreLigne1": "Société de transit",
+      "titreEt": "et",
+      "titreFort": "Groupage maritime",
+      "texte": "Sourcing, paiement fournisseur, fret maritime, dédouanement et livraison\u00a0: Quick Cargo Madagascar gère toute votre chaîne d’importation avec un seul interlocuteur.",
+      "devis": "Demander un devis WhatsApp",
+      "services": "Découvrir nos services",
+      "choisirService": "Choisir un service"
+    },
+    "services": {
+      "surtitre": "Nos services",
+      "titre": "Un seul partenaire pour toute votre importation",
+      "voirTout": "Voir tous nos services"
+    },
+    "departs": {
+      "surtitre": "Groupage maritime",
+      "titre": "Prochains départs groupage",
+      "texte": "Réservez votre espace avant la date de clôture : vos marchandises partent avec le prochain conteneur.",
+      "aucun": "Aucun départ programmé pour le moment. Contactez-nous pour connaître les prochaines dates.",
+      "tableauAria": "Tableau des prochains départs (défilement horizontal possible)",
+      "colDepart": "Départ",
+      "colCloture": "Clôture des réceptions",
+      "alerteTexte": "Pas de départ qui vous convient ? Recevez une alerte par e-mail dès qu’un nouveau départ groupage est ouvert.",
+      "alerteTitre": "Être alerté du prochain départ",
+      "alerteDescription": "Un e-mail à chaque nouveau départ ou publication, désabonnement en un clic."
+    },
+    "destinations": {
+      "surtitre": "Destinations",
+      "titre": "Quatre routes commerciales vers Madagascar",
+      "voir": "Voir les destinations"
+    },
+    "apropos": {
+      "imageAlt": "Vue aérienne de l’entrepôt Quick Cargo Madagascar",
+      "surtitre": "Qui sommes-nous",
+      "titre": "La clé de votre réussite à l’import",
+      "texte": "QCM (Quick Cargo Madagascar) est une société spécialisée en logistique maritime, avec plus de 20\u00a0ans d’expérience et d’expertise dans le domaine de l’importation maritime.",
+      "enSavoirPlus": "En savoir plus sur nous"
+    },
+    "pourquoi": {
+      "surtitre": "Pourquoi nous choisir ?",
+      "titre": "Plus de 20 ans d’expertise à votre service"
+    },
+    "experiences": {
+      "surtitre": "Expérience client",
+      "titre": "Ils nous font confiance",
+      "voir": "Voir les expériences clients"
+    },
+    "cta": {
+      "titre": "Prêt à lancer votre prochaine importation\u00a0?",
+      "texte": "Dites-nous ce que vous voulez importer : nous vous envoyons un devis rapidement."
+    }
+  },
+  "introuvable": {
+    "titre": "Page introuvable",
+    "intro": "Cette page n’existe pas ou a été déplacée. Revenez à l’accueil ou contactez-nous."
+  },
+  "erreur": {
+    "fil": "Erreur",
+    "titre": "Oups, un petit contretemps",
+    "intro": "Cette page n’a pas pu se charger correctement. Réessayez dans un instant ; si le problème continue, écrivez-nous sur WhatsApp.",
+    "reessayer": "Réessayer",
+    "whatsapp": "Nous écrire sur WhatsApp"
+  }
+}

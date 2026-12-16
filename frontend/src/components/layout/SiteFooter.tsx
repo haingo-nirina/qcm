@@ -2,11 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { navigation } from "@/content/navigation";
-import { services } from "@/content/services";
+import { getServices } from "@/content/services";
+import { lien } from "@/i18n/liens";
+import { getTraductions } from "@/i18n/serveur";
 import { images } from "@/lib/images";
 import { NewsletterForm } from "./NewsletterForm";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { lang, t } = await getTraductions();
+  const services = getServices(lang);
   return (
     <footer className="foot section-x bg-navy-ink pb-24 pt-[60px] sm:pb-7 text-mist">
       <div className="container-qcm flex flex-col gap-9">
@@ -15,23 +19,20 @@ export function SiteFooter() {
             <span className="self-start rounded-[18px] bg-white px-4 py-2">
               <Image {...images.logo} alt="Quick Cargo Madagascar" sizes="146px" className="block h-[72px] w-auto" />
             </span>
-            <p className="m-0 leading-[1.6]">
-              La clé de votre réussite. Sourcing, paiement, fret, dédouanement et livraison depuis la
-              Chine, Dubaï, l’Inde et l’Indonésie.
-            </p>
+            <p className="m-0 leading-[1.6]">{t.pied.accroche}</p>
           </div>
 
-          <nav aria-label="Pages du site" className="flex flex-col gap-2.5">
-            <strong className="text-white">Pages</strong>
+          <nav aria-label={t.pied.pagesDuSite} className="flex flex-col gap-2.5">
+            <strong className="text-white">{t.pied.pages}</strong>
             {navigation.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
+              <Link key={item.href} href={lien(lang, item.href)}>
+                {t.navigation[item.cle]}
               </Link>
             ))}
           </nav>
 
           <div className="flex flex-col gap-2.5">
-            <strong className="text-white">Services</strong>
+            <strong className="text-white">{t.pied.services}</strong>
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
               {services.map((s) => (
                 <li key={s.numero}>{s.titre}</li>
@@ -40,7 +41,7 @@ export function SiteFooter() {
           </div>
 
           <address className="flex flex-col gap-2.5 not-italic">
-            <strong className="text-white">Contact</strong>
+            <strong className="text-white">{t.pied.contact}</strong>
             {siteConfig.telephones.map((t) => (
               <a key={t.lien} href={`tel:${t.lien}`}>
                 {t.affiche}
@@ -61,10 +62,10 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-wrap justify-between gap-2.5 border-t border-white/12 pt-[22px] text-sm">
-          <span>© 2026 Quick Cargo Madagascar. Tous droits réservés.</span>
+          <span>{t.pied.droits}</span>
           <span className="flex flex-wrap gap-5">
-            <Link href="/confidentialite">Politique de confidentialité</Link>
-            <a href="#haut">Retour en haut ↑</a>
+            <Link href={lien(lang, "/confidentialite")}>{t.pied.confidentialite}</Link>
+            <a href="#haut">{t.pied.retourHaut}</a>
           </span>
         </div>
       </div>

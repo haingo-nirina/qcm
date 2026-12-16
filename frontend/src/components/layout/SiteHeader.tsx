@@ -12,6 +12,9 @@ import { cn } from "@/lib/cn";
 import { useDefile } from "@/lib/useDefile";
 import { initiales } from "@/lib/initiales";
 import { getSession } from "@/services/auth";
+import { useLangue } from "@/i18n/client";
+import { cheminSansLangue, lien } from "@/i18n/liens";
+import { SelecteurLangue } from "./SelecteurLangue";
 
 function estActif(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -23,7 +26,9 @@ function estActif(pathname: string, href: string) {
  * Il reste fixé en haut : dès qu'on défile, il se réduit et prend un fond bleu nuit.
  */
 export function SiteHeader() {
-  const pathname = usePathname();
+  const { lang, t } = useLangue();
+  // Chemin sans préfixe de langue (/en/contact → /contact) : identique côté serveur et navigateur.
+  const pathname = cheminSansLangue(usePathname());
   const [ouvert, setOuvert] = useState(false);
   const boutonRef = useRef<HTMLButtonElement>(null);
   // Au défilement : en-tête plus compact, sur fond bleu nuit avec une ombre.
@@ -43,8 +48,8 @@ export function SiteHeader() {
     };
   }, [pathname]);
   const compte = connecte
-    ? { href: "/espace-client", label: "Mon espace client" }
-    : { href: "/espace-client/connexion", label: "S’inscrire / Se connecter" };
+    ? { href: "/espace-client", label: t.entete.monEspaceClient }
+    : { href: "/espace-client/connexion", label: t.entete.connexion };
 
   // Ferme le menu mobile à chaque changement de page.
   const [pageVue, setPageVue] = useState(pathname);
@@ -77,20 +82,20 @@ export function SiteHeader() {
       )}
     >
       <nav
-        aria-label="Navigation principale"
+        aria-label={t.entete.navigationPrincipale}
         className={cn(
           "section-x container-qcm flex items-center justify-between gap-[18px] transition-[padding] duration-300",
           compact ? "py-2.5" : "py-[22px]",
         )}
       >
         <Link
-          href="/"
-          aria-label="Quick Cargo Madagascar – accueil"
+          href={lien(lang, "/")}
+          aria-label={t.entete.logoAccueil}
           className="flex items-center rounded-[18px] bg-white px-3.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,.18)]"
         >
           <Image
             {...images.logo}
-            alt="Quick Cargo Madagascar – la clef de votre réussite"
+            alt={t.entete.logoAlt}
             preload
             sizes="130px"
             className={cn(
@@ -105,16 +110,17 @@ export function SiteHeader() {
           {navigation.map((item) => (
             <Link
               key={item.href}
-              href={item.href}
+              href={lien(lang, item.href)}
               className="nav-link"
               aria-current={estActif(pathname, item.href) ? "page" : undefined}
             >
-              {item.label}
+              {t.navigation[item.cle]}
             </Link>
           ))}
           {/* Entre 1280 et 1400 px, le menu est plein : icône seule (le libellé reste lu par les lecteurs d'écran) */}
+          <SelecteurLangue />
           <Link
-            href={compte.href}
+            href={lien(lang, compte.href)}
             title={compte.label}
             className="btn btn-sm border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white/20 max-[1399px]:h-11 max-[1399px]:w-11 max-[1399px]:p-0"
             aria-current={estActif(pathname, "/espace-client") ? "page" : undefined}
@@ -122,23 +128,26 @@ export function SiteHeader() {
             {connecte ? <Pastille initiale={initiale} /> : <Icon name="compte" size={18} />}
             <span className="max-[1399px]:sr-only">{compte.label}</span>
           </Link>
-          <a className="btn btn-o btn-sm" href={lienWhatsApp()} target="_blank" rel="noopener noreferrer">
-            Discussion WhatsApp
+          <a className="btn btn-o btn-sm" href={lienWhatsApp(t.whatsapp.devis)} target="_blank" rel="noopener noreferrer">
+            {t.commun.discussionWhatsApp}
           </a>
         </div>
 
-        {/* Mobile / tablette */}
+        {/* Mobile / tablette : langue toujours visible, à côté du bouton du menu */}
+        <div className="flex items-center gap-3 xl:hidden">
+        <SelecteurLangue />
         <button
           ref={boutonRef}
           type="button"
           className="flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-white/60 bg-white/10 text-white backdrop-blur-md xl:hidden"
           aria-expanded={ouvert}
           aria-controls="menu-mobile"
-          aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-label={ouvert ? t.entete.fermerMenu : t.entete.ouvrirMenu}
           onClick={() => setOuvert((o) => !o)}
         >
           <Icon name={ouvert ? "fermer" : "menu"} size={24} strokeWidth={2.2} />
         </button>
+        </div>
       </nav>
 
       <div
@@ -152,19 +161,19 @@ export function SiteHeader() {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={lien(lang, item.href)}
                 aria-current={actif ? "page" : undefined}
                 className={`flex min-h-12 items-center rounded-xl px-4 text-base font-medium no-underline hover:bg-white/10 ${
                   actif ? "bg-white/10 text-orange-light" : "text-white"
                 }`}
               >
                 {actif && <span aria-hidden="true" className="mr-3 h-5 w-1 rounded bg-orange" />}
-                {item.label}
+                {t.navigation[item.cle]}
               </Link>
             );
           })}
           <Link
-            href={compte.href}
+            href={lien(lang, compte.href)}
             aria-current={estActif(pathname, "/espace-client") ? "page" : undefined}
             className="btn mt-2 border-[1.5px] border-white/60 bg-white/10 text-white"
           >
@@ -173,12 +182,12 @@ export function SiteHeader() {
           </Link>
           <a
             className="btn btn-o"
-            href={lienWhatsApp()}
+            href={lienWhatsApp(t.whatsapp.devis)}
             target="_blank"
             rel="noopener noreferrer"
           >
             <Icon name="whatsapp" size={20} />
-            Discussion WhatsApp
+            {t.commun.discussionWhatsApp}
           </a>
         </div>
       </div>

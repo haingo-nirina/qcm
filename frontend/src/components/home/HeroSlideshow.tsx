@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { DUREE_DIAPO, diapositives } from "@/content/accueil";
+import { DUREE_DIAPO, getDiapositives } from "@/content/accueil";
+import { useLangue } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -29,6 +30,8 @@ function useReducedMotion() {
  * Le défilement automatique est désactivé si l'utilisateur demande moins d'animations.
  */
 export function HeroSlideshow({ children, footer }: Props) {
+  const { lang, t } = useLangue();
+  const diapositives = getDiapositives(lang);
   const [index, setIndex] = useState(0);
   const [cycle, setCycle] = useState(0); // relance le minuteur après un clic
   const reduit = useReducedMotion();
@@ -37,7 +40,7 @@ export function HeroSlideshow({ children, footer }: Props) {
     if (reduit) return;
     const t = setInterval(() => setIndex((i) => (i + 1) % diapositives.length), DUREE_DIAPO);
     return () => clearInterval(t);
-  }, [reduit, cycle]);
+  }, [reduit, cycle, diapositives.length]);
 
   const aller = useCallback(
     (n: number) => {
@@ -52,7 +55,7 @@ export function HeroSlideshow({ children, footer }: Props) {
 
   return (
     <section
-      aria-label="Présentation de Quick Cargo Madagascar"
+      aria-label={t.accueil.hero.aria}
       className="relative flex min-h-[820px] flex-col overflow-hidden pt-[104px] text-white sm:pt-[120px]"
     >
       <div className="track" aria-hidden="true" style={{ transform: `translateX(${-100 * index}%)` }}>
@@ -74,7 +77,7 @@ export function HeroSlideshow({ children, footer }: Props) {
         {children}
 
         <div className="up d5 mt-3.5 flex flex-wrap items-center gap-5">
-          <div className="flex items-center" role="group" aria-label="Choisir un service">
+          <div className="flex items-center" role="group" aria-label={t.accueil.hero.choisirService}>
             {diapositives.map((d, k) => (
               <button
                 key={k}

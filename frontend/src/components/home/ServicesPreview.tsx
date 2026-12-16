@@ -1,21 +1,25 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { services } from "@/content/services";
+import { getServices } from "@/content/services";
+import { lien } from "@/i18n/liens";
+import { getTraductions } from "@/i18n/serveur";
 
-export function ServicesPreview() {
+export async function ServicesPreview() {
+  const { lang, t } = await getTraductions();
+  const services = getServices(lang);
   return (
     <section aria-labelledby="titre-services" className="section-x bg-page py-[100px]">
       <div className="container-qcm flex flex-col gap-12">
         <div className="rv flex flex-wrap items-end justify-between gap-5">
           <SectionHeading
             id="titre-services"
-            eyebrow="Nos services"
-            title="Un seul partenaire pour toute votre importation"
+            eyebrow={t.accueil.services.surtitre}
+            title={t.accueil.services.titre}
             className="max-w-[640px]"
           />
-          <Link className="btn btn-n" href="/services">
-            Voir tous nos services
+          <Link className="btn btn-n" href={lien(lang, "/services")}>
+            {t.accueil.services.voirTout}
             <Icon name="fleche" size={18} />
           </Link>
         </div>
@@ -23,7 +27,7 @@ export function ServicesPreview() {
           {services.map((s) => (
             <li key={s.numero} className="rv flex">
               <Link
-                href="/services"
+                href={lien(lang, "/services")}
                 className="card relative flex w-full flex-col gap-3.5 overflow-hidden rounded-[22px] bg-white px-6 py-[30px] no-underline shadow-[0_6px_24px_rgba(10,36,99,.07)]"
               >
                 <span className="ico flex h-[60px] w-[60px] items-center justify-center rounded-[18px] bg-soft text-navy">

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { FilAriane } from "./FilAriane";
 
 type Props = {
   /** Libellé de la page dans le fil d'Ariane */
@@ -67,17 +67,11 @@ export function PageHero({
         )}
         style={{ paddingBottom } as CSSProperties}
       >
-        <nav aria-label="Fil d’Ariane" className="crumb up d1 text-sm text-mist">
-          <Link href="/">Accueil</Link> <span aria-hidden="true">›</span>{" "}
-          {parent && (
-            <>
-              <Link href={parent.href}>{parent.label}</Link> <span aria-hidden="true">›</span>{" "}
-            </>
-          )}
+        <FilAriane parent={parent}>
           <span aria-current="page" className="text-orange-light">
             {crumb}
           </span>
-        </nav>
+        </FilAriane>
         <h1
           id="titre-page"
           className="up d2 m-0 text-[clamp(2.4rem,5vw,4rem)] font-extrabold leading-[1.08]"

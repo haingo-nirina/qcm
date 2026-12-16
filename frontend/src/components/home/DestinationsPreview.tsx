@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Icon, PulseDot } from "@/components/ui/Icon";
 import { RoutesBackdrop } from "@/components/ui/RoutesBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { destinations } from "@/content/destinations";
+import { getDestinations } from "@/content/destinations";
+import { lien } from "@/i18n/liens";
+import { getTraductions } from "@/i18n/serveur";
 
 const routes = [
   "M600 380 C 520 200, 300 160, 180 90",
@@ -11,7 +13,9 @@ const routes = [
   "M600 380 C 760 300, 980 280, 1160 240",
 ];
 
-export function DestinationsPreview() {
+export async function DestinationsPreview() {
+  const { lang, t } = await getTraductions();
+  const destinations = getDestinations(lang);
   return (
     <section
       aria-labelledby="titre-destinations"
@@ -23,12 +27,12 @@ export function DestinationsPreview() {
           <SectionHeading
             id="titre-destinations"
             dark
-            eyebrow="Destinations"
-            title="Quatre routes commerciales vers Madagascar"
+            eyebrow={t.accueil.destinations.surtitre}
+            title={t.accueil.destinations.titre}
             className="max-w-[640px]"
           />
-          <Link className="btn btn-g" href="/destinations">
-            Voir les destinations
+          <Link className="btn btn-g" href={lien(lang, "/destinations")}>
+            {t.accueil.destinations.voir}
             <Icon name="fleche" size={18} />
           </Link>
         </div>
@@ -36,7 +40,7 @@ export function DestinationsPreview() {
           {destinations.map((d) => (
             <li key={d.slug} className="rv flex">
               <Link
-                href={`/destinations#${d.slug}`}
+                href={lien(lang, `/destinations#${d.slug}`)}
                 className="card flex w-full items-center justify-between gap-4 rounded-[22px] border border-white/15 bg-white/6 p-7 text-white no-underline hover:text-white"
               >
                 <span className="flex flex-col gap-1">

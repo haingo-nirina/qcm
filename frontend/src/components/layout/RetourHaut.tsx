@@ -2,9 +2,11 @@
 
 import { useDefile } from "@/lib/useDefile";
 import { cn } from "@/lib/cn";
+import { useLangue } from "@/i18n/client";
 
 /** Bouton « retour en haut », au-dessus du bouton WhatsApp, visible après un long défilement. */
 export function RetourHaut() {
+  const { t } = useLangue();
   const visible = useDefile(700);
 
   const remonter = () => {
@@ -17,7 +19,7 @@ export function RetourHaut() {
     <button
       type="button"
       onClick={remonter}
-      aria-label="Revenir en haut de la page"
+      aria-label={t.commun.revenirEnHaut}
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
       className={cn(

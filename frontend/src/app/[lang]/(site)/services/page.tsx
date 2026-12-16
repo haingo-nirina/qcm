@@ -3,7 +3,8 @@ import { PageHero } from "@/components/layout/PageHero";
 import { ProcessSection } from "@/components/services/ProcessSection";
 import { ServiceDetail } from "@/components/services/ServiceDetail";
 import { CtaBanner } from "@/components/ui/CtaBanner";
-import { services } from "@/content/services";
+import { getServices } from "@/content/services";
+import { getLangue } from "@/i18n/serveur";
 
 export const metadata: Metadata = {
   title: "Nos services d’import",
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = getServices(await getLangue());
   return (
     <>
       <PageHero

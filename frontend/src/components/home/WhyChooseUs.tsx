@@ -1,9 +1,12 @@
 import { Icon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { pourquoiNousChoisir } from "@/content/a-propos";
+import { getPourquoiNousChoisir } from "@/content/a-propos";
+import { getTraductions } from "@/i18n/serveur";
 
 /** Section « Pourquoi nous choisir ? » : les 5 atouts de Quick Cargo Madagascar. */
-export function WhyChooseUs() {
+export async function WhyChooseUs() {
+  const { lang, t } = await getTraductions();
+  const pourquoiNousChoisir = getPourquoiNousChoisir(lang);
   return (
     <section aria-labelledby="titre-pourquoi" className="section-x bg-navy-deep py-[100px] text-white">
       <div className="container-qcm flex flex-col gap-11">
@@ -11,8 +14,8 @@ export function WhyChooseUs() {
           <SectionHeading
             id="titre-pourquoi"
             dark
-            eyebrow="Pourquoi nous choisir ?"
-            title="Plus de 20 ans d’expertise à votre service"
+            eyebrow={t.accueil.pourquoi.surtitre}
+            title={t.accueil.pourquoi.titre}
             className="max-w-[680px]"
           />
         </div>

@@ -7,15 +7,23 @@ import { ServicesPreview } from "@/components/home/ServicesPreview";
 import { TestimonialsPreview } from "@/components/home/TestimonialsPreview";
 import { WhyChooseUs } from "@/components/home/WhyChooseUs";
 import { CtaBanner } from "@/components/ui/CtaBanner";
+import { estLangue } from "@/i18n/config";
+import { alternatesPage } from "@/i18n/liens";
+import { dictionnaire, getDictionnaire } from "@/i18n/serveur";
 
-export const metadata: Metadata = {
-  title: { absolute: "Quick Cargo Madagascar – Transit et groupage maritime vers Madagascar" },
-  description:
-    "Import depuis la Chine, Dubaï, l’Inde et l’Indonésie : sourcing, paiement fournisseur, fret maritime, dédouanement et livraison à Madagascar. Prochains départs groupage et devis WhatsApp.",
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!estLangue(lang)) return {};
+  const { accueil } = dictionnaire(lang);
+  return {
+    title: { absolute: accueil.metaTitre },
+    description: accueil.metaDescription,
+    alternates: alternatesPage(lang, "/"),
+  };
+}
 
-export default function AccueilPage() {
+export default async function AccueilPage() {
+  const t = await getDictionnaire();
   return (
     <>
       <HomeHero />
@@ -25,11 +33,7 @@ export default function AccueilPage() {
       <AboutPreview />
       <WhyChooseUs />
       <TestimonialsPreview />
-      <CtaBanner
-        variant="accueil"
-        title={<>Prêt à lancer votre prochaine importation&nbsp;?</>}
-        text="Dites-nous ce que vous voulez importer : nous vous envoyons un devis rapidement."
-      />
+      <CtaBanner variant="accueil" title={t.accueil.cta.titre} text={t.accueil.cta.texte} />
     </>
   );
 }

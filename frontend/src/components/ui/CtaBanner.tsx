@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { lien } from "@/i18n/liens";
+import { getTraductions } from "@/i18n/serveur";
 import { lienWhatsApp } from "@/lib/whatsapp";
 
 type Props = {
@@ -11,10 +13,11 @@ type Props = {
 };
 
 /** Bandeau d'appel à l'action (dégradé bleu) : « Discussion WhatsApp » + « Nous contacter ». */
-export function CtaBanner({ title, text, variant = "simple" }: Props) {
+export async function CtaBanner({ title, text, variant = "simple" }: Props) {
+  const { lang, t } = await getTraductions();
   const accueil = variant === "accueil";
   return (
-    <section aria-label="Demander un devis" className="section-x bg-white py-[90px]">
+    <section aria-label={t.cta.aria} className="section-x bg-white py-[90px]">
       <div
         className={cn(
           "rv container-qcm relative flex flex-wrap items-center justify-between gap-[30px] overflow-hidden rounded-[32px] bg-[linear-gradient(120deg,#0A2463_0%,#1E56C8_100%)] px-6 py-12 text-white sm:px-12",
@@ -39,11 +42,11 @@ export function CtaBanner({ title, text, variant = "simple" }: Props) {
           <p className={cn("m-0 text-[17px] text-sky", accueil && "leading-[1.6]")}>{text}</p>
         </div>
         <div className="relative flex flex-wrap gap-3.5">
-          <a className="btn btn-o" href={lienWhatsApp()} target="_blank" rel="noopener noreferrer">
-            Discussion WhatsApp
+          <a className="btn btn-o" href={lienWhatsApp(t.whatsapp.devis)} target="_blank" rel="noopener noreferrer">
+            {t.commun.discussionWhatsApp}
           </a>
-          <Link className="btn btn-g" href="/contact">
-            Nous contacter
+          <Link className="btn btn-g" href={lien(lang, "/contact")}>
+            {t.commun.nousContacter}
           </Link>
         </div>
       </div>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { DestinationTabs } from "@/components/destinations/DestinationTabs";
 import { PageHero } from "@/components/layout/PageHero";
 import { CtaBanner } from "@/components/ui/CtaBanner";
-import { destinations } from "@/content/destinations";
+import { getDestinations } from "@/content/destinations";
+import { getLangue } from "@/i18n/serveur";
 
 export const metadata: Metadata = {
   title: "Destinations : Chine, Dubaï, Inde, Indonésie",
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/destinations" },
 };
 
-export default function DestinationsPage() {
+export default async function DestinationsPage() {
+  const destinations = getDestinations(await getLangue());
   return (
     <>
       <PageHero
