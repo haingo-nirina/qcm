@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon, type NomIcone } from "@/components/ui/Icon";
 import { siteConfig } from "@/config/site";
+import { getTraductions } from "@/i18n/serveur";
 import { lienWhatsApp } from "@/lib/whatsapp";
 
 const carte =
@@ -26,33 +27,35 @@ function Ligne({ icone, label, valeur, whatsapp }: { icone: NomIcone; label: str
 }
 
 /** Coordonnées QCM (téléphone, e-mail, adresse, WhatsApp) : valeurs issues de config/site.ts. */
-export function ContactInfo() {
+export async function ContactInfo() {
+  const { lang, t } = await getTraductions();
+  const c = t.contact;
   const emailValide = siteConfig.email.includes("@") && !siteConfig.email.startsWith("[");
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 rounded-[28px] bg-navy px-7 py-8 text-white">
-        <h2 className="m-0 text-[22px]">Contact QCM</h2>
-        <p className="m-0 leading-[1.6] text-mist">{siteConfig.horaires}</p>
+        <h2 className="m-0 text-[22px]">{c.infoTitre}</h2>
+        <p className="m-0 leading-[1.6] text-mist">{siteConfig.horaires[lang]}</p>
       </div>
-      {siteConfig.telephones.map((t) => (
-        <a key={t.lien} className={carte} href={`tel:${t.lien}`}>
-          <Ligne icone="telephone" label={t.nom ? `Téléphone · ${t.nom}` : "Téléphone"} valeur={t.affiche} />
+      {siteConfig.telephones.map((tel) => (
+        <a key={tel.lien} className={carte} href={`tel:${tel.lien}`}>
+          <Ligne icone="telephone" label={tel.nom ? `${c.telephone} · ${tel.nom}` : c.telephone} valeur={tel.affiche} />
         </a>
       ))}
       {emailValide ? (
         <a className={carte} href={`mailto:${siteConfig.email}`}>
-          <Ligne icone="email" label="E-mail" valeur={siteConfig.email} />
+          <Ligne icone="email" label={c.email} valeur={siteConfig.email} />
         </a>
       ) : (
         <div className={carte}>
-          <Ligne icone="email" label="E-mail" valeur={siteConfig.email} />
+          <Ligne icone="email" label={c.email} valeur={siteConfig.email} />
         </div>
       )}
       <address className={`${carte} not-italic`}>
-        <Ligne icone="lieu" label="Adresse" valeur={siteConfig.adresseBureaux} />
+        <Ligne icone="lieu" label={c.adresse} valeur={siteConfig.adresseBureaux} />
       </address>
-      <a className={carte} href={lienWhatsApp()} target="_blank" rel="noopener noreferrer">
-        <Ligne icone="whatsapp" label="WhatsApp" valeur="Demander un devis" whatsapp />
+      <a className={carte} href={lienWhatsApp(t.whatsapp.devis)} target="_blank" rel="noopener noreferrer">
+        <Ligne icone="whatsapp" label={c.whatsapp} valeur={c.demanderDevis} whatsapp />
       </a>
     </div>
   );

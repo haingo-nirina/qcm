@@ -1,18 +1,20 @@
 /**
  * Équipe affichée sur la page « À propos » : SEUL fichier à modifier pour l'équipe.
  * photo : chemin dans public/ (WebP). Si le fichier manque ou ne charge pas, l'initiale du prénom s'affiche.
- * phrase : texte du verso de la carte.
+ * phrase : texte du verso de la carte (dans chaque langue).
  */
+import type { Langue, Traduit } from "@/i18n/config";
 
 export type ServiceEquipe = "direction" | "commercial" | "transit" | "accueil";
 
-export const servicesEquipe: Array<{ id: ServiceEquipe; libelle: string }> = [
-  { id: "direction", libelle: "Direction" },
-  { id: "commercial", libelle: "Commercial" },
-  { id: "transit", libelle: "Transit & douane" },
-  { id: "accueil", libelle: "Accueil" },
+const servicesEquipe: Array<{ id: ServiceEquipe; libelle: Traduit }> = [
+  { id: "direction", libelle: { fr: "Direction", en: "Management" } },
+  { id: "commercial", libelle: { fr: "Commercial", en: "Sales" } },
+  { id: "transit", libelle: { fr: "Transit & douane", en: "Forwarding & customs" } },
+  { id: "accueil", libelle: { fr: "Accueil", en: "Reception" } },
 ];
 
+/** Membre de l'équipe dans une langue (ce que reçoivent les composants). */
 export interface MembreEquipe {
   nom: string;
   poste: string;
@@ -21,26 +23,43 @@ export interface MembreEquipe {
   photo: string | null;
 }
 
-export const equipe: MembreEquipe[] = [
+const equipe: Array<Omit<MembreEquipe, "poste" | "phrase"> & { poste: Traduit; phrase: Traduit }> = [
   {
     nom: "Bourhan",
-    poste: "Directeur commercial",
+    poste: { fr: "Directeur commercial", en: "Sales Director" },
     service: "commercial",
-    phrase: "Je vous aide à trouver la solution d'importation la plus adaptée à votre projet et à votre budget.",
+    phrase: {
+      fr: "Je vous aide à trouver la solution d'importation la plus adaptée à votre projet et à votre budget.",
+      en: "I help you find the import solution best suited to your project and your budget.",
+    },
     photo: "/assets/equipe/bourhan.webp",
   },
   {
     nom: "Anicha",
-    poste: "Commerciale et marketing",
+    poste: { fr: "Commerciale et marketing", en: "Sales and Marketing" },
     service: "commercial",
-    phrase: "Je vous présente nos offres et vous accompagne dans votre projet d'importation.",
+    phrase: {
+      fr: "Je vous présente nos offres et vous accompagne dans votre projet d'importation.",
+      en: "I present our offers and support you with your import project.",
+    },
     photo: "/assets/equipe/anicha.webp",
   },
   {
     nom: "Toavina",
-    poste: "Commercial",
+    poste: { fr: "Commercial", en: "Sales Representative" },
     service: "commercial",
-    phrase: "Je réponds à vos demandes de devis et vous accompagne à chaque étape de votre commande.",
+    phrase: {
+      fr: "Je réponds à vos demandes de devis et vous accompagne à chaque étape de votre commande.",
+      en: "I answer your quote requests and support you at every step of your order.",
+    },
     photo: "/assets/equipe/toavina.webp",
   },
 ];
+
+export function getEquipe(lang: Langue): MembreEquipe[] {
+  return equipe.map((m) => ({ ...m, poste: m.poste[lang], phrase: m.phrase[lang] }));
+}
+
+export function getServicesEquipe(lang: Langue): Array<{ id: ServiceEquipe; libelle: string }> {
+  return servicesEquipe.map((s) => ({ id: s.id, libelle: s.libelle[lang] }));
+}

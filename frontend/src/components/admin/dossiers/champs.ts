@@ -38,6 +38,9 @@ export interface Groupe {
 
 const MODES = (Object.keys(libellesModeExpedition) as ModeExpedition[]).map((m) => ({ valeur: m, libelle: libellesModeExpedition[m] }));
 
+/** Le N° de connaissement n'est pas demandé en groupage. */
+const sansGroupage = (v: Valeurs) => v.mode_expedition !== "groupage";
+
 /** Même règle que l'API (backend/src/dossiers/dossiers.statut.ts, CHAMPS_REQUIS). */
 export const GROUPES: Record<SectionDossier, Groupe[]> = {
   commercial: [
@@ -102,7 +105,7 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
       champs: [
         { cle: "depart_estime", libelle: "Date de départ estimée", type: "date", requis: true, client: true },
         { cle: "date_remise_marchandise", libelle: "Date de remise de la marchandise", type: "date" },
-        { cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", max: 60, client: true },
+        { cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", max: 60, client: true, visibleSi: sansGroupage },
         { cle: "arrivee_port_estimee", libelle: "Date d’arrivée estimée à Tamatave", type: "date" },
       ],
     },
@@ -110,7 +113,9 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
   importation: [
     {
       statut: "transit_maritime",
-      champs: [{ cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", requis: true, client: true, lectureSeule: true }],
+      champs: [
+        { cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", requis: true, client: true, lectureSeule: true, visibleSi: sansGroupage },
+      ],
     },
     { statut: "arrivee_port", champs: [{ cle: "date_arrivee_port", libelle: "Date d’arrivée réelle à Tamatave", type: "date", requis: true, client: true }] },
     { statut: "dedouanement", champs: [{ cle: "date_dedouanement", libelle: "Début du dédouanement", type: "date", requis: true }] },
@@ -137,7 +142,8 @@ export function depuisChamp(v: string, type: TypeChamp): string | number | null 
 }
 
 export function valeursDe(d: Partial<DossierAdmin> | null, section: SectionDossier): Valeurs {
-  const v: Valeurs = {};
+  // Le mode d'expédition (saisi par le commercial) décide des champs affichés dans toutes les grandes étapes
+  const v: Valeurs = { mode_expedition: versChamp(d?.mode_expedition, "liste") };
   for (const g of GROUPES[section]) {
     for (const c of g.champs) v[c.cle] = versChamp(c.cle === "pays_id" ? d?.pays?.id : d?.[c.cle], c.type);
   }

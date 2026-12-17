@@ -1,3 +1,6 @@
 .DS_Store
 # Fichier d'environnement de docker-compose (mot de passe Postgres) : jamais commité
 .env
+
+# Tableurs de traduction échangés avec le traducteur (générés par frontend/scripts/i18n)
+/traductions/

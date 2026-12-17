@@ -3,35 +3,39 @@ import { DestinationTabs } from "@/components/destinations/DestinationTabs";
 import { PageHero } from "@/components/layout/PageHero";
 import { CtaBanner } from "@/components/ui/CtaBanner";
 import { getDestinations } from "@/content/destinations";
-import { getLangue } from "@/i18n/serveur";
+import { estLangue } from "@/i18n/config";
+import { alternatesPage } from "@/i18n/liens";
+import { dictionnaire, getTraductions } from "@/i18n/serveur";
 
-export const metadata: Metadata = {
-  title: "Destinations : Chine, Dubaï, Inde, Indonésie",
-  description:
-    "Importez depuis la Chine (Yiwu, Guangzhou), Dubaï (Deira, Jebel Ali), l’Inde (Ahmedabad) et l’Indonésie (Jakarta) vers Madagascar avec Quick Cargo Madagascar.",
-  alternates: { canonical: "/destinations" },
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/destinations">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!estLangue(lang)) return {};
+  const { destinations } = dictionnaire(lang);
+  return {
+    title: destinations.metaTitre,
+    description: destinations.metaDescription,
+    alternates: alternatesPage(lang, "/destinations"),
+  };
+}
 
 export default async function DestinationsPage() {
-  const destinations = getDestinations(await getLangue());
+  const { lang, t } = await getTraductions();
+  const d = t.destinations;
   return (
     <>
       <PageHero
-        crumb="Destinations"
-        title="Nos destinations"
-        intro="La Chine, Dubaï, l’Inde et l’Indonésie : quatre marchés fournisseurs reliés à Madagascar par Quick Cargo."
+        crumb={t.navigation.destinations}
+        title={d.titre}
+        intro={d.intro}
         image="/assets/hero.jpg"
         position="50% 40%"
       />
 
       <section aria-labelledby="titre-pays" className="section-x bg-page py-[100px]">
-        <DestinationTabs destinations={destinations} />
+        <DestinationTabs destinations={getDestinations(lang)} />
       </section>
 
-      <CtaBanner
-        title={<>Votre pays n’est pas dans la liste&nbsp;?</>}
-        text="Parlez-nous de votre projet, nous étudions chaque demande."
-      />
+      <CtaBanner title={d.ctaTitre} text={d.ctaTexte} />
     </>
   );
 }

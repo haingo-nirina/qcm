@@ -91,9 +91,11 @@ export const premierStatut = (section: Section) => statutsDe(section)[0];
 export const dernierStatut = (section: Section) => statutsDe(section).at(-1) as StatutDossier;
 
 const rempli = (v: unknown) => v !== null && v !== undefined && v !== false && !(typeof v === 'string' && v.trim() === '');
-/** Champs requis d'un statut pour ce dossier : le CBM n'est demandé qu'en groupage. */
-const champsRequis = (s: StatutDossier, d: ChampsStatut): readonly string[] =>
-  d.mode_expedition === 'conteneur_plein' ? CHAMPS_REQUIS[s].filter((c) => c !== 'cbm') : CHAMPS_REQUIS[s];
+/** Champs requis d'un statut pour ce dossier : le CBM n'est demandé qu'en groupage, le connaissement qu'en conteneur plein. */
+const champsRequis = (s: StatutDossier, d: ChampsStatut): readonly string[] => {
+  const ignore = d.mode_expedition === 'conteneur_plein' ? 'cbm' : d.mode_expedition === 'groupage' ? 'connaissement' : null;
+  return ignore ? CHAMPS_REQUIS[s].filter((c) => c !== ignore) : CHAMPS_REQUIS[s];
+};
 
 export const statutRempli = (s: StatutDossier, d: ChampsStatut) =>
   champsRequis(s, d).every((c) => rempli(d[c as keyof ChampsStatut]));

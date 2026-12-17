@@ -1,28 +1,38 @@
 import type { Metadata } from "next";
 import { FaqAccordion } from "@/components/faq/FaqAccordion";
 import { PageHero } from "@/components/layout/PageHero";
-import { faq } from "@/content/faq";
+import { getFaq } from "@/content/faq";
+import { estLangue } from "@/i18n/config";
+import { alternatesPage } from "@/i18n/liens";
+import { dictionnaire, getTraductions } from "@/i18n/serveur";
 import { lienWhatsApp } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Questions fréquentes (FAQ)",
-  description:
-    "Réponses aux questions fréquentes : tarif au CBM (m³), délai de transit maritime, remises selon le volume, frais supplémentaires et suivi de votre marchandise.",
-  alternates: { canonical: "/faq" },
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/faq">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!estLangue(lang)) return {};
+  const { faq } = dictionnaire(lang);
+  return {
+    title: faq.metaTitre,
+    description: faq.metaDescription,
+    alternates: alternatesPage(lang, "/faq"),
+  };
+}
 
-/** Données structurées FAQ (résultats enrichis Google). */
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faq.map((f) => ({
-    "@type": "Question",
-    name: f.question,
-    acceptedAnswer: { "@type": "Answer", text: f.reponse },
-  })),
-};
+export default async function FaqPage() {
+  const { lang, t } = await getTraductions();
+  const faq = getFaq(lang);
+  /** Données structurées FAQ (résultats enrichis Google), dans la langue de la page. */
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: lang,
+    mainEntity: faq.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.reponse },
+    })),
+  };
 
-export default function FaqPage() {
   return (
     <>
       <script
@@ -30,9 +40,9 @@ export default function FaqPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
       />
       <PageHero
-        crumb="FAQ"
-        title="Questions fréquentes"
-        intro="Les réponses aux questions qu’on nous pose le plus souvent."
+        crumb={t.navigation.faq}
+        title={t.faq.titre}
+        intro={t.faq.intro}
         image="/assets/hero.jpg"
         position="80% 15%"
       />
@@ -40,16 +50,13 @@ export default function FaqPage() {
       <section aria-labelledby="titre-faq" className="section-x bg-white py-[100px]">
         <div className="container-qcm flex flex-wrap gap-12">
           <div className="rv flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-            <span className="eyebrow">FAQ</span>
+            <span className="eyebrow">{t.faq.surtitre}</span>
             <h2 id="titre-faq" className="m-0 text-[clamp(2rem,3.2vw,2.6rem)] leading-[1.15] text-navy">
-              Questions fréquentes
+              {t.faq.titre}
             </h2>
-            <p className="m-0 leading-[1.7] text-muted">
-              Cliquez sur une question pour voir la réponse. Vous ne trouvez pas la vôtre&nbsp;? Écrivez-nous
-              directement sur WhatsApp.
-            </p>
-            <a className="btn btn-o self-start" href={lienWhatsApp()} target="_blank" rel="noopener noreferrer">
-              Poser ma question
+            <p className="m-0 leading-[1.7] text-muted">{t.faq.texte}</p>
+            <a className="btn btn-o self-start" href={lienWhatsApp(t.whatsapp.devis)} target="_blank" rel="noopener noreferrer">
+              {t.faq.poser}
             </a>
           </div>
           <div className="rv min-w-0 flex-[2_1_560px]">

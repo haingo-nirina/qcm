@@ -1,3 +1,5 @@
+import type { Traduit } from "@/i18n/config";
+
 interface SiteConfig {
   nom: string;
   slogan: string;
@@ -9,7 +11,8 @@ interface SiteConfig {
   adresseBureaux: string;
   adresseDepot: string;
   ville: string;
-  horaires: string;
+  /** Horaires d'ouverture, dans chaque langue du site. */
+  horaires: Traduit;
   carteGoogleMapsEmbed: string;
   itineraireUrl: string;
 }
@@ -51,7 +54,10 @@ export const siteConfig: SiteConfig = {
   adresseBureaux: `${ADRESSE_QCM}, Antananarivo`,
   adresseDepot: ADRESSE_QCM,
   ville: "Antananarivo, Madagascar",
-  horaires: "Ouvert du lundi au vendredi de 8h à 17h et le samedi de 8h30 à 13h",
+  horaires: {
+    fr: "Ouvert du lundi au vendredi de 8h à 17h et le samedi de 8h30 à 13h",
+    en: "Open Monday to Friday from 8 am to 5 pm and Saturday from 8:30 am to 1 pm",
+  },
 
   /** Carte Google Maps intégrée (src de l'iframe), centrée sur ADRESSE_QCM. Vide = emplacement réservé. */
   carteGoogleMapsEmbed: `https://maps.google.com/maps?q=${RECHERCHE_MAPS}&z=16&hl=fr&output=embed`,
@@ -62,8 +68,6 @@ export const siteConfig: SiteConfig = {
 /** Messages WhatsApp pré-remplis. */
 export const messagesWhatsApp = {
   devis: "Bonjour Quick Cargo Madagascar, je souhaite recevoir un devis.",
-  devisPays: (pays: string) =>
-    `Bonjour Quick Cargo Madagascar, je souhaite un devis pour une importation depuis : ${pays}.`,
   reservation: (pointDepart: string, dateCloture: string) =>
     `Bonjour Quick Cargo Madagascar, je souhaite réserver une place sur le départ groupage ${pointDepart} (clôture ${dateCloture}).`,
   partage: (titre: string) => `${titre} – Quick Cargo Madagascar`,

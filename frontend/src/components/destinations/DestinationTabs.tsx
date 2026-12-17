@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { Destination } from "@/content/destinations";
+import { useLangue } from "@/i18n/client";
 import { DestinationPanel } from "./DestinationPanel";
 
 /**
@@ -11,6 +12,7 @@ import { DestinationPanel } from "./DestinationPanel";
  * L'onglet actif est reflété dans l'URL (/destinations#chine) pour pouvoir le partager.
  */
 export function DestinationTabs({ destinations }: { destinations: Destination[] }) {
+  const { t } = useLangue();
   const [actif, setActif] = useState(0);
   const tabsRef = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -51,9 +53,9 @@ export function DestinationTabs({ destinations }: { destinations: Destination[] 
   return (
     <div className="container-qcm flex flex-wrap gap-10">
       <div className="rv flex min-w-0 flex-[1_1_320px] flex-col gap-3.5">
-        <span className="eyebrow">Choisissez un pays</span>
+        <span className="eyebrow">{t.destinations.surtitre}</span>
         <h2 id="titre-pays" className="m-0 mb-2.5 text-[clamp(1.8rem,3vw,2.4rem)] leading-[1.15] text-navy">
-          D’où voulez-vous importer&nbsp;?
+          {t.destinations.question}
         </h2>
         <div role="tablist" aria-labelledby="titre-pays" aria-orientation="vertical" className="flex flex-col gap-3.5">
           {destinations.map((d, i) => {

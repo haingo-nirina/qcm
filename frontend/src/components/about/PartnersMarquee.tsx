@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { partenaires } from "@/content/a-propos";
+import { getDictionnaire } from "@/i18n/serveur";
 import { CenteredHeading } from "./CenteredHeading";
 
 function Logo({ nom, logo }: { nom: string; logo: string | null }) {
@@ -11,10 +12,11 @@ function Logo({ nom, logo }: { nom: string; logo: string | null }) {
 }
 
 /** Logos partenaires qui défilent en boucle (pause au survol ; immobiles si animations réduites). */
-export function PartnersMarquee() {
+export async function PartnersMarquee() {
+  const { apropos: a } = await getDictionnaire();
   return (
     <section aria-labelledby="titre-partenaires" className="rv flex flex-col gap-7">
-      <CenteredHeading id="titre-partenaires" eyebrow="Nos partenaires" title="Ils travaillent avec nous" />
+      <CenteredHeading id="titre-partenaires" eyebrow={a.partenairesSurtitre} title={a.partenairesTitre} />
       <div className="overflow-hidden py-1.5">
         <div className="marquee">
           {/* La liste est doublée pour une boucle continue ; la copie est masquée aux lecteurs d'écran. */}

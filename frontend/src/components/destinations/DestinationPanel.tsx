@@ -1,15 +1,18 @@
 import Image from "next/image";
 import { PulseDot } from "@/components/ui/Icon";
 import { RoutesBackdrop } from "@/components/ui/RoutesBackdrop";
-import { messagesWhatsApp } from "@/config/site";
 import type { Destination } from "@/content/destinations";
+import { useLangue } from "@/i18n/client";
+import { remplir } from "@/i18n/remplir";
 import { lienWhatsApp } from "@/lib/whatsapp";
 
-/** Fiche d'une destination : description, informations clés et devis WhatsApp. */
+/** Fiche d'une destination : description, informations clés et devis WhatsApp (rendue dans DestinationTabs, côté client). */
 export function DestinationPanel({ destination: d }: { destination: Destination }) {
+  const { t } = useLangue();
+  const pays = { pays: d.nom };
   const infos = [
-    { label: "Ville / port de départ", valeur: d.villes, accent: true },
-    { label: "Services", valeur: d.services },
+    { label: t.destinations.villePort, valeur: d.villes, accent: true },
+    { label: t.destinations.services, valeur: d.services },
   ];
 
   return (
@@ -25,7 +28,7 @@ export function DestinationPanel({ destination: d }: { destination: Destination 
           src={d.image.src}
           width={d.image.width}
           height={d.image.height}
-          alt={`Itinéraire maritime ${d.nom} → Madagascar`}
+          alt={remplir(t.destinations.itineraireAlt, pays)}
           // Le panneau dépasse 640 px sur ordinateur : une largeur trop basse ici fait choisir une image trop petite, agrandie (floue)
           sizes="(min-width: 1024px) 800px, 100vw"
           // Carte avec traits fins et dégradés : la qualité par défaut (75) les rend baveux
@@ -59,11 +62,11 @@ export function DestinationPanel({ destination: d }: { destination: Destination 
       </dl>
       <a
         className="btn btn-o relative self-start"
-        href={lienWhatsApp(messagesWhatsApp.devisPays(d.nom))}
+        href={lienWhatsApp(remplir(t.whatsapp.devisPays, pays))}
         target="_blank"
         rel="noopener noreferrer"
       >
-        Devis pour {d.nom}
+        {remplir(t.destinations.devisPour, pays)}
       </a>
     </article>
   );

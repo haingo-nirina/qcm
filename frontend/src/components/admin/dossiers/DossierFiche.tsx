@@ -245,6 +245,9 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
           atteint={rangStatut(d.statut) >= rangStatut(g.statut)}
         >
           {g.champs.filter((c) => champVisible(c, valeurs)).map(champ)}
+          {!g.piece && g.champs.length > 0 && !g.champs.some((c) => champVisible(c, valeurs)) && (
+            <p className="m-0 text-sm text-[#5A6987] sm:col-span-full">Aucune information à saisir pour un envoi en groupage.</p>
+          )}
           {g.piece && (
             <ChampPiece
               dossier={d}

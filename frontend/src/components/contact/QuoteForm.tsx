@@ -2,15 +2,19 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { useLangue } from "@/i18n/client";
+import { remplir } from "@/i18n/remplir";
+import type { Dictionnaire } from "@/i18n/types";
 import { lienWhatsApp } from "@/lib/whatsapp";
 import { envoyerDemandeDevis } from "@/services/devis";
 
 const vide = { nom: "", numero: "", entreprise: "", message: "" };
 type Champs = typeof vide;
 
-function messageWhatsApp(c: Champs) {
+/** Message WhatsApp pré-rempli avec les champs du formulaire, dans la langue du visiteur. */
+function messageWhatsApp(c: Champs, modele: Dictionnaire["devis"]["messageWhatsApp"]) {
   const v = (s: string) => s.trim() || "-";
-  return `Bonjour Quick Cargo Madagascar,\nNom : ${v(c.nom)}\nNuméro : ${v(c.numero)}\nEntreprise : ${v(c.entreprise)}\nMessage : ${v(c.message)}`;
+  return remplir(modele, { nom: v(c.nom), numero: v(c.numero), entreprise: v(c.entreprise), message: v(c.message) });
 }
 
 const labelCls = "flex flex-col gap-2 text-sm font-semibold text-body";
@@ -20,6 +24,8 @@ const labelCls = "flex flex-col gap-2 text-sm font-semibold text-body";
  * « Devis via WhatsApp » ouvre WhatsApp avec les champs déjà remplis.
  */
 export function QuoteForm() {
+  const { t } = useLangue();
+  const d = t.devis;
   const [champs, setChamps] = useState<Champs>(vide);
   const [etat, setEtat] = useState<"saisie" | "envoi" | "envoye">("saisie");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -53,7 +59,7 @@ export function QuoteForm() {
       setNomEnvoye(champs.nom.trim());
       setEtat("envoye");
     } catch (err) {
-      setErreur(err instanceof Error ? err.message : "L’envoi a échoué. Réessayez ou écrivez-nous sur WhatsApp.");
+      setErreur(err instanceof Error ? err.message : d.erreur);
       setEtat("saisie");
     }
   }
@@ -78,13 +84,13 @@ export function QuoteForm() {
           <Icon name="check" size={36} strokeWidth={2.4} />
         </span>
         <h2 ref={merciRef} tabIndex={-1} className="m-0 text-[26px] text-navy outline-none">
-          Merci, {nomEnvoye || "à vous"}&nbsp;!
+          {nomEnvoye ? remplir(d.merci, { nom: nomEnvoye }) : d.merciSansNom}
         </h2>
         <p className="m-0 max-w-[380px] leading-[1.6] text-muted">
-          Votre demande a bien été reçue. Un conseiller Quick Cargo Madagascar vous recontacte très vite.
+          {d.confirmation}
         </p>
         <button className="btn btn-n" type="button" onClick={recommencer}>
-          Envoyer une autre demande
+          {d.autre}
         </button>
       </div>
     );
@@ -94,14 +100,14 @@ export function QuoteForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-[18px]" aria-labelledby="titre-devis">
       <div className="flex flex-col gap-1.5">
         <h2 id="titre-devis" className="m-0 text-[26px] text-navy">
-          Demande de devis
+          {d.titre}
         </h2>
-        <p className="m-0 text-subtle">Remplissez ce formulaire, nous vous répondons rapidement.</p>
+        <p className="m-0 text-subtle">{d.sousTitre}</p>
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
         <label className={labelCls}>
           <span>
-            Nom du client <span aria-hidden="true" className="text-orange-text">*</span>
+            {d.nom} <span aria-hidden="true" className="text-orange-text">*</span>
           </span>
           <input
             ref={nomRef}
@@ -109,7 +115,7 @@ export function QuoteForm() {
             type="text"
             name="nom"
             autoComplete="name"
-            placeholder="Votre nom"
+            placeholder={d.nomPlaceholder}
             required
             value={champs.nom}
             onChange={maj("nom")}
@@ -117,7 +123,7 @@ export function QuoteForm() {
         </label>
         <label className={labelCls}>
           <span>
-            Numéro <span aria-hidden="true" className="text-orange-text">*</span>
+            {d.numero} <span aria-hidden="true" className="text-orange-text">*</span>
           </span>
           <input
             className="field font-normal"
@@ -133,24 +139,24 @@ export function QuoteForm() {
         </label>
       </div>
       <label className={labelCls}>
-        Entreprise
+        {d.entreprise}
         <input
           className="field font-normal"
           type="text"
           name="entreprise"
           autoComplete="organization"
-          placeholder="Nom de votre entreprise"
+          placeholder={d.entreprisePlaceholder}
           value={champs.entreprise}
           onChange={maj("entreprise")}
         />
       </label>
       <label className={labelCls}>
-        Message
+        {d.message}
         <textarea
           className="field resize-y font-normal"
           name="message"
           rows={6}
-          placeholder="Produits, pays d’origine, quantités…"
+          placeholder={d.messagePlaceholder}
           value={champs.message}
           onChange={maj("message")}
         />
@@ -164,21 +170,21 @@ export function QuoteForm() {
 
       <div className="mt-1.5 flex flex-wrap gap-3">
         <button type="submit" className="btn btn-n flex-[1_1_200px]" disabled={etat === "envoi"}>
-          {etat === "envoi" ? "Envoi en cours…" : "Envoyer ma demande"}
+          {etat === "envoi" ? d.envoi : d.envoyer}
         </button>
         <a
           className="btn btn-wa flex-[1_1_200px] !shadow-none"
-          href={lienWhatsApp(messageWhatsApp(champs))}
+          href={lienWhatsApp(messageWhatsApp(champs, d.messageWhatsApp))}
           target="_blank"
           rel="noopener noreferrer"
           onClick={onWhatsApp}
         >
           <Icon name="whatsapp" size={20} />
-          Devis via WhatsApp
+          {d.viaWhatsApp}
         </a>
       </div>
       <p className="m-0 text-xs text-subtle">
-        <span aria-hidden="true">*</span> Champs obligatoires
+        <span aria-hidden="true">*</span> {d.obligatoires}
       </p>
     </form>
   );

@@ -13,7 +13,8 @@
     "devisWhatsAppAria": "Demander un devis sur WhatsApp"
   },
   "whatsapp": {
-    "devis": "Bonjour Quick Cargo Madagascar, je souhaite recevoir un devis."
+    "devis": "Bonjour Quick Cargo Madagascar, je souhaite recevoir un devis.",
+    "devisPays": "Bonjour Quick Cargo Madagascar, je souhaite un devis pour une importation depuis : {pays}."
   },
   "navigation": {
     "accueil": "Accueil",
@@ -125,5 +126,111 @@
     "intro": "Cette page n’a pas pu se charger correctement. Réessayez dans un instant ; si le problème continue, écrivez-nous sur WhatsApp.",
     "reessayer": "Réessayer",
     "whatsapp": "Nous écrire sur WhatsApp"
+  },
+  "services": {
+    "metaTitre": "Nos services d’import",
+    "metaDescription": "Sourcing et achat de marchandises, paiement fournisseurs, fret et dédouanement, livraison à domicile : Quick Cargo Madagascar vous accompagne à chaque étape de vos importations.",
+    "titre": "Nos services – Quick Cargo Madagascar",
+    "intro": "Votre partenaire de confiance pour vos achats, paiements et importations.",
+    "texte1": "Chez Quick Cargo Madagascar, nous simplifions vos opérations d’achat et d’importation.",
+    "texte2": "De la recherche de fournisseurs jusqu’à la livraison de vos marchandises à domicile, nous vous accompagnons à chaque étape pour vous offrir une solution pratique, sécurisée et adaptée à vos besoins.",
+    "detailAria": "Détail des services",
+    "processusSurtitre": "Comment ça marche",
+    "processusTitre": "Notre processus en 5 étapes",
+    "processusAlt": "Les 5 étapes : sourcing, paiement fournisseur, acheminement, dédouanement, livraison",
+    "ctaTitre": "Besoin d’un ou plusieurs de ces services\u00a0?",
+    "ctaTexte": "Décrivez votre projet, nous vous répondons avec un devis adapté."
+  },
+  "destinations": {
+    "metaTitre": "Destinations : Chine, Dubaï, Inde, Indonésie",
+    "metaDescription": "Importez depuis la Chine (Yiwu, Guangzhou), Dubaï (Deira, Jebel Ali), l’Inde (Ahmedabad) et l’Indonésie (Jakarta) vers Madagascar avec Quick Cargo Madagascar.",
+    "titre": "Nos destinations",
+    "intro": "La Chine, Dubaï, l’Inde et l’Indonésie : quatre marchés fournisseurs reliés à Madagascar par Quick Cargo.",
+    "surtitre": "Choisissez un pays",
+    "question": "D’où voulez-vous importer\u00a0?",
+    "villePort": "Ville / port de départ",
+    "services": "Services",
+    "itineraireAlt": "Itinéraire maritime {pays} → Madagascar",
+    "devisPour": "Devis pour {pays}",
+    "ctaTitre": "Votre pays n’est pas dans la liste\u00a0?",
+    "ctaTexte": "Parlez-nous de votre projet, nous étudions chaque demande."
+  },
+  "apropos": {
+    "metaTitre": "À propos",
+    "metaDescription": "Quick Cargo Madagascar, une équipe malgache au service de votre importation : nos engagements, notre équipe et l’adresse de notre dépôt à Antananarivo.",
+    "titre": "À propos de nous",
+    "intro": "Une équipe malgache au service de votre importation, avec un objectif : être la clé de votre réussite.",
+    "presentationAlt": "Quick Cargo Madagascar : nous sourçons, payons, acheminons, dédouanons et livrons",
+    "presentationSurtitre": "Présentation",
+    "presentationTitre": "Quick Cargo Madagascar, la clé de votre réussite",
+    "presentationTexte1": "Quick Cargo Madagascar accompagne les commerçants et les entreprises malgaches dans leurs importations depuis la Chine, Dubaï, l’Inde et l’Indonésie. Nous prenons en charge chaque étape, du choix du fournisseur à la livraison, pour que vous puissiez vous concentrer sur votre activité.",
+    "presentationTexte2": "QCM (Quick Cargo Madagascar) est une société spécialisée en logistique maritime, avec plus de 20\u00a0ans d’expérience et d’expertise dans le domaine de l’importation maritime.",
+    "engagementsSurtitre": "Nos engagements",
+    "engagementsTitre": "Ce que nous vous garantissons",
+    "partenairesSurtitre": "Nos partenaires",
+    "partenairesTitre": "Ils travaillent avec nous",
+    "depotSurtitre": "Adresse de dépôt",
+    "depotTitre": "Venez déposer ou récupérer vos colis",
+    "itineraire": "Itinéraire",
+    "depotAlt": "Entrée du dépôt Quick Cargo Madagascar",
+    "depotCarte": "Carte Google Maps : dépôt Quick Cargo Madagascar"
+  },
+  "equipe": {
+    "surtitre": "Notre équipe",
+    "titre": "Des experts à votre écoute",
+    "aide": "Survolez une carte pour découvrir le rôle de chacun.",
+    "filtreAria": "Filtrer l’équipe par service",
+    "tous": "Tous",
+    "personne": "personne",
+    "personnes": "personnes",
+    "survolez": "Survolez-moi",
+    "touchez": "Touchez-moi",
+    "retour": "Retour",
+    "afficherDetail": "{nom}, {poste} : afficher le détail",
+    "photoDe": "Photo de {nom}, {poste}"
+  },
+  "contact": {
+    "metaTitre": "Contact et demande de devis",
+    "metaDescription": "Demandez un devis d’importation à Quick Cargo Madagascar : formulaire en ligne, WhatsApp, téléphone ou e-mail. Bureaux et dépôt à Antananarivo.",
+    "titre": "Contactez-nous",
+    "intro": "Parlons de votre prochaine importation. Réponse rapide par téléphone, e-mail ou WhatsApp.",
+    "sectionAria": "Formulaire et coordonnées",
+    "carte": "Carte Google Maps : bureaux et dépôt",
+    "infoTitre": "Contact QCM",
+    "telephone": "Téléphone",
+    "email": "E-mail",
+    "adresse": "Adresse",
+    "whatsapp": "WhatsApp",
+    "demanderDevis": "Demander un devis"
+  },
+  "devis": {
+    "titre": "Demande de devis",
+    "sousTitre": "Remplissez ce formulaire, nous vous répondons rapidement.",
+    "nom": "Nom du client",
+    "nomPlaceholder": "Votre nom",
+    "numero": "Numéro",
+    "entreprise": "Entreprise",
+    "entreprisePlaceholder": "Nom de votre entreprise",
+    "message": "Message",
+    "messagePlaceholder": "Produits, pays d’origine, quantités…",
+    "envoi": "Envoi en cours…",
+    "envoyer": "Envoyer ma demande",
+    "viaWhatsApp": "Devis via WhatsApp",
+    "obligatoires": "Champs obligatoires",
+    "erreur": "L’envoi a échoué. Réessayez ou écrivez-nous sur WhatsApp.",
+    "merci": "Merci, {nom}\u00a0!",
+    "merciSansNom": "Merci à vous\u00a0!",
+    "confirmation": "Votre demande a bien été reçue. Un conseiller Quick Cargo Madagascar vous recontacte très vite.",
+    "autre": "Envoyer une autre demande",
+    "messageWhatsApp": "Bonjour Quick Cargo Madagascar,\nNom : {nom}\nNuméro : {numero}\nEntreprise : {entreprise}\nMessage : {message}"
+  },
+  "faq": {
+    "metaTitre": "Questions fréquentes (FAQ)",
+    "metaDescription": "Réponses aux questions fréquentes : tarif au CBM (m³), délai de transit maritime, remises selon le volume, frais supplémentaires et suivi de votre marchandise.",
+    "titre": "Questions fréquentes",
+    "intro": "Les réponses aux questions qu’on nous pose le plus souvent.",
+    "surtitre": "FAQ",
+    "texte": "Cliquez sur une question pour voir la réponse. Vous ne trouvez pas la vôtre\u00a0? Écrivez-nous directement sur WhatsApp.",
+    "poser": "Poser ma question"
   }
 }

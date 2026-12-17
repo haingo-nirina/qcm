@@ -63,6 +63,11 @@ describe('calculerStatut', () => {
     expect(calculerStatut('importation', 'arrivee_port', {})).toBe('mise_fob');
   });
 
+  it('groupage : le connaissement n’est pas demandé pour le transit maritime', () => {
+    expect(calculerStatut('importation', 'mise_fob', { mode_expedition: 'groupage', date_arrivee_port: '2026-12-20' })).toBe('arrivee_port');
+    expect(calculerStatut('importation', 'mise_fob', { mode_expedition: 'conteneur_plein', date_arrivee_port: '2026-12-20' })).toBe('mise_fob');
+  });
+
   it('livraison : toutes les informations d’importation', () => {
     const d = {
       connaissement: 'MSCU123',

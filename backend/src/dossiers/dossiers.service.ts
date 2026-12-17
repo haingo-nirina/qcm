@@ -488,7 +488,8 @@ export class DossiersService {
       depart_estime: jour(dto.depart_estime),
       date_remise_marchandise: jour(dto.date_remise_marchandise),
       arrivee_port_estimee: jour(dto.arrivee_port_estimee),
-      connaissement: dto.connaissement,
+      // Pas de N° de connaissement en groupage (champ masqué) : celui déjà enregistré est conservé, jamais effacé
+      connaissement: avant.mode_expedition === 'groupage' ? undefined : dto.connaissement,
     }, dto.notifier, moi);
     if (avant.photo_url !== dto.photo_url) await this.images.supprimer(avant.photo_url);
     return r;

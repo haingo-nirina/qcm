@@ -1,14 +1,15 @@
 import { Icon } from "@/components/ui/Icon";
 import { getEngagements } from "@/content/a-propos";
-import { getLangue } from "@/i18n/serveur";
+import { getTraductions } from "@/i18n/serveur";
 import { CenteredHeading } from "./CenteredHeading";
 
 export async function Engagements() {
-  const engagements = getEngagements(await getLangue());
+  const { lang, t } = await getTraductions();
+  const engagements = getEngagements(lang);
   return (
     <section aria-labelledby="titre-engagements" className="flex flex-col gap-9">
       <div className="rv">
-        <CenteredHeading id="titre-engagements" eyebrow="Nos engagements" title="Ce que nous vous garantissons" />
+        <CenteredHeading id="titre-engagements" eyebrow={t.apropos.engagementsSurtitre} title={t.apropos.engagementsTitre} />
       </div>
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5 p-0">
         {engagements.map((e) => (

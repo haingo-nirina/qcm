@@ -4,21 +4,29 @@ import { Engagements } from "@/components/about/Engagements";
 import { Presentation } from "@/components/about/Presentation";
 import { TeamGrid } from "@/components/about/TeamGrid";
 import { PageHero } from "@/components/layout/PageHero";
+import { estLangue } from "@/i18n/config";
+import { alternatesPage } from "@/i18n/liens";
+import { dictionnaire, getDictionnaire } from "@/i18n/serveur";
 
-export const metadata: Metadata = {
-  title: "À propos",
-  description:
-    "Quick Cargo Madagascar, une équipe malgache au service de votre importation : nos engagements, notre équipe et l’adresse de notre dépôt à Antananarivo.",
-  alternates: { canonical: "/a-propos" },
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/a-propos">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!estLangue(lang)) return {};
+  const { apropos } = dictionnaire(lang);
+  return {
+    title: apropos.metaTitre,
+    description: apropos.metaDescription,
+    alternates: alternatesPage(lang, "/a-propos"),
+  };
+}
 
-export default function AProposPage() {
+export default async function AProposPage() {
+  const t = await getDictionnaire();
   return (
     <>
       <PageHero
-        crumb="À propos"
-        title="À propos de nous"
-        intro="Une équipe malgache au service de votre importation, avec un objectif : être la clé de votre réussite."
+        crumb={t.navigation.aPropos}
+        title={t.apropos.titre}
+        intro={t.apropos.intro}
         image="/assets/handshake.jpg"
         position="85% 70%"
       />

@@ -17,7 +17,7 @@ export function MapPlaceholder({ label, className, variant = "ligne" }: Props) {
     return (
       <iframe
         src={siteConfig.carteGoogleMapsEmbed}
-        title={`Carte : ${label}`}
+        title={label}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         className={cn("block w-full border-0", className)}
