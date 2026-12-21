@@ -25,7 +25,14 @@ export async function creerAdministrateur(s: AdministrateurSaisie): Promise<Admi
   return a;
 }
 
-async function modifier(id: Id, corps: { role: RoleAdmin } | { actif: boolean } | { pays_ids: Id[] }): Promise<void> {
+type Modification =
+  | { role: RoleAdmin }
+  | { actif: boolean }
+  | { pays_ids: Id[] }
+  | { nom: string; email: string }
+  | { mot_de_passe: string };
+
+async function modifier(id: Id, corps: Modification): Promise<void> {
   try {
     await api.patch(`/admin/administrateurs/${id}`, corps);
   } catch (e) {
@@ -43,3 +50,24 @@ export const changerActivationAdministrateur = (id: Id, actif: boolean) => modif
 
 /** Pays traités par un partenaire (au moins un). API : PATCH /api/admin/administrateurs/:id  { pays_ids } */
 export const modifierPaysAdministrateur = (id: Id, pays_ids: Id[]) => modifier(id, { pays_ids });
+
+/** API : PATCH /api/admin/administrateurs/:id  { nom, email } */
+export const modifierInfosAdministrateur = (id: Id, nom: string, email: string) =>
+  modifier(id, { nom: nom.trim(), email: email.trim() });
+
+/**
+ * Nouveau mot de passe provisoire, à transmettre à la personne : ses sessions sont fermées.
+ * API : PATCH /api/admin/administrateurs/:id  { mot_de_passe }
+ */
+export const reinitialiserMotDePasseAdministrateur = (id: Id, mot_de_passe: string) => modifier(id, { mot_de_passe });
+
+/** Suppression définitive (l'historique des dossiers est conservé). API : DELETE /api/admin/administrateurs/:id */
+export async function supprimerAdministrateur(id: Id): Promise<void> {
+  try {
+    await api.delete(`/admin/administrateurs/${id}`);
+  } catch (e) {
+    if (e instanceof ErreurApi && e.statut === 404) throw new Error("Ce compte n’existe plus.");
+    throw e;
+  }
+  signalerChangement();
+}

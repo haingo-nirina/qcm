@@ -32,6 +32,7 @@ export const rubriquesAdmin: RubriqueAdmin[] = [
   { href: "/admin/abonnes", libelle: "Abonnés", description: "Adresses inscrites pour recevoir les nouveautés par e-mail", icone: "@", roles: admin },
   { href: "/admin/devis", libelle: "Demandes de devis", description: "Demandes reçues depuis le formulaire de contact", icone: "✉", roles: tous, badge: "devis_nouveaux" },
   { href: "/admin/administrateurs", libelle: "Administrateurs", description: "Comptes de l’équipe QCM et leurs droits", icone: "◉", roles: admin },
+  { href: "/admin/profil", libelle: "Mon profil", description: "Votre nom et votre mot de passe", icone: "⚙", roles: tousLesRoles },
 ];
 
 /** Rubrique correspondant à une URL (la plus précise). */

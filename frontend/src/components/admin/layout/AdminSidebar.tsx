@@ -112,7 +112,7 @@ export function AdminSidebar() {
 
         <div className="mt-auto flex flex-col gap-3 border-t border-white/[.12] px-2 pt-4">
           <ResetDemoButton />
-          <div className="flex items-center gap-3">
+          <Link href="/admin/profil" title="Mon profil" className="flex items-center gap-3 rounded-xl text-white no-underline hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#F58A07]">
             <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F58A07] font-extrabold text-[#061A47]">
               {admin.nom.trim()[0]?.toUpperCase() ?? "?"}
             </span>
@@ -120,7 +120,8 @@ export function AdminSidebar() {
               <strong className="truncate">{admin.nom}</strong>
               <span className="text-[13px] text-[#C7D3EE]">{libellesRole[admin.role]}</span>
             </span>
-          </div>
+            <span className="sr-only">: mon profil</span>
+          </Link>
           <button type="button" onClick={deconnecter} className="bo-mi !min-h-10 !text-[14px]">
             <span aria-hidden="true" className="w-[22px] text-center">
               ⏻

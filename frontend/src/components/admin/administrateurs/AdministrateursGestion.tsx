@@ -12,9 +12,16 @@ import { useToast } from "@/components/admin/ui/Toaster";
 import { rubriqueDe } from "@/lib/admin-rubriques";
 import { formatDateCourte } from "@/lib/dates";
 import { useDonnees } from "@/lib/useDonnees";
-import { changerActivationAdministrateur, getAdministrateurs, modifierPaysAdministrateur, modifierRoleAdministrateur } from "@/services/administrateurs";
+import {
+  changerActivationAdministrateur,
+  getAdministrateurs,
+  modifierPaysAdministrateur,
+  modifierRoleAdministrateur,
+  supprimerAdministrateur,
+} from "@/services/administrateurs";
 import { getPays } from "@/services/departs";
 import type { Administrateur, Id, RoleAdmin } from "@/types";
+import { AdminEdition } from "./AdminEdition";
 import { AdminForm } from "./AdminForm";
 import { ChoixPays } from "./ChoixPays";
 import { aidesRole, libellesRole } from "@/lib/libelles";
@@ -25,8 +32,10 @@ const roles = Object.keys(libellesRole) as RoleAdmin[];
 const lireRole = (v: string | null): FiltreRole => (roles.includes(v as RoleAdmin) ? (v as RoleAdmin) : "tous");
 
 /**
- * Rubrique Administrateurs (rôle admin) : comptes de l'équipe, rôle, activation.
- * URL : ?role=partenaire (filtre, côté client : la liste est courte) et ?edition=nouveau (formulaire).
+ * Rubrique Administrateurs (rôle admin) : comptes de l'équipe (création, modification, rôle,
+ * activation, suppression).
+ * URL : ?role=partenaire (filtre, côté client : la liste est courte), ?edition=nouveau (création)
+ * et ?edition=12 (modification du compte 12).
  */
 export function AdministrateursGestion() {
   const router = useRouter();
@@ -35,27 +44,34 @@ export function AdministrateursGestion() {
   const confirmer = useConfirmation();
   const { admin: moi } = useAdminSession();
   const params = useSearchParams();
-  const formOuvert = params.get("edition") === "nouveau";
+  const edition = params.get("edition");
+  const formOuvert = edition === "nouveau";
   const filtre = lireRole(params.get("role"));
   const { donnees, chargement, erreur } = useDonnees("administrateurs", getAdministrateurs);
   const pays = useDonnees("pays", getPays);
   const [enCours, setEnCours] = useState<Id | null>(null);
   const boutonRef = useRef<HTMLButtonElement>(null);
 
-  function naviguer(role: FiltreRole, ouvrir: boolean) {
+  function naviguer(role: FiltreRole, ed: string | null) {
     const p = new URLSearchParams();
     if (role !== "tous") p.set("role", role);
-    if (ouvrir) p.set("edition", "nouveau");
+    if (ed) p.set("edition", ed);
     const s = p.toString();
     router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
   }
 
   function basculerForm(ouvrir: boolean) {
-    naviguer(filtre, ouvrir);
+    naviguer(filtre, ouvrir ? "nouveau" : null);
     if (!ouvrir) requestAnimationFrame(() => boutonRef.current?.focus());
   }
 
+  function fermerEdition(id: Id) {
+    naviguer(filtre, null);
+    requestAnimationFrame(() => document.getElementById(`adm-modifier-${id}`)?.focus());
+  }
+
   const affiches = donnees?.filter((a) => filtre === "tous" || a.role === filtre);
+  const enEdition = edition && !formOuvert ? donnees?.find((a) => String(a.id) === edition) : undefined;
 
   async function agir(a: Administrateur, action: () => Promise<void>, message: string) {
     setEnCours(a.id);
@@ -103,6 +119,23 @@ export function AdministrateursGestion() {
     await agir(a, () => changerActivationAdministrateur(a.id, !a.actif), a.actif ? `Compte de ${a.nom} désactivé.` : `Compte de ${a.nom} réactivé.`);
   }
 
+  async function supprimer(a: Administrateur) {
+    const ok = await confirmer({
+      titre: `Supprimer définitivement le compte de ${a.nom} ?`,
+      message: (
+        <>
+          Cette personne ne pourra plus se connecter et le compte ne pourra pas être récupéré. L’historique des dossiers est conservé.
+          {a.actif && " Pour suspendre l’accès temporairement, préférez « Désactiver »."}
+        </>
+      ),
+      confirmer: "Supprimer",
+      danger: true,
+    });
+    if (!ok) return;
+    if (edition === String(a.id)) naviguer(filtre, null);
+    await agir(a, () => supprimerAdministrateur(a.id), `Compte de ${a.nom} supprimé.`);
+  }
+
   return (
     <>
       <AdminPageHeader titre="Administrateurs" description={rubriqueDe(pathname)?.description} />
@@ -115,7 +148,7 @@ export function AdministrateursGestion() {
               ...roles.map((r) => ({ valeur: r, libelle: libellesRole[r], compteur: donnees?.filter((a) => a.role === r).length })),
             ]}
             actif={filtre}
-            onChange={(r) => naviguer(r, formOuvert)}
+            onChange={(r) => naviguer(r, edition)}
           />
           <button ref={boutonRef} type="button" className="bo-b bo-b-o" aria-expanded={formOuvert} onClick={() => basculerForm(!formOuvert)}>
             + Ajouter un compte
@@ -123,6 +156,7 @@ export function AdministrateursGestion() {
         </div>
 
         {formOuvert && <AdminForm pays={pays.donnees} onFermer={() => basculerForm(false)} />}
+        {enEdition && <AdminEdition key={enEdition.id} compte={enEdition} estMoi={enEdition.id === moi.id} onFermer={() => fermerEdition(enEdition.id)} />}
 
         {erreur ? (
           <EtatErreur erreur={erreur} />
@@ -190,14 +224,31 @@ export function AdministrateursGestion() {
                       <td>{a.actif ? <Pill ton="vert">Actif</Pill> : <Pill ton="gris">Désactivé</Pill>}</td>
                       <td className="whitespace-nowrap text-[#5A6987]">{a.derniere_connexion ? formatDateCourte(a.derniere_connexion) : "Jamais"}</td>
                       <td>
-                        {estMoi ? (
-                          <span className="text-[13px] text-[#5A6987]">—</span>
-                        ) : (
-                          <button type="button" className={`bo-b ${a.actif ? "bo-b-r" : "bo-b-g"}`} disabled={enCours === a.id} onClick={() => basculerActivation(a)}>
-                            {a.actif ? "Désactiver" : "Réactiver"}
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            id={`adm-modifier-${a.id}`}
+                            type="button"
+                            className="bo-b bo-b-l"
+                            aria-expanded={edition === String(a.id)}
+                            disabled={enCours === a.id}
+                            onClick={() => naviguer(filtre, edition === String(a.id) ? null : String(a.id))}
+                          >
+                            Modifier
                             <span className="sr-only"> le compte de {a.nom}</span>
                           </button>
-                        )}
+                          {!estMoi && (
+                            <>
+                              <button type="button" className={`bo-b ${a.actif ? "bo-b-r" : "bo-b-g"}`} disabled={enCours === a.id} onClick={() => basculerActivation(a)}>
+                                {a.actif ? "Désactiver" : "Réactiver"}
+                                <span className="sr-only"> le compte de {a.nom}</span>
+                              </button>
+                              <button type="button" className="bo-b bo-b-rouge" disabled={enCours === a.id} onClick={() => supprimer(a)}>
+                                Supprimer
+                                <span className="sr-only"> le compte de {a.nom}</span>
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

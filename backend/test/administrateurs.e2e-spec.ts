@@ -40,9 +40,17 @@ const prisma = {
       return a;
     },
     update: async ({ where, data }: { where: { id: number }; data: Partial<Admin> }) => {
+      if (data.email && admins.some((x) => x.email === data.email && x.id !== where.id)) {
+        const { Prisma } = await import('../src/generated/prisma/client.js');
+        throw new Prisma.PrismaClientKnownRequestError('unique', { code: 'P2002', clientVersion: 'test' });
+      }
       const a = admins.find((x) => x.id === where.id)!;
       Object.assign(a, data);
       return { ...a };
+    },
+    delete: async ({ where }: { where: { id: number } }) => {
+      admins = admins.filter((a) => a.id !== where.id);
+      sessions = sessions.filter((x) => x.administrateur_id !== where.id); // onDelete: Cascade
     },
   },
   sessionAdmin: {
@@ -60,7 +68,8 @@ const prisma = {
     },
     deleteMany: async ({ where }: { where: Where }) => {
       sessions = sessions.filter((s) =>
-        where.administrateur_id !== undefined ? s.administrateur_id !== where.administrateur_id
+        where.administrateur_id !== undefined
+          ? s.administrateur_id !== where.administrateur_id || (typeof where.id === 'object' && s.id === where.id.not)
         : where.jeton_hash ? s.jeton_hash !== where.jeton_hash
         : !(s.expire_le < where.expire_le!.lt),
       );
@@ -112,7 +121,12 @@ describe('Gestion des administrateurs', () => {
     get: () => request(app.getHttpServer()).get('/api/admin/administrateurs').set('Cookie', cookie),
     post: (corps: object) => request(app.getHttpServer()).post('/api/admin/administrateurs').set('Origin', ORIGINE).set('Cookie', cookie).send(corps),
     patch: (id: number, corps: object) => request(app.getHttpServer()).patch(`/api/admin/administrateurs/${id}`).set('Origin', ORIGINE).set('Cookie', cookie).send(corps),
+    supprimer: (id: number) => request(app.getHttpServer()).delete(`/api/admin/administrateurs/${id}`).set('Origin', ORIGINE).set('Cookie', cookie),
+    profil: (corps: object) => request(app.getHttpServer()).patch('/api/admin/profil').set('Origin', ORIGINE).set('Cookie', cookie).send(corps),
+    motDePasse: (corps: object) => request(app.getHttpServer()).post('/api/admin/profil/mot-de-passe').set('Origin', ORIGINE).set('Cookie', cookie).send(corps),
   });
+  const seConnecter = (email: string, mot_de_passe: string) =>
+    request(app.getHttpServer()).post('/api/admin/auth/connexion').set('Origin', ORIGINE).send({ email, mot_de_passe });
 
   it('liste les comptes sans jamais exposer le hash', async () => {
     const r = await req(await connecter('hery@qcm.mg')).get().expect(200);
@@ -184,8 +198,82 @@ describe('Gestion des administrateurs', () => {
     expect(admins[0]).toMatchObject({ role: 'admin', actif: true });
   });
 
-  it('refuse les champs non prévus (ex. changer le mot de passe ou l’e-mail par PATCH)', async () => {
-    await req(await connecter('hery@qcm.mg')).patch(2, { email: 'x@x.mg' }).expect(400);
+  it('refuse les champs non prévus (ex. le hash du mot de passe par PATCH)', async () => {
+    await req(await connecter('hery@qcm.mg')).patch(2, { mot_de_passe_hash: 'x' }).expect(400);
+  });
+
+  it('modifie le nom et l’e-mail d’un compte (e-mail normalisé, doublon refusé)', async () => {
+    const cookie = await connecter('hery@qcm.mg');
+    const r = await req(cookie).patch(2, { nom: ' Mamy R. ', email: 'MAMY.R@qcm.mg' }).expect(200);
+    expect(r.body).toMatchObject({ nom: 'Mamy R.', email: 'mamy.r@qcm.mg' });
+    const d = await req(cookie).patch(2, { email: 'hery@qcm.mg' }).expect(409);
+    expect(d.body.message).toBe('Un compte existe déjà avec cet e-mail.');
+  });
+
+  it('réinitialise le mot de passe d’un compte et le déconnecte, mais pas le sien', async () => {
+    const cookieMamy = await connecter('mamy@qcm.mg');
+    const cookie = await connecter('hery@qcm.mg');
+    await req(cookie).patch(2, { mot_de_passe: 'nouveau-provisoire-1' }).expect(200);
+    expect(sessions.some((s) => s.administrateur_id === 2)).toBe(false);
+    await request(app.getHttpServer()).get('/api/admin/auth/session').set('Cookie', cookieMamy).expect(401);
+    await seConnecter('mamy@qcm.mg', MDP).expect(401);
+    await seConnecter('mamy@qcm.mg', 'nouveau-provisoire-1').expect(200);
+    const moi = await req(cookie).patch(1, { mot_de_passe: 'nouveau-provisoire-1' }).expect(403);
+    expect(moi.body.message).toBe('Changez votre propre mot de passe depuis « Mon profil ».');
+  });
+
+  it('supprime un compte, mais ni le sien ni le dernier administrateur actif', async () => {
+    const cookie = await connecter('hery@qcm.mg');
+    await req(cookie).supprimer(2).expect(204);
+    expect(admins.map((a) => a.id)).toEqual([1]);
+    await req(cookie).supprimer(2).expect(404);
+    const moi = await req(cookie).supprimer(1).expect(403);
+    expect(moi.body.message).toBe('Vous ne pouvez pas supprimer votre propre compte.');
+    const service = app.get(AdministrateursService);
+    await expect(service.supprimer(1, { ...admins[0], id: 99 })).rejects.toThrow('Il doit rester au moins un administrateur actif.');
+  });
+
+  it('un modérateur ne peut pas supprimer de compte', async () => {
+    await req(await connecter('mamy@qcm.mg')).supprimer(1).expect(403);
+    expect(admins).toHaveLength(2);
+  });
+
+  describe('Mon profil (tous les rôles)', () => {
+    it('chaque rôle modifie son propre nom, et rien d’autre', async () => {
+      admins[1].role = 'partenaire';
+      const cookie = await connecter('mamy@qcm.mg');
+      const r = await req(cookie).profil({ nom: ' Mamy Rabe ' }).expect(200);
+      expect(r.body).toMatchObject({ id: 2, nom: 'Mamy Rabe', role: 'partenaire' });
+      expect(JSON.stringify(r.body)).not.toMatch(/mot_de_passe/);
+      await req(cookie).profil({ nom: 'X', role: 'admin' }).expect(400);
+      expect(admins[1].role).toBe('partenaire');
+      const court = await req(cookie).profil({ nom: 'X' }).expect(400);
+      expect(court.body.message).toBe('Le nom est obligatoire.');
+    });
+
+    it('change son mot de passe avec l’actuel, et ferme ses autres sessions', async () => {
+      const autreNavigateur = await connecter('mamy@qcm.mg');
+      const cookie = await connecter('mamy@qcm.mg');
+      await req(cookie).motDePasse({ mot_de_passe_actuel: MDP, nouveau_mot_de_passe: 'tout-nouveau-mdp-99' }).expect(204);
+      await request(app.getHttpServer()).get('/api/admin/auth/session').set('Cookie', cookie).expect(200);
+      await request(app.getHttpServer()).get('/api/admin/auth/session').set('Cookie', autreNavigateur).expect(401);
+      await seConnecter('mamy@qcm.mg', 'tout-nouveau-mdp-99').expect(200);
+    });
+
+    it('refuse un mot de passe actuel faux, un nouveau trop court ou identique', async () => {
+      const cookie = await connecter('mamy@qcm.mg');
+      const faux = await req(cookie).motDePasse({ mot_de_passe_actuel: 'mauvais', nouveau_mot_de_passe: 'tout-nouveau-mdp-99' }).expect(400);
+      expect(faux.body.message).toBe('Le mot de passe actuel est incorrect.');
+      const court = await req(cookie).motDePasse({ mot_de_passe_actuel: MDP, nouveau_mot_de_passe: 'court' }).expect(400);
+      expect(court.body.message).toBe('Le nouveau mot de passe doit faire au moins 12 caractères.');
+      const pareil = await req(cookie).motDePasse({ mot_de_passe_actuel: MDP, nouveau_mot_de_passe: MDP }).expect(400);
+      expect(pareil.body.message).toBe('Le nouveau mot de passe doit être différent de l’actuel.');
+      await seConnecter('mamy@qcm.mg', MDP).expect(200);
+    });
+
+    it('exige d’être connecté', async () => {
+      await request(app.getHttpServer()).patch('/api/admin/profil').set('Origin', ORIGINE).send({ nom: 'Pirate' }).expect(401);
+    });
   });
 
   it('crée un partenaire limité à ses pays, puis change ses pays', async () => {
