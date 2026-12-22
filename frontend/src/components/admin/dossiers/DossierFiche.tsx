@@ -141,10 +141,10 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
     try {
       const saisie = saisieDe(valeurs, section);
       let r: DossierAdmin;
+      // Les pièces d'abord : le statut est recalculé avec elles à l'enregistrement des champs
+      for (const t of aRetirer) if (d.pieces.some((p) => p.type === t) && !aDeposer[t]) await retirerPiece(d.id, t);
+      for (const [t, f] of Object.entries(aDeposer) as [TypePiece, File][]) await deposerPiece(d.id, t, f);
       if (section === "commercial") {
-        // Les pièces d'abord : le statut est recalculé avec elles à l'enregistrement des champs
-        for (const t of aRetirer) if (d.pieces.some((p) => p.type === t) && !aDeposer[t]) await retirerPiece(d.id, t);
-        for (const [t, f] of Object.entries(aDeposer) as [TypePiece, File][]) await deposerPiece(d.id, t, f);
         r = await enregistrerSection(d.id, "commercial", saisie as unknown as SaisieCommercial, prevenir);
       } else if (section === "partenaire") {
         const photo_url = photo ? await televerserImage(photo.fichier, "colis") : photoUrl;
@@ -241,7 +241,9 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
         </Bloc>
       )}
 
-      {groupes.map((g) => (
+      {groupes.map((g) => {
+        const piece = g.piece ?? g.pieceFacultative;
+        return (
         <Bloc
           key={g.titre ?? g.statut}
           titre={g.titre ?? libellesStatutDossier[g.statut]}
@@ -253,15 +255,17 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
           {!g.piece && g.champs.length > 0 && !g.champs.some((c) => champVisible(c, valeurs)) && (
             <p className="m-0 text-sm text-[#5A6987] sm:col-span-full">Aucune information à saisir pour un envoi en groupage.</p>
           )}
-          {g.piece && (
+          {g.unSuffit && <p className="m-0 text-[12px] text-[#5A6987] sm:col-span-full">Selon le cas, renseignez la date de livraison ou la date de récupération pour clôturer le dossier.</p>}
+          {piece && (
             <ChampPiece
               dossier={d}
-              type={g.piece}
+              type={piece}
+              requis={!!g.piece}
               editable={editable}
-              choisie={aDeposer[g.piece] ?? null}
-              retiree={aRetirer.has(g.piece)}
+              choisie={aDeposer[piece] ?? null}
+              retiree={aRetirer.has(piece)}
               onChoisir={(f) => {
-                const t = g.piece!;
+                const t = piece;
                 const err = validerPiece(f);
                 setErreur(err);
                 if (err) return;
@@ -269,7 +273,7 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
                 setARetirer((x) => new Set([...x].filter((y) => y !== t)));
               }}
               onRetirer={() => {
-                const t = g.piece!;
+                const t = piece;
                 setADeposer((x) => {
                   const reste = { ...x };
                   delete reste[t];
@@ -317,7 +321,8 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
             </div>
           )}
         </Bloc>
-      ))}
+        );
+      })}
 
       {erreur && (
         <p role="alert" className="bo-erreur m-0">
@@ -348,6 +353,7 @@ const taille = (o: number) => (o < 1024 * 1024 ? `${Math.max(1, Math.round(o / 1
 function ChampPiece({
   dossier: d,
   type,
+  requis,
   editable,
   choisie,
   retiree,
@@ -356,6 +362,8 @@ function ChampPiece({
 }: {
   dossier: DossierAdmin;
   type: TypePiece;
+  /** Pièce obligatoire pour atteindre le statut (astérisque) */
+  requis: boolean;
   editable: boolean;
   choisie: File | null;
   retiree: boolean;
@@ -388,10 +396,12 @@ function ChampPiece({
     <div className="flex flex-col gap-1.5 sm:col-span-full">
       <span id={id} className="text-[13px] font-semibold text-[#0A2463]">
         {libellesPiece[type]}
-        <span aria-hidden="true" className="text-[#B42318]">
-          {" "}
-          *
-        </span>
+        {requis && (
+          <span aria-hidden="true" className="text-[#B42318]">
+            {" "}
+            *
+          </span>
+        )}
         <span className="ml-1 text-[11px] font-normal text-[#5A6987]">(PDF, JPG ou PNG · 5 Mo maximum · jamais visible par le client)</span>
       </span>
       <div

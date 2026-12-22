@@ -119,7 +119,8 @@ export type ModeExpedition = (typeof ModeExpedition)[keyof typeof ModeExpedition
 
 export const TypePiece = {
   devis: 'devis',
-  validation_client: 'validation_client'
+  validation_client: 'validation_client',
+  importation: 'importation'
 } as const
 
 export type TypePiece = (typeof TypePiece)[keyof typeof TypePiece]

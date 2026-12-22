@@ -323,7 +323,7 @@ export type StatutDossier =
 export type ModeExpedition = "groupage" | "conteneur_plein";
 
 /** Pièces justificatives (privées, back-office seulement) : devis envoyé, preuve de validation par le client. */
-export type TypePiece = "devis" | "validation_client";
+export type TypePiece = "devis" | "validation_client" | "importation";
 
 export interface PieceDossier {
   type: TypePiece;
@@ -365,6 +365,7 @@ export interface Dossier {
   date_arrivee_port: DateISO | null;
   date_entreposage: DateISO | null;
   date_livraison: DateISO | null;
+  date_recuperation: DateISO | null;
   arrivee_estimee: DateISO | null;
   /** Message de l'équipe au client */
   information: string | null;
@@ -400,6 +401,7 @@ export interface DossierAdmin extends Omit<Dossier, "etapes" | "pays"> {
   date_remise_marchandise: DateISO | null;
   arrivee_port_estimee: DateISO | null;
   date_dedouanement: DateISO | null;
+  date_acheminement: DateISO | null;
   etapes: EtapeDossierAdmin[];
 }
 
@@ -441,8 +443,10 @@ export interface SaisiePartenaire {
 export interface SaisieImportation {
   date_arrivee_port: string | null;
   date_dedouanement: string | null;
+  date_acheminement: string | null;
   date_entreposage: string | null;
   date_livraison: string | null;
+  date_recuperation: string | null;
 }
 
 export interface SaisieSuivi {

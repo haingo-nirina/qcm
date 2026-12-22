@@ -78,6 +78,15 @@ describe('calculerStatut', () => {
     };
     expect(calculerStatut('importation', 'mise_fob', d)).toBe('livre');
   });
+
+  it('livraison ou récupération : l’une des deux dates suffit', () => {
+    const d = { connaissement: 'MSCU123', date_arrivee_port: '2026-12-20', date_dedouanement: '2026-12-22', date_entreposage: '2026-12-26' };
+    expect(calculerStatut('importation', 'mise_fob', d)).toBe('en_entrepot');
+    expect(calculerStatut('importation', 'mise_fob', { ...d, date_recuperation: '2026-12-29' })).toBe('livre');
+    const avant = { ...d, date_livraison: '2026-12-28' };
+    expect(calculerStatut('importation', 'livre', { ...d, date_recuperation: '2026-12-29' }, avant)).toBe('livre');
+    expect(calculerStatut('importation', 'livre', d, avant)).toBe('en_entrepot');
+  });
 });
 
 describe('grandes étapes', () => {

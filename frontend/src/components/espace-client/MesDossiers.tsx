@@ -548,7 +548,10 @@ function Infos({ dossier: d }: { dossier: Dossier }) {
   if (d.connaissement && d.connaissement !== "REPRISE") infos.push(["Connaissement", d.connaissement]);
   if (d.depart_estime && pasParti(d)) infos.push(["Départ estimé", formatDate(d.depart_estime)]);
   if (d.arrivee_estimee && enRoute(d)) infos.push(["Arrivée estimée", formatDate(d.arrivee_estimee)]);
-  if (d.date_livraison && d.statut === "livre") infos.push(["Livré / récupéré le", formatDate(d.date_livraison)]);
+  if (d.statut === "livre") {
+    if (d.date_livraison) infos.push(["Livré le", formatDate(d.date_livraison)]);
+    if (d.date_recuperation) infos.push(["Récupéré le", formatDate(d.date_recuperation)]);
+  }
   const lienQuestion = `https://wa.me/${NUMERO_AGENCE.replace(/\D/g, "")}?text=${encodeURIComponent(messagesWhatsApp.questionDossier(d.numero))}`;
 
   return (

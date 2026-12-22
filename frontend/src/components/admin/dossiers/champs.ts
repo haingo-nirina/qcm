@@ -34,8 +34,12 @@ export interface Groupe {
   champs: Champ[];
   /** Pièce justificative obligatoire du groupe (PDF, JPG ou PNG) */
   piece?: TypePiece;
+  /** Pièce facultative du groupe (PDF, JPG ou PNG) */
+  pieceFacultative?: TypePiece;
   /** Bloc d'information : ne fait pas avancer le statut (coche verte quand ses champs sont remplis) */
   informatif?: boolean;
+  /** Champs sans astérisque, mais l'un d'eux doit être rempli pour atteindre le statut (ex. date de livraison ou de récupération) */
+  unSuffit?: boolean;
 }
 
 const MODES = (Object.keys(libellesModeExpedition) as ModeExpedition[]).map((m) => ({ valeur: m, libelle: libellesModeExpedition[m] }));
@@ -126,8 +130,22 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
     },
     { statut: "arrivee_port", champs: [{ cle: "date_arrivee_port", libelle: "Date d’arrivée réelle à Tamatave", type: "date", requis: true, client: true }] },
     { statut: "dedouanement", champs: [{ cle: "date_dedouanement", libelle: "Début du dédouanement", type: "date", requis: true }] },
-    { statut: "en_entrepot", champs: [{ cle: "date_entreposage", libelle: "Date d’entreposage", type: "date", requis: true, client: true }] },
-    { statut: "livre", champs: [{ cle: "date_livraison", libelle: "Date de livraison / récupération", type: "date", requis: true, client: true }] },
+    // Sous le dédouanement, sur sa propre ligne : information qui ne change pas le statut
+    { statut: "dedouanement", titre: "Acheminement", informatif: true, champs: [{ cle: "date_acheminement", libelle: "Date d’acheminement", type: "date" }] },
+    {
+      statut: "en_entrepot",
+      champs: [{ cle: "date_entreposage", libelle: "Date de disponibilité de la marchandise", type: "date", requis: true, client: true }],
+    },
+    {
+      statut: "livre",
+      // Livrée au client ou récupérée par lui : aucune des deux n'est obligatoire, mais l'une des deux valide le statut
+      unSuffit: true,
+      champs: [
+        { cle: "date_livraison", libelle: "Date de livraison", type: "date", client: true },
+        { cle: "date_recuperation", libelle: "Date de récupération", type: "date", client: true },
+      ],
+    },
+    { statut: "livre", titre: "Pièce jointe", informatif: true, pieceFacultative: "importation", champs: [] },
   ],
 };
 
@@ -179,10 +197,13 @@ export function erreurMesures(v: Valeurs, section: SectionDossier): string | nul
 }
 
 /** Groupe rempli : ses champs requis sont renseignés et sa pièce déposée (aperçu avant enregistrement). */
-export const groupeRempli = (g: Groupe, v: Valeurs, pieces: ReadonlySet<TypePiece> = new Set()) =>
-  g.informatif
-    ? g.champs.filter((c) => champVisible(c, v)).every((c) => (v[c.cle] ?? "").trim() !== "")
-    : g.champs.filter((c) => c.requis && champVisible(c, v)).every((c) => (v[c.cle] ?? "").trim() !== "") && (!g.piece || pieces.has(g.piece));
+export function groupeRempli(g: Groupe, v: Valeurs, pieces: ReadonlySet<TypePiece> = new Set()) {
+  const rempli = (c: Champ) => (v[c.cle] ?? "").trim() !== "";
+  if (g.informatif) return g.champs.filter((c) => champVisible(c, v)).every(rempli) && (!g.pieceFacultative || pieces.has(g.pieceFacultative));
+  const visibles = g.champs.filter((c) => champVisible(c, v));
+  const champsOk = g.unSuffit ? visibles.some(rempli) : visibles.filter((c) => c.requis).every(rempli);
+  return champsOk && (!g.piece || pieces.has(g.piece));
+}
 
 /** Pièce justificative : PDF, JPG ou PNG de 5 Mo maximum (vérifié aussi par l'API, d'après le contenu du fichier). */
 export function validerPiece(f: File): string | null {

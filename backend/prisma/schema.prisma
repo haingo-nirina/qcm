@@ -453,6 +453,8 @@ enum TypePiece {
   devis
   /// Preuve que le client a validé le devis (bon de commande signé, e-mail, capture…)
   validation_client
+  /// Pièce jointe de l'étape Importation (facultative, sans effet sur le statut)
+  importation
 
   @@map("type_piece")
 }
@@ -497,8 +499,13 @@ model Dossier {
   connaissement     String?
   date_arrivee_port DateTime? @db.Date
   date_dedouanement DateTime? @db.Date
+  /// Date d'acheminement (après le dédouanement, information sans effet sur le statut)
+  date_acheminement DateTime? @db.Date
+  /// Date de disponibilité de la marchandise (à l'entrepôt)
   date_entreposage  DateTime? @db.Date
+  /// Marchandise livrée au client… ou récupérée par lui : l'une des deux dates suffit pour « Marchandise livrée / récupérée »
   date_livraison    DateTime? @db.Date
+  date_recuperation DateTime? @db.Date
 
   // --- Suivi client (modifiable par toute l'équipe à tout moment)
   arrivee_estimee DateTime? @db.Date

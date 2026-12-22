@@ -37,7 +37,9 @@ import {
   perimetrePays,
   rang,
   RELAIS,
+  ROLES_SECTION,
   type Section,
+  SECTION_PIECE,
   sectionOuverte,
 } from './dossiers.statut.js';
 
@@ -66,6 +68,7 @@ const VUE_CLIENT = {
   date_arrivee_port: true,
   date_entreposage: true,
   date_livraison: true,
+  date_recuperation: true,
   arrivee_estimee: true,
   information: true,
   created_at: true,
@@ -444,12 +447,12 @@ export class DossiersService {
    * Dépose (ou remplace) une pièce. Le statut n'est pas recalculé ici : il l'est à l'enregistrement de l'étape
    * « Commercial » qui suit (le formulaire envoie les pièces puis les champs), avec l'e-mail au client.
    */
-  async deposerPiece(id: number, type: TypePiece, fichier: Express.Multer.File | undefined) {
+  async deposerPiece(id: number, type: TypePiece, fichier: Express.Multer.File | undefined, moi: AdministrateurPublic) {
     if (!fichier) throw new BadRequestException('Aucun fichier reçu.');
     if (fichier.size > PIECE_TAILLE_MAX) throw new BadRequestException('Fichier trop lourd : 5 Mo maximum.');
     const type_mime = typePiece(fichier.buffer);
     if (!type_mime) throw new BadRequestException('Format non accepté : choisissez un PDF, un JPG ou un PNG.');
-    await this.lire(id);
+    this.verifierEquipePiece(await this.lire(id), type, moi);
     const ligne = { nom_fichier: nomFichier(fichier.originalname), type_mime, taille: fichier.size, contenu: new Uint8Array(fichier.buffer) };
     await this.prisma.pieceDossier.upsert({
       where: { dossier_id_type: { dossier_id: id, type } },
@@ -461,7 +464,20 @@ export class DossiersService {
 
   /** Retire une pièce : le statut recule si elle était nécessaire (ex. plus de pièce du devis → « Attente devis »). */
   async retirerPiece(id: number, type: TypePiece, moi: AdministrateurPublic) {
-    return this.enregistrer(id, 'commercial', {}, false, moi, type);
+    const section = this.verifierEquipePiece(await this.lire(id), type, moi);
+    if (section === 'commercial') return this.enregistrer(id, 'commercial', {}, false, moi, type);
+    // Pièce jointe de l'importation : facultative, sans effet sur le statut
+    await this.prisma.pieceDossier.deleteMany({ where: { dossier_id: id, type } });
+    return this.lire(id);
+  }
+
+  /** Seule l'équipe de la grande étape (ou l'administrateur) dépose ou retire sa pièce, une fois l'étape ouverte. */
+  private verifierEquipePiece(d: DossierLu, type: TypePiece, moi: AdministrateurPublic): Section {
+    const section = SECTION_PIECE[type];
+    if (!ROLES_SECTION[section].includes(moi.role)) throw new ForbiddenException('Cette pièce est déposée par une autre équipe.');
+    this.verifierPerimetre(d, moi);
+    if (!sectionOuverte(section, d.statut)) throw new BadRequestException('Étape « Partenaire » à terminer d’abord.');
+    return section;
   }
 
   /** Contenu d'une pièce, pour le back-office seulement (jamais exposé à l'espace client). */
@@ -499,8 +515,10 @@ export class DossiersService {
     return this.enregistrer(id, 'importation', {
       date_arrivee_port: jour(dto.date_arrivee_port),
       date_dedouanement: jour(dto.date_dedouanement),
+      date_acheminement: jour(dto.date_acheminement),
       date_entreposage: jour(dto.date_entreposage),
       date_livraison: jour(dto.date_livraison),
+      date_recuperation: jour(dto.date_recuperation),
     }, dto.notifier, moi);
   }
 

@@ -1,4 +1,4 @@
-import type { RoleAdmin, StatutDossier } from '../generated/prisma/client.js';
+import type { RoleAdmin, StatutDossier, TypePiece } from '../generated/prisma/client.js';
 
 /** Les 3 grandes étapes du dossier, chacune remplie par une partie prenante. */
 export type Section = 'commercial' | 'partenaire' | 'importation';
@@ -43,6 +43,13 @@ export const ROLES_SECTION: Record<Section, RoleAdmin[]> = {
   importation: ['admin', 'importation'],
 };
 
+/** Grande étape où chaque pièce est déposée (seule son équipe peut la déposer ou la retirer). */
+export const SECTION_PIECE: Record<TypePiece, Section> = {
+  devis: 'commercial',
+  validation_client: 'commercial',
+  importation: 'importation',
+};
+
 /** Rôles qui voient la rubrique Dossiers. */
 export const ROLES_DOSSIERS: RoleAdmin[] = ['admin', 'commercial', 'partenaire', 'importation'];
 
@@ -63,7 +70,15 @@ export const LIBELLES_STATUT: Record<StatutDossier, string> = {
 };
 
 /** Champs du dossier qui déclenchent les statuts (valeur vide = non renseigné). */
-export type ChampsStatut = Partial<Record<(typeof CHAMPS_REQUIS)[StatutDossier][number], unknown>>;
+export type ChampsStatut = Partial<Record<(typeof CHAMPS_REQUIS)[StatutDossier][number] | 'date_recuperation', unknown>>;
+
+/**
+ * Champ requis qui peut être remplacé par un autre : la marchandise est soit livrée au client, soit récupérée
+ * par lui (l'une des deux dates suffit pour « Marchandise livrée / récupérée »).
+ */
+const ALTERNATIVES: Partial<Record<keyof ChampsStatut, (keyof ChampsStatut)[]>> = {
+  date_livraison: ['date_livraison', 'date_recuperation'],
+};
 
 /**
  * Informations à compléter pour atteindre chaque statut. « Dossier créé » est atteint dès la création
@@ -82,6 +97,7 @@ export const CHAMPS_REQUIS = {
   arrivee_port: ['date_arrivee_port'],
   dedouanement: ['date_dedouanement'],
   en_entrepot: ['date_entreposage'],
+  /** ou date_recuperation (voir ALTERNATIVES) */
   livre: ['date_livraison'],
 } as const satisfies Record<StatutDossier, readonly string[]>;
 
@@ -91,6 +107,9 @@ export const premierStatut = (section: Section) => statutsDe(section)[0];
 export const dernierStatut = (section: Section) => statutsDe(section).at(-1) as StatutDossier;
 
 const rempli = (v: unknown) => v !== null && v !== undefined && v !== false && !(typeof v === 'string' && v.trim() === '');
+/** Champ requis renseigné (ou l'un de ses remplaçants). */
+const champRempli = (c: string, d: ChampsStatut) =>
+  (ALTERNATIVES[c as keyof ChampsStatut] ?? [c as keyof ChampsStatut]).some((a) => rempli(d[a]));
 /** Champs requis d'un statut pour ce dossier : le CBM n'est demandé qu'en groupage, le connaissement qu'en conteneur plein. */
 const champsRequis = (s: StatutDossier, d: ChampsStatut): readonly string[] => {
   const ignore = d.mode_expedition === 'conteneur_plein' ? 'cbm' : d.mode_expedition === 'groupage' ? 'connaissement' : null;
@@ -98,14 +117,14 @@ const champsRequis = (s: StatutDossier, d: ChampsStatut): readonly string[] => {
 };
 
 export const statutRempli = (s: StatutDossier, d: ChampsStatut) =>
-  champsRequis(s, d).every((c) => rempli(d[c as keyof ChampsStatut]));
+  champsRequis(s, d).every((c) => champRempli(c, d));
 
 /**
  * Statut déjà atteint : il reste acquis tant qu'aucune de ses informations n'est effacée. Un dossier ouvert avant
  * l'ajout d'un champ obligatoire (ex. CBM, pièce du devis) ne recule donc pas quand on le réenregistre.
  */
 const statutConserve = (s: StatutDossier, d: ChampsStatut, avant: ChampsStatut) =>
-  champsRequis(s, d).every((c) => rempli(d[c as keyof ChampsStatut]) || !rempli(avant[c as keyof ChampsStatut]));
+  champsRequis(s, d).every((c) => champRempli(c, d) || !champRempli(c, avant));
 
 /** Grande étape terminée (coche verte) : son dernier statut est atteint. */
 export const sectionTerminee = (section: Section, statut: StatutDossier) => rang(statut) >= rang(dernierStatut(section));

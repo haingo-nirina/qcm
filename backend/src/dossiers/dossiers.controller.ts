@@ -37,6 +37,9 @@ import { TypePiece } from '../generated/prisma/client.js';
 import { DossiersService, PIECE_TAILLE_MAX } from './dossiers.service.js';
 import { ROLES_DOSSIERS, ROLES_SECTION } from './dossiers.statut.js';
 
+/** Équipes qui déposent des pièces : commercial (devis, validation du client) et importation (pièce jointe). */
+const ROLES_PIECES = [...new Set([...ROLES_SECTION.commercial, ...ROLES_SECTION.importation])];
+
 /** Espace client : le client connecté ne voit que ses propres dossiers. */
 @Controller('espace-client/dossiers')
 @UseGuards(GardeVisiteur)
@@ -123,8 +126,11 @@ export class AdminDossiersController {
     return this.dossiers.enregistrerCommercial(id, dto, moi);
   }
 
-  /** POST /api/admin/dossiers/:id/pieces/devis|validation_client (multipart, champ « fichier » : PDF, JPG ou PNG, 5 Mo) */
-  @Roles(...ROLES_SECTION.commercial)
+  /**
+   * POST /api/admin/dossiers/:id/pieces/devis|validation_client|importation (multipart, champ « fichier » : PDF, JPG ou PNG, 5 Mo).
+   * Chaque pièce est déposée par l'équipe de sa grande étape (vérifié par le service).
+   */
+  @Roles(...ROLES_PIECES)
   @Post('dossiers/:id/pieces/:type')
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   // Gardé en mémoire (jamais écrit sur le disque) ; au-delà de la limite, multer coupe l'envoi
@@ -133,12 +139,13 @@ export class AdminDossiersController {
     @Param('id', ParseIntPipe) id: number,
     @Param('type', new ParseEnumPipe(TypePiece)) type: TypePiece,
     @UploadedFile() fichier: Express.Multer.File | undefined,
+    @AdminConnecte() moi: AdministrateurPublic,
   ) {
-    return this.dossiers.deposerPiece(id, type, fichier);
+    return this.dossiers.deposerPiece(id, type, fichier, moi);
   }
 
   /** DELETE /api/admin/dossiers/:id/pieces/:type : le statut recule si la pièce était nécessaire. */
-  @Roles(...ROLES_SECTION.commercial)
+  @Roles(...ROLES_PIECES)
   @Delete('dossiers/:id/pieces/:type')
   retirerPiece(
     @Param('id', ParseIntPipe) id: number,

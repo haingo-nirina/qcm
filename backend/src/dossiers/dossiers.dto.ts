@@ -165,8 +165,10 @@ export class PartenaireDto extends AvecNotification {
 export class ImportationDto extends AvecNotification {
   @Jour('Date d’arrivée réelle à Tamatave') date_arrivee_port: string | null = null;
   @Jour('Date de dédouanement') date_dedouanement: string | null = null;
-  @Jour('Date d’entreposage') date_entreposage: string | null = null;
-  @Jour('Date de livraison / récupération') date_livraison: string | null = null;
+  @Jour('Date d’acheminement') date_acheminement: string | null = null;
+  @Jour('Date de disponibilité de la marchandise') date_entreposage: string | null = null;
+  @Jour('Date de livraison') date_livraison: string | null = null;
+  @Jour('Date de récupération') date_recuperation: string | null = null;
 }
 
 /** Suivi client (toute l'équipe, à tout moment) : PUT /api/admin/dossiers/:id/suivi */
