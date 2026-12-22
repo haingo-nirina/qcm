@@ -310,6 +310,7 @@ export const DossierScalarFieldEnum = {
   date_devis: 'date_devis',
   reference_acceptation: 'reference_acceptation',
   date_acceptation: 'date_acceptation',
+  date_envoi_commande: 'date_envoi_commande',
   reference_paiement: 'reference_paiement',
   date_paiement: 'date_paiement',
   numero_bon_reception: 'numero_bon_reception',

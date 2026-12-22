@@ -392,6 +392,8 @@ export interface DossierAdmin extends Omit<Dossier, "etapes" | "pays"> {
   pieces: PieceDossier[];
   utilisateur: ClientDossier;
   reference_acceptation: string | null;
+  /** Envoi demande : date d'envoi de la commande marchandise (interne) */
+  date_envoi_commande: DateISO | null;
   reference_paiement: string | null;
   date_paiement: DateISO | null;
   numero_bon_reception: string | null;
@@ -419,6 +421,7 @@ export interface SaisieCommercial {
   date_devis: string | null;
   reference_acceptation: string | null;
   date_acceptation: string | null;
+  date_envoi_commande: string | null;
 }
 
 export interface SaisiePartenaire {

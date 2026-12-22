@@ -34,6 +34,8 @@ export interface Groupe {
   champs: Champ[];
   /** Pièce justificative obligatoire du groupe (PDF, JPG ou PNG) */
   piece?: TypePiece;
+  /** Bloc d'information : ne fait pas avancer le statut (coche verte quand ses champs sont remplis) */
+  informatif?: boolean;
 }
 
 const MODES = (Object.keys(libellesModeExpedition) as ModeExpedition[]).map((m) => ({ valeur: m, libelle: libellesModeExpedition[m] }));
@@ -80,6 +82,12 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
         { cle: "reference_acceptation", libelle: "Référence d’acceptation", type: "texte", requis: true, placeholder: "Ex. BC-0457" },
         { cle: "date_acceptation", libelle: "Date d’acceptation", type: "date", requis: true, client: true },
       ],
+    },
+    {
+      statut: "commande_client",
+      titre: "Envoi demande",
+      informatif: true,
+      champs: [{ cle: "date_envoi_commande", libelle: "Date d’envoi de la commande marchandise", type: "date" }],
     },
   ],
   partenaire: [
@@ -173,7 +181,9 @@ export function erreurMesures(v: Valeurs, section: SectionDossier): string | nul
 
 /** Groupe rempli : ses champs requis sont renseignés et sa pièce déposée (aperçu avant enregistrement). */
 export const groupeRempli = (g: Groupe, v: Valeurs, pieces: ReadonlySet<TypePiece> = new Set()) =>
-  g.champs.filter((c) => c.requis && champVisible(c, v)).every((c) => (v[c.cle] ?? "").trim() !== "") && (!g.piece || pieces.has(g.piece));
+  g.informatif
+    ? g.champs.filter((c) => champVisible(c, v)).every((c) => (v[c.cle] ?? "").trim() !== "")
+    : g.champs.filter((c) => c.requis && champVisible(c, v)).every((c) => (v[c.cle] ?? "").trim() !== "") && (!g.piece || pieces.has(g.piece));
 
 /** Pièce justificative : PDF, JPG ou PNG de 5 Mo maximum (vérifié aussi par l'API, d'après le contenu du fichier). */
 export function validerPiece(f: File): string | null {

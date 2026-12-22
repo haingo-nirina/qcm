@@ -55,7 +55,7 @@ class AvecNotification {
 /**
  * 1. Commercial : PUT /api/admin/dossiers/:id/commercial
  * Demande client (destination, contenu, groupage / conteneur plein, CBM), quotation (n° et date du devis),
- * commande client (référence et date d'acceptation). Les pièces justificatives sont envoyées à part (multipart).
+ * commande client (référence et date d'acceptation), envoi demande (date d'envoi de la commande marchandise). Les pièces justificatives sont envoyées à part (multipart).
  */
 export class CommercialDto extends AvecNotification {
   @IsOptional()
@@ -77,6 +77,7 @@ export class CommercialDto extends AvecNotification {
   @Jour('Date du devis') date_devis: string | null = null;
   @Texte(60) reference_acceptation: string | null = null;
   @Jour('Date d’acceptation') date_acceptation: string | null = null;
+  @Jour('Date d’envoi de la commande') date_envoi_commande: string | null = null;
 }
 
 /** Envoi d'une pièce justificative : POST /api/admin/dossiers/:id/pieces/:type (multipart, champ « fichier »). */

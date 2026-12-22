@@ -579,6 +579,7 @@ export class DossiersService {
       date_devis: jour(d.date_devis),
       reference_acceptation: d.reference_acceptation,
       date_acceptation: jour(d.date_acceptation),
+      date_envoi_commande: jour(d.date_envoi_commande),
     };
   }
 

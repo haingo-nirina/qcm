@@ -476,6 +476,8 @@ model Dossier {
   date_devis            DateTime?       @db.Date
   reference_acceptation String?
   date_acceptation      DateTime?       @db.Date
+  /// Envoi demande : date d'envoi de la commande de marchandise (information interne, ne change pas le statut)
+  date_envoi_commande   DateTime?       @db.Date
 
   // --- 2. Partenaire (non visibles par le client : référence de paiement, bon de réception, dates de remise de la marchandise et d'arrivée au port)
   reference_paiement      String?

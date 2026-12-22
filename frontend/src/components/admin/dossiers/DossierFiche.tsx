@@ -244,11 +244,11 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
 
       {groupes.map((g) => (
         <Bloc
-          key={g.statut}
+          key={g.titre ?? g.statut}
           titre={g.titre ?? libellesStatutDossier[g.statut]}
-          statut={g.titre ? g.statut : undefined}
+          statut={g.titre && !g.informatif ? g.statut : undefined}
           fait={groupeRempli(g, valeurs, pieces)}
-          atteint={rangStatut(d.statut) >= rangStatut(g.statut)}
+          atteint={g.informatif ? undefined : rangStatut(d.statut) >= rangStatut(g.statut)}
         >
           {g.champs.filter((c) => champVisible(c, valeurs)).map(champ)}
           {!g.piece && g.champs.length > 0 && !g.champs.some((c) => champVisible(c, valeurs)) && (
