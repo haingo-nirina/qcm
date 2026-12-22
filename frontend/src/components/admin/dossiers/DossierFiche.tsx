@@ -420,6 +420,11 @@ function ChampPiece({
         ) : (
           <span className="text-[#5A6987]">{retiree ? "Pièce retirée à l’enregistrement" : "Aucune pièce déposée"}</span>
         )}
+        {deposee && !choisie && (
+          <a className="bo-b bo-b-l no-underline" href={urlPiece(d.id, type, deposee.created_at, true)} download={deposee.nom_fichier}>
+            Télécharger
+          </a>
+        )}
         {editable && (
           <>
             <input

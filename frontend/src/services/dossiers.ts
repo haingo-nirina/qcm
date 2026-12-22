@@ -130,8 +130,12 @@ export function retirerPiece(id: Id, type: TypePiece): Promise<DossierAdmin> {
   return ecrire(() => api.delete<DossierAdmin>(`/admin/dossiers/${id}/pieces/${type}`));
 }
 
-/** Lien d'ouverture d'une pièce (cookie de session du back-office). API : GET /api/admin/dossiers/:id/pieces/:type */
-export const urlPiece = (id: Id, type: TypePiece, version: string) => urlApi(`/admin/dossiers/${id}/pieces/${type}?v=${encodeURIComponent(version)}`);
+/**
+ * Lien d'une pièce (cookie de session du back-office) : ouverte dans le navigateur, ou enregistrée sous son nom
+ * d'origine avec `telecharger`. API : GET /api/admin/dossiers/:id/pieces/:type[?telecharger=1]
+ */
+export const urlPiece = (id: Id, type: TypePiece, version: string, telecharger = false) =>
+  urlApi(`/admin/dossiers/${id}/pieces/${type}?v=${encodeURIComponent(version)}${telecharger ? "&telecharger=1" : ""}`);
 
 /** Arrivée estimée et message au client. API : PUT /api/admin/dossiers/:id/suivi */
 export function enregistrerSuivi(id: Id, s: SaisieSuivi): Promise<DossierAdmin> {

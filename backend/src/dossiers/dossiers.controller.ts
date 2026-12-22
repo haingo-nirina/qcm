@@ -148,7 +148,10 @@ export class AdminDossiersController {
     return this.dossiers.retirerPiece(id, type, moi);
   }
 
-  /** GET /api/admin/dossiers/:id/pieces/:type : ouvre la pièce dans le navigateur (équipe des dossiers seulement). */
+  /**
+   * GET /api/admin/dossiers/:id/pieces/:type : ouvre la pièce dans le navigateur (équipe des dossiers seulement).
+   * Avec ?telecharger=1, le navigateur l'enregistre sous son nom d'origine.
+   */
   @Get('dossiers/:id/pieces/:type')
   @Header('Cache-Control', 'private, no-store')
   @Header('X-Content-Type-Options', 'nosniff')
@@ -156,11 +159,13 @@ export class AdminDossiersController {
     @Param('id', ParseIntPipe) id: number,
     @Param('type', new ParseEnumPipe(TypePiece)) type: TypePiece,
     @AdminConnecte() moi: AdministrateurPublic,
+    @Query('telecharger') telecharger?: string,
   ) {
     const p = await this.dossiers.lirePiece(id, type, moi);
+    const mode = telecharger === '1' ? 'attachment' : 'inline';
     return new StreamableFile(Buffer.from(p.contenu), {
       type: p.type_mime,
-      disposition: `inline; filename="piece-${type}"; filename*=UTF-8''${encodeURIComponent(p.nom_fichier)}`,
+      disposition: `${mode}; filename="piece-${type}"; filename*=UTF-8''${encodeURIComponent(p.nom_fichier)}`,
       length: p.taille,
     });
   }
