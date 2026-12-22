@@ -116,7 +116,7 @@ function CarteMembre({ membre, libelleService, retournee, projecteur, delai, onR
               <span className="team-halo">
                 <span className="team-arc" aria-hidden="true" />
                 <span className="team-full" aria-hidden="true" />
-                <Portrait membre={membre} taille={210} />
+                <Portrait membre={membre} taille={276} />
               </span>
             </span>
             <span className="team-text">

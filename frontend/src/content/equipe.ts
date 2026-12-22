@@ -52,7 +52,7 @@ const equipe: Array<Omit<MembreEquipe, "poste" | "phrase"> & { poste: Traduit; p
       fr: "Je réponds à vos demandes de devis et vous accompagne à chaque étape de votre commande.",
       en: "I answer your quote requests and support you at every step of your order.",
     },
-    photo: "/assets/equipe/toavina.webp",
+    photo: "/assets/equipe/toavina-portrait.webp",
   },
 ];
 

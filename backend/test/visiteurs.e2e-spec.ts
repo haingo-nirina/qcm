@@ -41,6 +41,9 @@ const prisma = {
       return c ? { ...c, utilisateur: users.find((u) => u.id === c.utilisateur_id) } : null;
     },
     create: async ({ data }: { data: (typeof comptes)[number] }) => comptes.push(data),
+    /** /auth/session : le visiteur a-t-il un compte client (fournisseur « email ») ? */
+    findFirst: async ({ where }: { where: { utilisateur_id: number; fournisseur: string } }) =>
+      comptes.find((x) => x.utilisateur_id === where.utilisateur_id && x.fournisseur === where.fournisseur) ?? null,
   },
   utilisateur: {
     findUnique: async ({ where }: { where: { id: number } }) => users.find((u) => u.id === where.id) ?? null,

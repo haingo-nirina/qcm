@@ -6,7 +6,9 @@ import request from 'supertest';
 import { AuthClientModule } from '../src/auth-visiteur/auth-client.module.js';
 import { AuthVisiteurModule } from '../src/auth-visiteur/auth-visiteur.module.js';
 import { nouvelleInvitation } from '../src/auth-visiteur/invitation.js';
+import { DossiersModule } from '../src/dossiers/dossiers.module.js';
 import { EspaceClientModule } from '../src/espace-client/espace-client.module.js';
+import { ImagesService } from '../src/images/images.service.js';
 import { configurerApp } from '../src/commun/configurer-app.js';
 import { Prisma } from '../src/generated/prisma/client.js';
 import { PrismaModule } from '../src/prisma/prisma.module.js';
@@ -22,6 +24,9 @@ let users: U[] = [];
 let comptes: C[] = [];
 let codes: O[] = [];
 let sessions: S[] = [];
+/** Dossier tel qu'en base, champs internes compris (référence de paiement, bon de réception…). */
+type D = { id: number; numero: string; utilisateur_id: number; statut: string; pays_id: number | null; updated_at: Date; reference_paiement: string | null; numero_bon_reception: string | null; date_dedouanement: Date | null };
+let dossiers: D[] = [];
 let seq = 0;
 
 const conflit = (cible: string) =>
@@ -87,6 +92,14 @@ const prisma: Record<string, unknown> = {
       );
     },
   },
+  dossier: {
+    /** Applique le filtre (une clé à undefined ne filtre pas, comme Prisma) puis ne renvoie que les champs du select. */
+    findMany: async ({ where, select }: { where: Record<string, unknown>; select: Record<string, unknown> }) =>
+      dossiers
+        .filter((d) => Object.entries(where).every(([k, v]) => v === undefined || d[k as keyof D] === v))
+        .sort((a, b) => b.updated_at.getTime() - a.updated_at.getTime())
+        .map((d) => Object.fromEntries(Object.keys(select).filter((k) => k in d).map((k) => [k, d[k as keyof D]]))),
+  },
   sessionUtilisateur: {
     create: async ({ data }: { data: Omit<S, 'id'> }) => sessions.push({ id: ++seq, ...data }),
     deleteMany: async ({ where }: { where: { jeton_hash?: string; utilisateur_id?: number; expire_le?: { lt: Date } } }) => {
@@ -116,9 +129,11 @@ describe('Espace client : invitation du commercial, connexion, mot de passe oubl
         AuthVisiteurModule,
         AuthClientModule,
         EspaceClientModule,
+        DossiersModule,
       ],
     })
       .overrideProvider(PrismaService).useValue(prisma)
+      .overrideProvider(ImagesService).useValue({})
       .compile();
     app = module.createNestApplication<NestExpressApplication>();
     configurerApp(app);
@@ -131,6 +146,7 @@ describe('Espace client : invitation du commercial, connexion, mot de passe oubl
     comptes = [];
     codes = [];
     sessions = [];
+    dossiers = [];
     boite.clear();
   });
 
@@ -285,5 +301,47 @@ describe('Espace client : invitation du commercial, connexion, mot de passe oubl
     expect(r.headers['content-type']).toBe('application/pdf');
     expect(r.headers['content-disposition']).toContain('etiquette-RAKOTO-QCM.pdf');
     expect((r.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
+  it('mes dossiers : réservés au client connecté, qui ne voit que les siens, sans les informations internes', async () => {
+    const liste = (cookie?: string, requete = '') => {
+      const r = request(app.getHttpServer()).get(`/api/espace-client/dossiers${requete}`);
+      return cookie ? r.set('Cookie', cookie) : r;
+    };
+    await liste().expect(401);
+    await liste('qcm_session=jeton-invente').expect(401);
+
+    const cookieDe = (r: request.Response) => r.headers['set-cookie']![0].split(';')[0];
+    const hery = cookieDe(await activer('hery@exemple.mg'));
+    const voisin = cookieDe(await activer('voisin@exemple.mg'));
+    const [idHery, idVoisin] = [users[0].id, users[1].id];
+    const dossier = (id: number, utilisateur_id: number, statut: string, jours: number): D => ({
+      id, numero: `QCM-26-000${id}`, utilisateur_id, statut, pays_id: 1, updated_at: new Date(Date.now() - jours * 86_400_000),
+      reference_paiement: 'PAY-SECRET', numero_bon_reception: 'BR-SECRET', date_dedouanement: new Date(),
+    });
+    dossiers = [dossier(1, idHery, 'attente_devis', 3), dossier(2, idVoisin, 'livre', 0), dossier(3, idHery, 'livre', 1)];
+
+    // Chacun ne voit que ses dossiers, le plus récemment modifié en premier
+    const r = await liste(hery).expect(200);
+    expect(r.body.map((d: D) => d.numero)).toEqual(['QCM-26-0003', 'QCM-26-0001']);
+    const v = await liste(voisin).expect(200);
+    expect(v.body.map((d: D) => d.numero)).toEqual(['QCM-26-0002']);
+
+    // Champs internes (partenaire, importation) et lien vers le compte jamais envoyés au client
+    for (const champ of ['utilisateur_id', 'reference_paiement', 'numero_bon_reception', 'date_dedouanement']) {
+      expect(r.body[0]).not.toHaveProperty(champ);
+    }
+
+    // Les filtres restent limités à ses propres dossiers
+    const livres = await liste(hery, '?statut=livre').expect(200);
+    expect(livres.body.map((d: D) => d.numero)).toEqual(['QCM-26-0003']);
+    await liste(hery, '?statut=inconnu').expect(400);
+    // Impossible de demander les dossiers d'un autre client par l'URL
+    await liste(hery, `?utilisateur_id=${idVoisin}`).expect(400);
+
+    // Après déconnexion, l'ancien cookie ne donne plus accès
+    await request(app.getHttpServer()).post('/api/auth/deconnexion').set('Origin', ORIGINE).set('Cookie', hery).expect(204);
+    await liste(hery).expect(401);
+    await liste(voisin).expect(200);
   });
 });
