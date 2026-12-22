@@ -125,6 +125,12 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
    * du devis → Commande client). Les autres grandes étapes affichent tous leurs blocs.
    */
   const groupes = GROUPES[section].filter((g) => section !== "commercial" || rangStatut(d.statut) >= rangStatut(g.statut) - 1);
+  /**
+   * Commercial : le client n'est prévenu qu'au début du dossier (Dossier créé → Demande client), quand son devis est prêt
+   * (→ Attente d'approbation) et au passage en « Commande client ». À la validation du devis, la case est masquée et rien n'est envoyé.
+   */
+  const notifiable = section !== "commercial" || (["creation_dossier", "attente_devis", "approuve_client"] as StatutDossier[]).includes(d.statut);
+  const prevenir = notifier && notifiable;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -139,7 +145,7 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
         // Les pièces d'abord : le statut est recalculé avec elles à l'enregistrement des champs
         for (const t of aRetirer) if (d.pieces.some((p) => p.type === t) && !aDeposer[t]) await retirerPiece(d.id, t);
         for (const [t, f] of Object.entries(aDeposer) as [TypePiece, File][]) await deposerPiece(d.id, t, f);
-        r = await enregistrerSection(d.id, "commercial", saisie as unknown as SaisieCommercial, notifier);
+        r = await enregistrerSection(d.id, "commercial", saisie as unknown as SaisieCommercial, prevenir);
       } else if (section === "partenaire") {
         const photo_url = photo ? await televerserImage(photo.fichier, "colis") : photoUrl;
         r = await enregistrerSection(d.id, "partenaire", { ...(saisie as unknown as SaisiePartenaire), photo_url }, notifier);
@@ -147,7 +153,7 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
         r = await enregistrerSection(d.id, "importation", saisie as unknown as SaisieImportation, notifier);
       }
       const avance = rangStatut(r.statut) > rangStatut(d.statut);
-      const envoye = avance && notifier && r.etapes.at(-1)?.notifie_le;
+      const envoye = avance && prevenir && r.etapes.at(-1)?.notifie_le;
       toast.succes(
         avance
           ? `Dossier ${r.numero} : « ${libellesStatutDossier[r.statut]} »${envoye ? ", client prévenu par e-mail" : ""}.`
@@ -321,9 +327,13 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
       )}
       {editable && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="bo-check">
-            <input type="checkbox" checked={notifier} onChange={(e) => setNotifier(e.target.checked)} /> Prévenir le client par e-mail si le statut avance
-          </label>
+          {notifiable ? (
+            <label className="bo-check">
+              <input type="checkbox" checked={notifier} onChange={(e) => setNotifier(e.target.checked)} /> Prévenir le client par e-mail si le statut avance
+            </label>
+          ) : (
+            <span />
+          )}
           <button type="submit" className="bo-b bo-b-n" disabled={envoi}>
             {envoi ? "Enregistrement…" : `Enregistrer « ${libellesSection[section].equipe} »`}
           </button>
