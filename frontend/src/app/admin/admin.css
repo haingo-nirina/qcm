@@ -201,6 +201,10 @@
     font-weight: 400;
     color: var(--bo-texte);
   }
+  /* Le champ date natif est un peu plus haut que les autres : même hauteur pour qu'ils restent alignés */
+  input.bo-field[type="date"] {
+    height: 44px;
+  }
   .bo-field::placeholder {
     color: #6b7896;
   }

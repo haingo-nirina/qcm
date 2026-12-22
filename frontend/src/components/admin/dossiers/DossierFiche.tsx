@@ -185,7 +185,6 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
               *
             </span>
           )}
-          {c.client && <span className="ml-1 text-[11px] font-normal text-[#5A6987]">(vu par le client)</span>}
           {c.lectureSeule && <span className="ml-1 text-[11px] font-normal text-[#5A6987]">· saisi par le partenaire</span>}
         </span>
         {c.type === "pays" || c.type === "liste" ? (
@@ -288,7 +287,7 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
               )}
               {editable && (
                 <label className="bo-label">
-                  Photo à la réception <span className="text-[11px] font-normal text-[#5A6987]">(vue par le client)</span>
+                  Photo à la réception
                   <input
                     className="text-sm"
                     type="file"
@@ -494,7 +493,8 @@ function Bloc({
         <span className="sr-only">{fait ? " : informations complètes" : " : informations à compléter"}</span>
         {fait && atteint === false && <span className="text-xs font-normal text-[#8A4200]">· sera validé à l’enregistrement</span>}
       </legend>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] items-start gap-3">{children}</div>
+      {/* items-end : les champs restent alignés même quand un libellé passe sur deux lignes */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] items-end gap-3">{children}</div>
     </fieldset>
   );
 }
