@@ -486,7 +486,6 @@ export class DossiersService {
       volume_m3: dto.volume_m3,
       photo_url: dto.photo_url,
       depart_estime: jour(dto.depart_estime),
-      date_remise_marchandise: jour(dto.date_remise_marchandise),
       arrivee_port_estimee: jour(dto.arrivee_port_estimee),
       // Pas de N° de connaissement en groupage (champ masqué) : celui déjà enregistré est conservé, jamais effacé
       connaissement: avant.mode_expedition === 'groupage' ? undefined : dto.connaissement,

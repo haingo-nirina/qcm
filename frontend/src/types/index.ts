@@ -434,7 +434,6 @@ export interface SaisiePartenaire {
   volume_m3: number | null;
   photo_url: string | null;
   depart_estime: string | null;
-  date_remise_marchandise: string | null;
   arrivee_port_estimee: string | null;
   connaissement: string | null;
 }

@@ -112,7 +112,6 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
       statut: "mise_fob",
       champs: [
         { cle: "depart_estime", libelle: "Date de départ estimée", type: "date", requis: true, client: true },
-        { cle: "date_remise_marchandise", libelle: "Date de remise de la marchandise", type: "date" },
         { cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", max: 60, client: true, visibleSi: sansGroupage },
         { cle: "arrivee_port_estimee", libelle: "Date d’arrivée estimée à Tamatave", type: "date" },
       ],
