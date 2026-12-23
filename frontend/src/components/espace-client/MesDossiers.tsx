@@ -181,7 +181,7 @@ export function MesDossiers({ dossiers }: { dossiers: Dossier[] }) {
     if (filtre === "en_cours" && d.statut === "livre") return false;
     if (filtre === "livres" && d.statut !== "livre") return false;
     if (!q) return true;
-    return [d.numero, d.contenu, d.pays?.nom, d.numero_devis, d.connaissement, d.mode_expedition && libellesModeExpedition[d.mode_expedition]].some((v) => v && simplifier(v).includes(q));
+    return [d.numero, d.contenu, d.pays?.nom, d.numero_devis, d.mode_expedition && libellesModeExpedition[d.mode_expedition]].some((v) => v && simplifier(v).includes(q));
   });
 
   const basculer = (id: Dossier["id"]) =>
@@ -545,7 +545,6 @@ function Infos({ dossier: d }: { dossier: Dossier }) {
   if (d.nombre_cartons) infos.push(["Cartons", String(d.nombre_cartons)]);
   if (m) infos.push(["Poids / volume", m]);
   if (d.numero_devis) infos.push(["Devis", d.numero_devis]);
-  if (d.connaissement && d.connaissement !== "REPRISE") infos.push(["Connaissement", d.connaissement]);
   if (d.depart_estime && pasParti(d)) infos.push(["Départ estimé", formatDate(d.depart_estime)]);
   if (d.arrivee_estimee && enRoute(d)) infos.push(["Arrivée estimée", formatDate(d.arrivee_estimee)]);
   if (d.statut === "livre") {

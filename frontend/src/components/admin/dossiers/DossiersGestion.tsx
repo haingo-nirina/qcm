@@ -10,11 +10,11 @@ import { Pill, type TonPill } from "@/components/admin/ui/Pill";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { rubriqueDe } from "@/lib/admin-rubriques";
 import { formatDateCourte } from "@/lib/dates";
-import { libellesStatutDossier, ordreStatutsDossier, rolesSection, sectionDuStatut, sectionOuverte, sectionTerminee } from "@/lib/libelles";
+import { libellesModeExpedition, libellesStatutDossier, ordreStatutsDossier, rolesSection, sectionDuStatut, sectionOuverte, sectionTerminee } from "@/lib/libelles";
 import { useDonnees } from "@/lib/useDonnees";
 import { getDossiersAdmin, supprimerDossier } from "@/services/dossiers";
 import { getPays } from "@/services/departs";
-import type { DossierAdmin, Id, SectionDossier, StatutDossier } from "@/types";
+import type { DossierAdmin, Id, ModeExpedition, SectionDossier, StatutDossier } from "@/types";
 import { Avancement } from "./Avancement";
 import { CreationDossier } from "./CreationDossier";
 import { DossierFiche } from "./DossierFiche";
@@ -43,6 +43,8 @@ export function DossiersGestion() {
   const [statut, setStatut] = useState<StatutDossier | "">("");
   // Filtre de colonne Destination : appliqué sur la liste chargée, sans rechargement
   const [paysId, setPaysId] = useState<Id | "">("");
+  // Filtre Groupage / Conteneur plein (FCL), appliqué lui aussi sur la liste chargée
+  const [mode, setMode] = useState<ModeExpedition | "">("");
   // Commercial, partenaire, importation : par défaut, seulement les dossiers qui attendent leur saisie
   const [aCompleter, setACompleter] = useState(maSection !== null);
   const [enCours, setEnCours] = useState<Id | null>(null);
@@ -57,11 +59,12 @@ export function DossiersGestion() {
   );
 
   const attendMoi = (d: DossierAdmin) => maSection !== null && sectionOuverte(maSection, d.statut) && !sectionTerminee(maSection, d.statut);
-  const filtreColonne = paysId !== "";
+  const filtreColonne = paysId !== "" || mode !== "";
   const visibles = dossiers?.filter(
     (d) =>
       (!aCompleter || attendMoi(d)) &&
-      (paysId === "" || d.pays?.id === paysId),
+      (paysId === "" || d.pays?.id === paysId) &&
+      (mode === "" || d.mode_expedition === mode),
   );
   const enFiche = ouvert && ouvert !== "nouveau" ? dossiers?.find((d) => String(d.id) === ouvert) : undefined;
 
@@ -117,6 +120,14 @@ export function DossiersGestion() {
                   {libellesStatutDossier[s]}
                 </option>
               ))}
+            </select>
+          </label>
+          <label className="bo-label">
+            Type d’envoi
+            <select className="bo-field" value={mode} onChange={(e) => setMode(e.target.value as ModeExpedition | "")}>
+              <option value="">Tous</option>
+              <option value="groupage">Groupage</option>
+              <option value="conteneur_plein">Conteneur plein (FCL)</option>
             </select>
           </label>
           {peutCreer && (
@@ -187,9 +198,16 @@ export function DossiersGestion() {
                 {visibles.length === 0 && (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-[#5A6987]">
-                      Aucun dossier pour cette destination.{" "}
-                      <button type="button" className="font-semibold text-[#0A2463] underline" onClick={() => setPaysId("")}>
-                        Voir toutes les destinations
+                      Aucun dossier pour {paysId !== "" && mode !== "" ? "ces filtres" : paysId !== "" ? "cette destination" : "ce type d’envoi"}.{" "}
+                      <button
+                        type="button"
+                        className="font-semibold text-[#0A2463] underline"
+                        onClick={() => {
+                          setPaysId("");
+                          setMode("");
+                        }}
+                      >
+                        Voir tous les dossiers
                       </button>
                     </td>
                   </tr>
@@ -210,7 +228,14 @@ export function DossiersGestion() {
                         </span>
                       </td>
                       <td>{d.pays?.nom ?? <span className="text-[#5A6987]">—</span>}</td>
-                      <td className="max-w-[220px]">{d.contenu ?? <span className="text-[#5A6987]">Demande à saisir</span>}</td>
+                      <td className="max-w-[220px]">
+                        {d.contenu ?? <span className="text-[#5A6987]">Demande à saisir</span>}
+                        {d.mode_expedition && (
+                          <span className="block text-xs text-[#5A6987]">
+                            {d.mode_expedition === "conteneur_plein" ? "Conteneur plein (FCL)" : libellesModeExpedition[d.mode_expedition]}
+                          </span>
+                        )}
+                      </td>
                       <td>
                         <Avancement statut={d.statut} />
                       </td>

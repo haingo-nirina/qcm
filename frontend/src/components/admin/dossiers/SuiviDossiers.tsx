@@ -5,6 +5,7 @@ import { type ReactNode, useDeferredValue, useMemo, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { useAdminSession } from "@/components/admin/layout/AdminSession";
 import { ChargementListe, EtatErreur, EtatVide } from "@/components/admin/ui/etats";
+import { Onglets } from "@/components/admin/ui/Onglets";
 import { Pill } from "@/components/admin/ui/Pill";
 import { peutAcceder, rubriqueDe } from "@/lib/admin-rubriques";
 import { formatDateCourte } from "@/lib/dates";
@@ -22,7 +23,7 @@ import {
 } from "@/lib/libelles";
 import { useDonnees } from "@/lib/useDonnees";
 import { getDossiersAdmin } from "@/services/dossiers";
-import type { DossierAdmin, SectionDossier, StatutDossier } from "@/types";
+import type { DossierAdmin, ModeExpedition, SectionDossier, StatutDossier } from "@/types";
 import { Avancement, etatSection, PastilleSection } from "./Avancement";
 
 const PAGE_DOSSIERS = "/admin/dossiers";
@@ -36,6 +37,14 @@ function sectionActive(statut: StatutDossier): SectionDossier | null {
 }
 
 type Filtre = "tous" | "en_cours" | "cloture" | SectionDossier | "livre";
+
+/** Type d'envoi suivi : tout le tableau de bord (compteurs, camembert, clients, activité) s'y restreint. */
+type FiltreMode = "tous" | ModeExpedition;
+const ongletsMode: { valeur: FiltreMode; libelle: string }[] = [
+  { valeur: "tous", libelle: "Tous" },
+  { valeur: "groupage", libelle: "Groupage" },
+  { valeur: "conteneur_plein", libelle: "Conteneur plein (FCL)" },
+];
 
 interface Client {
   mark: string;
@@ -70,14 +79,25 @@ export function SuiviDossiers() {
   const { admin } = useAdminSession();
   const { donnees: dossiers, chargement, erreur } = useDonnees("dossiers-admin:::", () => getDossiersAdmin({}));
   const [filtre, setFiltre] = useState<Filtre>("en_cours");
+  const [mode, setMode] = useState<FiltreMode>("tous");
   const [recherche, setRecherche] = useState("");
   const [choisi, setChoisi] = useState<string | null>(null);
   const q = useDeferredValue(recherche.trim().toLowerCase());
   const lienFiche = peutAcceder(admin.role, PAGE_DOSSIERS);
   const maSection = sectionsDossier.find((s) => s === admin.role) ?? null;
 
+  // Dossiers du type d'envoi choisi : base de tous les calculs de la page
+  const liste = useMemo(() => (dossiers ?? []).filter((d) => mode === "tous" || d.mode_expedition === mode), [dossiers, mode]);
+  const parMode = useMemo(() => {
+    const n: Record<FiltreMode, number> = { tous: 0, groupage: 0, conteneur_plein: 0 };
+    for (const d of dossiers ?? []) {
+      n.tous++;
+      if (d.mode_expedition) n[d.mode_expedition]++;
+    }
+    return n;
+  }, [dossiers]);
+
   const stats = useMemo(() => {
-    const liste = dossiers ?? [];
     const parStatut = Object.fromEntries(ordreStatutsDossier.map((s) => [s, 0])) as Record<StatutDossier, number>;
     const parSection: Record<SectionDossier, number> = { commercial: 0, partenaire: 0, importation: 0 };
     for (const d of liste) {
@@ -87,7 +107,7 @@ export function SuiviDossiers() {
     }
     const pourMoi = maSection ? liste.filter((d) => sectionOuverte(maSection, d.statut) && !sectionTerminee(maSection, d.statut)).length : null;
     return { total: liste.length, livres: parStatut.livre, enCours: liste.length - parStatut.livre, parStatut, parSection, pourMoi };
-  }, [dossiers, maSection]);
+  }, [liste, maSection]);
 
   const clients = useMemo(() => {
     const garde = (d: DossierAdmin) =>
@@ -100,18 +120,18 @@ export function SuiviDossiers() {
       [d.numero, d.contenu, d.pays?.nom, d.utilisateur.shipping_mark, d.utilisateur.nom, d.utilisateur.prenom, d.utilisateur.societe].some((v) =>
         v?.toLowerCase().includes(q),
       );
-    return regrouper((dossiers ?? []).filter((d) => garde(d) && cherche(d)));
-  }, [dossiers, filtre, q]);
+    return regrouper(liste.filter((d) => garde(d) && cherche(d)));
+  }, [liste, filtre, q]);
 
   const client = clients.find((c) => c.mark === choisi) ?? clients[0];
 
   const activite = useMemo(
     () =>
-      (dossiers ?? [])
+      liste
         .flatMap((d) => d.etapes.map((e) => ({ ...e, dossier: d })))
         .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
         .slice(0, 10),
-    [dossiers],
+    [liste],
   );
 
   const kpis: { cle: Filtre; libelle: string; valeur: number; couleur?: string; detail?: ReactNode; classe?: string }[] = [
@@ -177,6 +197,15 @@ export function SuiviDossiers() {
         <ChargementListe lignes={4} hauteur="h-24" libelle="Chargement du tableau de bord…" />
       ) : (
         <div className="bo-fade flex flex-col gap-[22px]">
+          <Onglets
+            libelle="Filtrer par type d’envoi"
+            onglets={ongletsMode.map((o) => ({ ...o, compteur: parMode[o.valeur] }))}
+            actif={mode}
+            onChange={(m) => {
+              setMode(m);
+              setChoisi(null);
+            }}
+          />
           {stats.pourMoi !== null && (
             <div className="bo-card flex flex-wrap items-center justify-between gap-3 border-l-4 !border-l-[#F58A07] p-4">
               <span className="text-[15px] text-[#0A2463]">

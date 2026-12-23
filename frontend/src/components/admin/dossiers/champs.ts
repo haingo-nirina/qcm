@@ -12,8 +12,8 @@ export interface Champ {
   options?: { valeur: string; libelle: string }[];
   /** Longueur maximale d'un texte (120 par défaut) */
   max?: number;
-  /** Obligatoire pour atteindre le statut du groupe */
-  requis?: boolean;
+  /** Obligatoire pour atteindre le statut du groupe (selon les valeurs saisies si c'est une fonction) */
+  requis?: boolean | ((v: Valeurs) => boolean);
   placeholder?: string;
   /** Visible par le client dans son espace */
   client?: boolean;
@@ -22,6 +22,9 @@ export interface Champ {
   /** Affiché seulement si la condition est vraie ; masqué, il n'est pas requis et s'enregistre vide */
   visibleSi?: (v: Valeurs) => boolean;
 }
+
+/** Champ obligatoire avec les valeurs saisies. */
+export const champRequis = (c: Champ, v: Valeurs) => (typeof c.requis === "function" ? c.requis(v) : !!c.requis);
 
 /** Champ affiché avec les valeurs saisies. */
 export const champVisible = (c: Champ, v: Valeurs) => !c.visibleSi || c.visibleSi(v);
@@ -44,8 +47,8 @@ export interface Groupe {
 
 const MODES = (Object.keys(libellesModeExpedition) as ModeExpedition[]).map((m) => ({ valeur: m, libelle: libellesModeExpedition[m] }));
 
-/** Le N° de connaissement n'est pas demandé en groupage. */
-const sansGroupage = (v: Valeurs) => v.mode_expedition !== "groupage";
+/** Le N° de connaissement n'est obligatoire qu'en conteneur plein (facultatif en groupage). */
+const horsGroupage = (v: Valeurs) => v.mode_expedition !== "groupage";
 
 /** Même règle que l'API (backend/src/dossiers/dossiers.statut.ts, CHAMPS_REQUIS). */
 export const GROUPES: Record<SectionDossier, Groupe[]> = {
@@ -116,7 +119,6 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
       statut: "mise_fob",
       champs: [
         { cle: "depart_estime", libelle: "Date de départ estimée", type: "date", requis: true, client: true },
-        { cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", max: 60, client: true, visibleSi: sansGroupage },
         { cle: "arrivee_port_estimee", libelle: "Date d’arrivée estimée à Tamatave", type: "date" },
       ],
     },
@@ -125,7 +127,8 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
     {
       statut: "transit_maritime",
       champs: [
-        { cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", requis: true, client: true, lectureSeule: true, visibleSi: sansGroupage },
+        // Saisi par l'importation, en groupage comme en conteneur plein ; information interne, jamais montrée au client
+        { cle: "connaissement", libelle: "N° connaissement (B/L)", type: "texte", max: 60, requis: horsGroupage },
       ],
     },
     { statut: "arrivee_port", champs: [{ cle: "date_arrivee_port", libelle: "Date d’arrivée réelle à Tamatave", type: "date", requis: true, client: true }] },
@@ -201,7 +204,7 @@ export function groupeRempli(g: Groupe, v: Valeurs, pieces: ReadonlySet<TypePiec
   const rempli = (c: Champ) => (v[c.cle] ?? "").trim() !== "";
   if (g.informatif) return g.champs.filter((c) => champVisible(c, v)).every(rempli) && (!g.pieceFacultative || pieces.has(g.pieceFacultative));
   const visibles = g.champs.filter((c) => champVisible(c, v));
-  const champsOk = g.unSuffit ? visibles.some(rempli) : visibles.filter((c) => c.requis).every(rempli);
+  const champsOk = g.unSuffit ? visibles.some(rempli) : visibles.filter((c) => champRequis(c, v)).every(rempli);
   return champsOk && (!g.piece || pieces.has(g.piece));
 }
 

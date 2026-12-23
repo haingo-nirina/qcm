@@ -121,11 +121,11 @@ export interface DossierPourEquipe {
 const A_FAIRE: Record<'partenaire' | 'importation', { titre: string; etapes: string }> = {
   partenaire: {
     titre: 'Commande client confirmée : à vous de jouer',
-    etapes: 'paiement du fournisseur, réception de la marchandise, puis mise à FOB (avec le N° de connaissement)',
+    etapes: 'paiement du fournisseur, réception de la marchandise, puis mise à FOB',
   },
   importation: {
     titre: 'Marchandise prête à embarquer',
-    etapes: 'transit maritime, arrivée au port, dédouanement, entrepôt et livraison',
+    etapes: 'transit maritime (avec le N° de connaissement), arrivée au port, dédouanement, entrepôt et livraison',
   },
 };
 

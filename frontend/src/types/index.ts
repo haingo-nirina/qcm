@@ -361,7 +361,6 @@ export interface Dossier {
   volume_m3: number | null;
   photo_url: string | null;
   depart_estime: DateISO | null;
-  connaissement: string | null;
   date_arrivee_port: DateISO | null;
   date_entreposage: DateISO | null;
   date_livraison: DateISO | null;
@@ -400,6 +399,8 @@ export interface DossierAdmin extends Omit<Dossier, "etapes" | "pays"> {
   numero_bon_reception: string | null;
   date_remise_marchandise: DateISO | null;
   arrivee_port_estimee: DateISO | null;
+  /** N° de connaissement (B/L) : interne, jamais montré au client */
+  connaissement: string | null;
   date_dedouanement: DateISO | null;
   date_acheminement: DateISO | null;
   etapes: EtapeDossierAdmin[];
@@ -437,10 +438,10 @@ export interface SaisiePartenaire {
   photo_url: string | null;
   depart_estime: string | null;
   arrivee_port_estimee: string | null;
-  connaissement: string | null;
 }
 
 export interface SaisieImportation {
+  connaissement: string | null;
   date_arrivee_port: string | null;
   date_dedouanement: string | null;
   date_acheminement: string | null;

@@ -45,7 +45,7 @@ import {
 
 /**
  * Ce que le client voit de son dossier : jamais l'identifiant d'un autre client, ni les références
- * internes (paiement fournisseur, bon de réception, remise de la marchandise, acceptation).
+ * internes (paiement fournisseur, bon de réception, remise de la marchandise, acceptation, N° de connaissement).
  */
 const VUE_CLIENT = {
   id: true,
@@ -64,7 +64,6 @@ const VUE_CLIENT = {
   volume_m3: true,
   photo_url: true,
   depart_estime: true,
-  connaissement: true,
   date_arrivee_port: true,
   date_entreposage: true,
   date_livraison: true,
@@ -503,16 +502,15 @@ export class DossiersService {
       photo_url: dto.photo_url,
       depart_estime: jour(dto.depart_estime),
       arrivee_port_estimee: jour(dto.arrivee_port_estimee),
-      // Pas de N° de connaissement en groupage (champ masqué) : celui déjà enregistré est conservé, jamais effacé
-      connaissement: avant.mode_expedition === 'groupage' ? undefined : dto.connaissement,
     }, dto.notifier, moi);
     if (avant.photo_url !== dto.photo_url) await this.images.supprimer(avant.photo_url);
     return r;
   }
 
-  /** Le N° de connaissement est saisi par le partenaire : l'importation le voit sans le modifier. */
+  /** Le N° de connaissement est saisi par l'importation (obligatoire seulement en conteneur plein). */
   enregistrerImportation(id: number, dto: ImportationDto, moi: AdministrateurPublic) {
     return this.enregistrer(id, 'importation', {
+      connaissement: dto.connaissement,
       date_arrivee_port: jour(dto.date_arrivee_port),
       date_dedouanement: jour(dto.date_dedouanement),
       date_acheminement: jour(dto.date_acheminement),
