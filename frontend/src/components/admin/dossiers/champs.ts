@@ -21,6 +21,8 @@ export interface Champ {
   lectureSeule?: boolean;
   /** Affiché seulement si la condition est vraie ; masqué, il n'est pas requis et s'enregistre vide */
   visibleSi?: (v: Valeurs) => boolean;
+  /** Quand visibleSi est faux : le champ reste affiché, mais grisé et vide (au lieu d'être masqué) */
+  griseSiMasque?: boolean;
 }
 
 /** Champ obligatoire avec les valeurs saisies. */
@@ -28,6 +30,9 @@ export const champRequis = (c: Champ, v: Valeurs) => (typeof c.requis === "funct
 
 /** Champ affiché avec les valeurs saisies. */
 export const champVisible = (c: Champ, v: Valeurs) => !c.visibleSi || c.visibleSi(v);
+
+/** Champ affiché dans la fiche : visible, ou grisé quand sa condition est fausse. */
+export const champAffiche = (c: Champ, v: Valeurs) => champVisible(c, v) || !!c.griseSiMasque;
 
 /** Champs d'une grande étape, groupés par statut : quand les champs requis d'un groupe sont remplis, le statut est atteint. */
 export interface Groupe {
@@ -67,8 +72,9 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
           requis: true,
           placeholder: "Ex. 2,5",
           client: true,
-          // Le volume n'est demandé qu'en groupage
+          // Le volume n'est demandé qu'en groupage ; en conteneur plein, le champ reste affiché mais désactivé
           visibleSi: (v) => v.mode_expedition === "groupage",
+          griseSiMasque: true,
         },
       ],
     },

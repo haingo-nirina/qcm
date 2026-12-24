@@ -8,7 +8,7 @@ import { auteurEtape, libellesPiece, libellesSection, libellesStatutDossier, ran
 import { deposerPiece, enregistrerSection, enregistrerSuivi, retirerPiece, urlPiece } from "@/services/dossiers";
 import type { DossierAdmin, Pays, RoleAdmin, SaisieCommercial, SaisieImportation, SaisiePartenaire, SectionDossier, StatutDossier, TypePiece } from "@/types";
 import { etatSection, PastilleSection } from "./Avancement";
-import { champRequis, champVisible, erreurMesures, GROUPES, groupeRempli, saisieDe, validerPiece, valeursDe, type Champ, type Valeurs } from "./champs";
+import { champAffiche, champRequis, champVisible, erreurMesures, GROUPES, groupeRempli, saisieDe, validerPiece, valeursDe, type Champ, type Valeurs } from "./champs";
 
 const QUI: Record<SectionDossier, string> = {
   commercial: "Rempli par le commercial",
@@ -159,17 +159,19 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
   }
 
   const champ = (c: Champ) => {
+    // Condition fausse (ex. CBM en conteneur plein) : grisé, vide, non requis
+    const inactif = !champVisible(c, valeurs);
     const commun = {
       className: "bo-field",
-      disabled: !editable || c.lectureSeule,
-      value: valeurs[c.cle] ?? "",
+      disabled: !editable || c.lectureSeule || inactif,
+      value: inactif ? "" : (valeurs[c.cle] ?? ""),
       onChange: (e: { target: { value: string } }) => setValeurs((v) => ({ ...v, [c.cle]: e.target.value })),
     };
     return (
       <label key={c.cle} className={`bo-label ${c.max && c.max > 120 ? "sm:col-span-2" : ""}`}>
         <span>
           {c.libelle}
-          {champRequis(c, valeurs) && (
+          {champRequis(c, valeurs) && !inactif && (
             <span aria-hidden="true" className="text-[#B42318]">
               {" "}
               *
@@ -241,8 +243,8 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
           fait={groupeRempli(g, valeurs, pieces)}
           atteint={g.informatif ? undefined : rangStatut(d.statut) >= rangStatut(g.statut)}
         >
-          {g.champs.filter((c) => champVisible(c, valeurs)).map(champ)}
-          {!g.piece && g.champs.length > 0 && !g.champs.some((c) => champVisible(c, valeurs)) && (
+          {g.champs.filter((c) => champAffiche(c, valeurs)).map(champ)}
+          {!g.piece && g.champs.length > 0 && !g.champs.some((c) => champAffiche(c, valeurs)) && (
             <p className="m-0 text-sm text-[#5A6987] sm:col-span-full">Aucune information à saisir pour un envoi en groupage.</p>
           )}
           {g.unSuffit && <p className="m-0 text-[12px] text-[#5A6987] sm:col-span-full">Selon le cas, renseignez la date de livraison ou la date de récupération pour clôturer le dossier.</p>}
