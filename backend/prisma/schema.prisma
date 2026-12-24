@@ -455,6 +455,8 @@ enum TypePiece {
   validation_client
   /// Pièce jointe de l'étape Importation (facultative, sans effet sur le statut)
   importation
+  /// Pièce jointe de la réception de la marchandise, étape Partenaire (facultative, sans effet sur le statut)
+  reception
 
   @@map("type_piece")
 }

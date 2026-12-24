@@ -323,7 +323,7 @@ export type StatutDossier =
 export type ModeExpedition = "groupage" | "conteneur_plein";
 
 /** Pièces justificatives (privées, back-office seulement) : devis envoyé, preuve de validation par le client. */
-export type TypePiece = "devis" | "validation_client" | "importation";
+export type TypePiece = "devis" | "validation_client" | "reception" | "importation";
 
 export interface PieceDossier {
   type: TypePiece;
@@ -435,7 +435,6 @@ export interface SaisiePartenaire {
   nombre_cartons: number | null;
   poids_kg: number | null;
   volume_m3: number | null;
-  photo_url: string | null;
   depart_estime: string | null;
   arrivee_port_estimee: string | null;
 }

@@ -4,10 +4,8 @@ import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type 
 import { useAdminSession } from "@/components/admin/layout/AdminSession";
 import { useToast } from "@/components/admin/ui/Toaster";
 import { formatDateCourte } from "@/lib/dates";
-import { validerImage } from "@/lib/image";
 import { auteurEtape, libellesPiece, libellesSection, libellesStatutDossier, rangStatut, rolesSection, sectionsDossier } from "@/lib/libelles";
 import { deposerPiece, enregistrerSection, enregistrerSuivi, retirerPiece, urlPiece } from "@/services/dossiers";
-import { televerserImage } from "@/services/publications";
 import type { DossierAdmin, Pays, RoleAdmin, SaisieCommercial, SaisieImportation, SaisiePartenaire, SectionDossier, StatutDossier, TypePiece } from "@/types";
 import { etatSection, PastilleSection } from "./Avancement";
 import { champRequis, champVisible, erreurMesures, GROUPES, groupeRempli, saisieDe, validerPiece, valeursDe, type Champ, type Valeurs } from "./champs";
@@ -101,8 +99,6 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
   const etat = etatSection(section, d.statut);
   const editable = rolesSection[section].includes(admin.role) && etat !== "verrouillee";
   const [valeurs, setValeurs] = useState<Valeurs>(() => valeursDe(d, section));
-  const [photoUrl, setPhotoUrl] = useState<string | null>(d.photo_url);
-  const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null);
   /** Pièces choisies (envoyées à l'enregistrement) et pièces à retirer */
   const [aDeposer, setADeposer] = useState<Partial<Record<TypePiece, File>>>({});
   const [aRetirer, setARetirer] = useState<Set<TypePiece>>(() => new Set());
@@ -110,10 +106,6 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const idTitre = `section-${section}`;
-
-  useEffect(() => () => {
-    if (photo) URL.revokeObjectURL(photo.apercu);
-  }, [photo]);
 
   /** Pièces présentes après enregistrement (aperçu des coches vertes). */
   const pieces = new Set<TypePiece>([
@@ -147,8 +139,7 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
       if (section === "commercial") {
         r = await enregistrerSection(d.id, "commercial", saisie as unknown as SaisieCommercial, prevenir);
       } else if (section === "partenaire") {
-        const photo_url = photo ? await televerserImage(photo.fichier, "colis") : photoUrl;
-        r = await enregistrerSection(d.id, "partenaire", { ...(saisie as unknown as SaisiePartenaire), photo_url }, notifier);
+        r = await enregistrerSection(d.id, "partenaire", saisie as unknown as SaisiePartenaire, notifier);
       } else {
         r = await enregistrerSection(d.id, "importation", saisie as unknown as SaisieImportation, notifier);
       }
@@ -167,7 +158,6 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
     }
   }
 
-  const apercu = photo?.apercu ?? photoUrl;
   const champ = (c: Champ) => {
     const commun = {
       className: "bo-field",
@@ -282,43 +272,6 @@ function SectionCarte({ section, dossier: d, pays }: { section: SectionDossier; 
                 if (d.pieces.some((p) => p.type === t)) setARetirer((x) => new Set(x).add(t));
               }}
             />
-          )}
-          {g.statut === "reception_marchandise" && (
-            <div className="flex flex-wrap items-end gap-3 sm:col-span-full">
-              {apercu && (
-                // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant l'envoi
-                <img src={apercu} alt="Photo de la marchandise à la réception" className="h-20 w-20 rounded-xl object-cover" />
-              )}
-              {editable && (
-                <label className="bo-label">
-                  Photo à la réception
-                  <input
-                    className="text-sm"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      const err = validerImage(f);
-                      setErreur(err);
-                      if (!err) setPhoto({ fichier: f, apercu: URL.createObjectURL(f) });
-                    }}
-                  />
-                </label>
-              )}
-              {editable && apercu && (
-                <button
-                  type="button"
-                  className="bo-b bo-b-l"
-                  onClick={() => {
-                    setPhoto(null);
-                    setPhotoUrl(null);
-                  }}
-                >
-                  Retirer la photo
-                </button>
-              )}
-            </div>
           )}
         </Bloc>
         );

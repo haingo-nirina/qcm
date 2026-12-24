@@ -48,6 +48,7 @@ export const SECTION_PIECE: Record<TypePiece, Section> = {
   devis: 'commercial',
   validation_client: 'commercial',
   importation: 'importation',
+  reception: 'partenaire',
 };
 
 /** Rôles qui voient la rubrique Dossiers. */

@@ -155,7 +155,6 @@ export class PartenaireDto extends AvecNotification {
 
   @Mesure('Poids') poids_kg: number | null = null;
   @Mesure('Volume') volume_m3: number | null = null;
-  @Texte(500) photo_url: string | null = null;
   @Jour('Date de départ estimée') depart_estime: string | null = null;
   @Jour('Date d’arrivée estimée à Tamatave') arrivee_port_estimee: string | null = null;
 }

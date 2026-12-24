@@ -114,6 +114,7 @@ export const GROUPES: Record<SectionDossier, Groupe[]> = {
         { cle: "poids_kg", libelle: "Poids (kg)", type: "nombre", placeholder: "Ex. 340,5", client: true },
         { cle: "volume_m3", libelle: "Volume (m³)", type: "nombre", placeholder: "Ex. 2,4", client: true },
       ],
+      pieceFacultative: "reception",
     },
     {
       statut: "mise_fob",

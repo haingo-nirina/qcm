@@ -55,6 +55,7 @@ export const libellesModeExpedition: Record<ModeExpedition, string> = {
 export const libellesPiece: Record<TypePiece, string> = {
   devis: "Pièce justificative du devis",
   validation_client: "Preuve de validation du client",
+  reception: "Pièce jointe",
   importation: "Pièce jointe",
 };
 

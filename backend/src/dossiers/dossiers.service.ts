@@ -465,7 +465,7 @@ export class DossiersService {
   async retirerPiece(id: number, type: TypePiece, moi: AdministrateurPublic) {
     const section = this.verifierEquipePiece(await this.lire(id), type, moi);
     if (section === 'commercial') return this.enregistrer(id, 'commercial', {}, false, moi, type);
-    // Pièce jointe de l'importation : facultative, sans effet sur le statut
+    // Pièce jointe de la réception ou de l'importation : facultative, sans effet sur le statut
     await this.prisma.pieceDossier.deleteMany({ where: { dossier_id: id, type } });
     return this.lire(id);
   }
@@ -475,7 +475,9 @@ export class DossiersService {
     const section = SECTION_PIECE[type];
     if (!ROLES_SECTION[section].includes(moi.role)) throw new ForbiddenException('Cette pièce est déposée par une autre équipe.');
     this.verifierPerimetre(d, moi);
-    if (!sectionOuverte(section, d.statut)) throw new BadRequestException('Étape « Partenaire » à terminer d’abord.');
+    if (!sectionOuverte(section, d.statut)) {
+      throw new BadRequestException(`Étape « ${section === 'partenaire' ? 'Commercial' : 'Partenaire'} » à terminer d’abord.`);
+    }
     return section;
   }
 
@@ -488,10 +490,8 @@ export class DossiersService {
   }
 
   async enregistrerPartenaire(id: number, dto: PartenaireDto, moi: AdministrateurPublic) {
-    const avant = await this.lire(id);
-    this.verifierPerimetre(avant, moi);
-    this.verifierPhoto(dto.photo_url);
-    const r = await this.enregistrer(id, 'partenaire', {
+    this.verifierPerimetre(await this.lire(id), moi);
+    return this.enregistrer(id, 'partenaire', {
       reference_paiement: dto.reference_paiement,
       date_paiement: jour(dto.date_paiement),
       numero_bon_reception: dto.numero_bon_reception,
@@ -499,12 +499,9 @@ export class DossiersService {
       nombre_cartons: dto.nombre_cartons,
       poids_kg: dto.poids_kg,
       volume_m3: dto.volume_m3,
-      photo_url: dto.photo_url,
       depart_estime: jour(dto.depart_estime),
       arrivee_port_estimee: jour(dto.arrivee_port_estimee),
     }, dto.notifier, moi);
-    if (avant.photo_url !== dto.photo_url) await this.images.supprimer(avant.photo_url);
-    return r;
   }
 
   /** Le N° de connaissement est saisi par l'importation (obligatoire seulement en conteneur plein). */
@@ -626,13 +623,6 @@ export class DossiersService {
       return new ConflictException('Ce numéro de dossier est déjà utilisé.');
     }
     return e;
-  }
-
-  /** Seules nos photos (compte Cloudinary de QCM) sont acceptées. */
-  private verifierPhoto(url: string | null) {
-    if (url && !url.startsWith(this.images.prefixeUrl)) {
-      throw new BadRequestException('Photo non acceptée : envoyez-la depuis le formulaire.');
-    }
   }
 
   /**

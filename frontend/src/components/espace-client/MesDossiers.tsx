@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { Fragment, useEffect, useId, useState } from "react";
 import { Icon, type NomIcone } from "@/components/ui/Icon";
 import { messagesWhatsApp, NUMERO_AGENCE } from "@/config/site";
@@ -533,7 +532,7 @@ function Historique({ dossier: d }: { dossier: Dossier }) {
 
 /* ------------------------------------------------------------------ infos */
 
-/** Colonne de droite : infos du dossier, photo, message de l'équipe et bouton WhatsApp. */
+/** Colonne de droite : infos du dossier, message de l'équipe et bouton WhatsApp. */
 function Infos({ dossier: d }: { dossier: Dossier }) {
   const m = mesures(d);
   const infos: [string, string][] = [];
@@ -557,17 +556,6 @@ function Infos({ dossier: d }: { dossier: Dossier }) {
     <div className="flex flex-col gap-3 lg:pt-6">
       <div className="flex flex-col gap-3 rounded-xl border border-line bg-white px-4 py-3.5">
         <h4 className="m-0 text-[13px] text-navy">Infos du dossier</h4>
-        {d.photo_url && (
-          <a href={d.photo_url} target="_blank" rel="noopener noreferrer" title="Voir la photo à la réception">
-            <Image
-              src={d.photo_url}
-              alt={`Photo de la marchandise du dossier ${d.numero} à la réception`}
-              width={268}
-              height={140}
-              className="h-28 w-full rounded-lg object-cover"
-            />
-          </a>
-        )}
         <dl className="m-0 flex flex-col gap-1.5 text-[13px]">
           {infos.map(([t, v]) => (
             <div key={t} className="flex justify-between gap-3">
